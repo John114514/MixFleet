@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本地运行数据（含 Cookie 与输出，绝不入库）
+cookies/
+data/
+output/
+runtime/
+*.log
+*.local.json
+
+# 打包产物
+dist/
+build/
+release/
+*.spec
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
