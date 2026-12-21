@@ -23,3 +23,6 @@ release/
 .idea/
 .DS_Store
 Thumbs.db
+
+# WorkBuddy 本地记忆
+.workbuddy/
