@@ -1,10 +1,12 @@
 """Local HTTP server: JSON API + static frontend, bound to 127.0.0.1 only."""
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import re
 import sys
+import threading
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,6 +19,10 @@ from .core import AppCore
 from .errors import ApiError
 
 STATIC_FILES = {"index.html", "app.js", "styles.css", "favicon.svg"}
+
+# The HTTP API is only for the local UI. Anything else (a remote page, or a
+# DNS-rebinding page whose hostname resolves to 127.0.0.1) is rejected.
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 ROUTES: list[tuple[str, re.Pattern[str], str]] = [
     ("GET", re.compile(r"^/api/health$"), "get_health"),
@@ -52,6 +58,7 @@ ROUTES: list[tuple[str, re.Pattern[str], str]] = [
     ("GET", re.compile(r"^/api/settings$"), "get_settings"),
     ("PUT", re.compile(r"^/api/settings$"), "put_settings"),
     ("GET", re.compile(r"^/api/fs/dirs$"), "get_fs_dirs"),
+    ("POST", re.compile(r"^/api/shutdown$"), "post_shutdown"),
 ]
 
 
@@ -59,9 +66,18 @@ class MixFleetHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, addr: tuple[str, int], core: AppCore, web_dir: Path):
+    def __init__(
+        self,
+        addr: tuple[str, int],
+        core: AppCore,
+        web_dir: Path,
+        shutdown_token: str = "",
+        stop_event: threading.Event | None = None,
+    ):
         self.core = core
         self.web_dir = Path(web_dir)
+        self.shutdown_token = shutdown_token or ""
+        self.stop_event = stop_event or threading.Event()
         super().__init__(addr, AppHandler)
 
 
@@ -94,6 +110,8 @@ class AppHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
         for key, value in (extra_headers or {}).items():
             self.send_header(key, value)
         self.end_headers()
@@ -127,12 +145,52 @@ class AppHandler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError) as exc:
             raise ApiError("请求内容不是合法的 JSON。") from exc
 
+    def _host_header_ok(self) -> bool:
+        """Accept only loopback Host headers with the port this server listens on."""
+        raw = (self.headers.get("Host") or "").strip()
+        if not raw:
+            return False
+        if raw.startswith("["):
+            end = raw.find("]")
+            if end < 0:
+                return False
+            host, rest = raw[1:end].lower(), raw[end + 1 :]
+            if rest and not rest.startswith(":"):
+                return False
+            port_text = rest[1:]
+        else:
+            if raw.count(":") > 1:
+                return False
+            host, _, port_text = raw.partition(":")
+            host = host.lower()
+        if host not in LOCAL_HOSTS:
+            return False
+        if port_text:
+            if not port_text.isdigit():
+                return False
+            if int(port_text) != int(self.server.server_address[1]):  # type: ignore[attr-defined]
+                return False
+        return True
+
     def _check_local(self) -> None:
-        origin = self.headers.get("Origin")
+        if not self._host_header_ok():
+            raise ApiError("仅允许通过本机地址访问该服务。", status=403, code="forbidden_host")
+        origin = (self.headers.get("Origin") or "").strip()
         if origin:
-            host = (urlsplit(origin).hostname or "").lower()
-            if host not in ("127.0.0.1", "localhost", "::1"):
+            try:
+                parts = urlsplit(origin)
+                host = (parts.hostname or "").lower()
+                port = parts.port
+            except ValueError:
+                parts, host, port = None, "", None
+            scheme = parts.scheme.lower() if parts is not None else ""
+            if scheme not in ("http", "https") or host not in LOCAL_HOSTS:
                 raise ApiError("仅允许本机页面访问该服务。", status=403, code="forbidden")
+            default_port = 443 if scheme == "https" else 80
+            if (port or default_port) != int(self.server.server_address[1]):  # type: ignore[attr-defined]
+                raise ApiError("仅允许本机页面访问该服务。", status=403, code="forbidden")
+        if (self.headers.get("Sec-Fetch-Site") or "").strip().lower() == "cross-site":
+            raise ApiError("仅允许本机页面访问该服务。", status=403, code="forbidden")
         if self.command in ("POST", "PUT", "PATCH"):
             ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
             if ctype != "application/json":
@@ -372,6 +430,17 @@ class AppHandler(BaseHTTPRequestHandler):
         parent = str(target.parent) if target.parent != target else ""
         self._send_json({"path": str(target), "parent": parent, "dirs": dirs, "shortcuts": shortcuts})
 
+    # ------------------------------------------------------------------ lifecycle
+
+    def post_shutdown(self, match: re.Match[str]) -> None:
+        """Graceful stop for the desktop launcher; disabled unless a per-session token was provided."""
+        token = getattr(self.server, "shutdown_token", "") or ""
+        supplied = self.headers.get("X-MixFleet-Token") or ""
+        if not token or not hmac.compare_digest(supplied.encode("utf-8"), token.encode("utf-8")):
+            raise ApiError("接口不存在。", status=404, code="not_found")
+        self._send_json({"ok": True, "stopping": True})
+        self.server.stop_event.set()  # type: ignore[attr-defined]
+
     # ------------------------------------------------------------------ accounts
 
     def get_accounts(self, match: re.Match[str]) -> None:
@@ -473,6 +542,13 @@ class AppHandler(BaseHTTPRequestHandler):
         self._send_json({"task": handlers[action](task_id)})
 
 
-def create_server(core: AppCore, host: str = "127.0.0.1", port: int = 8765, web_dir: Path | None = None) -> MixFleetHTTPServer:
+def create_server(
+    core: AppCore,
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    web_dir: Path | None = None,
+    shutdown_token: str = "",
+    stop_event: threading.Event | None = None,
+) -> MixFleetHTTPServer:
     web = Path(web_dir) if web_dir else (Path(core.root) / "mixfleet" / "web")
-    return MixFleetHTTPServer((host, int(port)), core, web)
+    return MixFleetHTTPServer((host, int(port)), core, web, shutdown_token=shutdown_token, stop_event=stop_event)

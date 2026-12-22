@@ -1,0 +1,25 @@
+{
+  "FixedFileInfo": {
+    "FileVersion": { "Major": __MAJOR__, "Minor": __MINOR__, "Patch": __PATCH__, "Build": __BUILD__ },
+    "ProductVersion": { "Major": __MAJOR__, "Minor": __MINOR__, "Patch": __PATCH__, "Build": __BUILD__ },
+    "FileFlagsMask": "3f",
+    "FileFlags ": "00",
+    "FileOS": "040004",
+    "FileType": "01",
+    "FileSubType": "00"
+  },
+  "StringFileInfo": {
+    "Comments": "本地批量混剪与多平台发布工具",
+    "CompanyName": "MixFleet (MIT)",
+    "FileDescription": "MixFleet 桌面启动器",
+    "FileVersion": "__VERSION__",
+    "InternalName": "MixFleet",
+    "LegalCopyright": "MIT License",
+    "OriginalFilename": "MixFleet.exe",
+    "ProductName": "MixFleet",
+    "ProductVersion": "__VERSION__"
+  },
+  "VarFileInfo": {
+    "Translation": { "LangID": "0804", "CharsetID": "04B0" }
+  }
+}

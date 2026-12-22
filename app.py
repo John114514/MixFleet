@@ -1,7 +1,8 @@
-"""MixFleet launcher: python app.py [--port 8765] [--no-browser] [--data-dir PATH]."""
+"""MixFleet launcher: python app.py [--port 8765] [--no-browser] [--data-dir PATH] [--ready-file PATH]."""
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import socket
 import subprocess
@@ -86,22 +87,57 @@ def open_ui(url: str, root: Path, data_dir: Path) -> None:
     webbrowser.open(url)
 
 
+def write_ready_file(path_text: str, url: str, port: int, data_dir: Path, version: str) -> None:
+    """Atomically publish the actual URL/port so the native launcher does not have to scrape stdout."""
+    if not path_text:
+        return
+    target = Path(path_text)
+    payload = {
+        "url": url,
+        "port": int(port),
+        "pid": os.getpid(),
+        "version": version,
+        "data_dir": str(data_dir),
+        "ready_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temp = target.with_name(f"{target.name}.{os.getpid()}.tmp")
+        temp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        os.replace(temp, target)
+    except OSError:
+        pass
+
+
+def remove_ready_file(path_text: str) -> None:
+    if not path_text:
+        return
+    try:
+        Path(path_text).unlink()
+    except OSError:
+        pass
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
+    from mixfleet import __version__
+
     parser = argparse.ArgumentParser(prog="mixfleet", description="MixFleet — 批量混剪 × 多平台多账号发布")
     parser.add_argument("--port", type=int, default=int(os.environ.get("MIXFLEET_PORT", "8765")))
     parser.add_argument("--no-browser", action="store_true", help="启动后不自动打开浏览器")
     parser.add_argument("--data-dir", default="", help="自定义数据目录（默认：程序目录下的 data）")
-    parser.add_argument("--version", action="version", version="MixFleet 1.0.0")
+    parser.add_argument("--ready-file", default="", help="启动完成后写入实际 URL/端口等信息的 JSON 文件（供桌面启动器使用）")
+    parser.add_argument("--version", action="version", version=f"MixFleet {__version__}")
     args = parser.parse_args(argv)
 
-    from mixfleet import __version__
     from mixfleet.core import AppCore
     from mixfleet.server import create_server
 
     core = AppCore(root=ROOT, data_dir=args.data_dir or None)
     port = find_free_port(args.port)
-    server = create_server(core, host=HOST, port=port)
+    stop_event = threading.Event()
+    token = os.environ.get("MIXFLEET_SHUTDOWN_TOKEN", "").strip()
+    server = create_server(core, host=HOST, port=port, shutdown_token=token, stop_event=stop_event)
     url = f"http://{HOST}:{port}/"
     ov = core.overview()
     ffmpeg_ok = "就绪" if ov["tools"]["ffmpeg"]["ok"] else "未找到"
@@ -113,17 +149,20 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  数据目录：{core.data_dir}")
     print("  关闭工具：在本窗口按 Ctrl+C，或直接关闭窗口。")
     print("  素材与登录态只保存在本机，不会上传到任何作者服务器。")
-    print("=" * 60)
+    print("=" * 60, flush=True)
 
     thread = threading.Thread(target=server.serve_forever, name="mixfleet-http", daemon=True)
     thread.start()
+    write_ready_file(args.ready_file, url, port, core.data_dir, __version__)
     if not args.no_browser and not os.environ.get("MIXFLEET_NO_BROWSER"):
         threading.Timer(0.5, lambda: open_ui(url, ROOT, core.data_dir)).start()
     try:
-        while thread.is_alive():
-            time.sleep(0.4)
+        while thread.is_alive() and not stop_event.is_set():
+            stop_event.wait(0.3)
+        if stop_event.is_set():
+            print("\n正在关闭……", flush=True)
     except KeyboardInterrupt:
-        print("\n正在关闭……")
+        print("\n正在关闭……", flush=True)
     finally:
         try:
             server.shutdown()
@@ -131,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
             pass
         server.server_close()
         core.shutdown()
+        remove_ready_file(args.ready_file)
     return 0
 
 

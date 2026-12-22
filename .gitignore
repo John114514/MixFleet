@@ -17,6 +17,7 @@ dist/
 build/
 release/
 *.spec
+*.syso
 
 # 编辑器 / 系统
 .vscode/
