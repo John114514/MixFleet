@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MixFleet · 批量混剪 × 多平台多账号发布</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brandbox">
+    <img class="logo" src="/static/favicon.svg" alt="">
+    <div>
+      <div class="brandname" id="brandName">MixFleet</div>
+      <div class="brandtag" id="brandTag">批量混剪 × 多平台多账号发布</div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="mix">混剪工作台</button>
+    <button class="tab" data-tab="library">成片库 <span class="badge" id="badgeLibrary">0</span></button>
+    <button class="tab" data-tab="publish">发布任务 <span class="badge" id="badgePublish">0</span></button>
+    <button class="tab" data-tab="accounts">账号管理 <span class="badge" id="badgeAccounts">0</span></button>
+    <button class="tab" data-tab="settings">设置</button>
+    <button class="tab" data-tab="about">关于</button>
+  </nav>
+  <div class="queuechip" id="queueChip">空闲</div>
+</header>
+<div id="toolWarnings" class="warnbar hidden"></div>
+
+<main>
+  <!-- ======================= 混剪工作台 ======================= -->
+  <section id="tab-mix" class="tabpane active">
+    <div class="intro">
+      <div>
+        <h1>把素材文件夹变成一批成片</h1>
+        <p class="muted">选好「钩子 / 正文 / 结尾」文件夹，设好条数和选项，点一下批量生成。只用自有素材；本工具不做去水印、不去 AI 标识，也不碰你的成片内容。</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="col">
+        <section class="card">
+          <div class="cardhead"><h2>1. 选素材文件夹</h2><span class="muted small">按「钩子 → 正文 → 结尾」顺序拼接</span></div>
+          <div class="folder-row">
+            <label for="f-hooks_dir">钩子 <span class="muted">（可留空）</span></label>
+            <div class="folder-input">
+              <input id="f-hooks_dir" data-folder="hooks_dir" type="text" placeholder="例如 D:\素材\钩子" autocomplete="off">
+              <button class="btn small" type="button" data-browse="hooks_dir">浏览…</button>
+            </div>
+          </div>
+          <div class="folder-row">
+            <label for="f-bodies_dir">正文 <span class="req">（必选）</span></label>
+            <div class="folder-input">
+              <input id="f-bodies_dir" data-folder="bodies_dir" type="text" placeholder="例如 D:\素材\正文" autocomplete="off">
+              <button class="btn small" type="button" data-browse="bodies_dir">浏览…</button>
+            </div>
+          </div>
+          <div class="folder-row">
+            <label for="f-endings_dir">结尾 <span class="muted">（可留空）</span></label>
+            <div class="folder-input">
+              <input id="f-endings_dir" data-folder="endings_dir" type="text" placeholder="例如 D:\素材\结尾" autocomplete="off">
+              <button class="btn small" type="button" data-browse="endings_dir">浏览…</button>
+            </div>
+          </div>
+          <div class="folder-row">
+            <label for="f-bgm_dir">配乐 BGM <span class="muted">（可留空）</span></label>
+            <div class="folder-input">
+              <input id="f-bgm_dir" data-folder="bgm_dir" type="text" placeholder="例如 D:\素材\音乐（.mp3 / .wav / .m4a …）" autocomplete="off">
+              <button class="btn small" type="button" data-browse="bgm_dir">浏览…</button>
+            </div>
+          </div>
+          <p class="hint">素材按文件名自然排序（clip2 排在 clip10 前面）。每个文件夹只读取其中的视频/音频文件，不会改动或删除你的素材。</p>
+        </section>
+
+        <section class="card">
+          <div class="cardhead"><h2>2. 生成规则</h2></div>
+          <div class="row">
+            <div class="field w-sm">
+              <label for="f-count">生成条数</label>
+              <input id="f-count" type="number" min="1" max="200" step="1" value="5">
+            </div>
+            <div class="field w-sm">
+              <label for="f-name_prefix">文件名前缀</label>
+              <input id="f-name_prefix" type="text" value="mix" maxlength="24" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="f-resolution">清晰度</label>
+              <select id="f-resolution">
+                <option value="1080p">1080p（最清晰，速度最慢）</option>
+                <option value="720p">720p（推荐，均衡）</option>
+                <option value="480p">480p（最快，适合试跑）</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>画幅</label>
+            <div class="seg" id="segAspect">
+              <button type="button" class="segbtn active" data-value="9:16">9:16 竖屏</button>
+              <button type="button" class="segbtn" data-value="16:9">16:9 横屏</button>
+              <button type="button" class="segbtn" data-value="1:1">1:1 方形</button>
+              <button type="button" class="segbtn" data-value="source">保持原画幅</button>
+            </div>
+            <p class="hint">选 9:16 / 16:9 / 1:1 时，画面居中裁切填满、不拉伸不变形。</p>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="f-transition">转场类型</label>
+              <select id="f-transition">
+                <option value="fade">淡入淡出（fade）</option>
+                <option value="dissolve">溶解（dissolve）</option>
+                <option value="fadeblack">淡黑（fadeblack）</option>
+                <option value="wipeleft">左擦除（wipeleft）</option>
+                <option value="slideleft">左滑动（slideleft）</option>
+                <option value="circleopen">圆形展开（circleopen）</option>
+                <option value="none">无转场（硬切）</option>
+              </select>
+            </div>
+            <div class="field w-sm">
+              <label for="f-transition_duration">转场时长（秒）</label>
+              <input id="f-transition_duration" type="number" min="0" max="2" step="0.1" value="0.5">
+            </div>
+          </div>
+          <p class="hint">转场只在钩子、正文、结尾之间生效；转场时长需短于最短的那段素材。</p>
+        </section>
+
+        <section class="card">
+          <div class="cardhead"><h2>3. 标题 / 字幕</h2><span class="muted small">TXT 每行一条，按顺序分给每条成片</span></div>
+          <div class="row">
+            <div class="field">
+              <label for="f-title_mode">标题呈现方式</label>
+              <select id="f-title_mode">
+                <option value="none">不显示标题</option>
+                <option value="burn">烧录在画面里</option>
+                <option value="subtitle">底部字幕</option>
+              </select>
+            </div>
+            <div class="field w-sm">
+              <label>&nbsp;</label>
+              <label class="btn small filebtn">导入 TXT 标题表
+                <input id="f-titlefile" type="file" accept=".txt,text/plain" hidden>
+              </label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-titles_text">标题表 <span class="muted small" id="titleCount">（0 条）</span></label>
+            <textarea id="f-titles_text" rows="4" placeholder="每行一条标题，例如：&#10;3 个方法，让家里瞬间变整洁&#10;别再乱买了，这才是收纳的正确顺序"></textarea>
+          </div>
+          <p class="hint">超过标题条数时会循环使用前面的标题（会给出提醒）。TXT 建议用 UTF-8 编码；文件只在本机浏览器里读取，不会上传。</p>
+        </section>
+
+        <section class="card">
+          <div class="cardhead"><h2>4. 配乐混音</h2></div>
+          <div class="slider-row">
+            <label for="f-original_volume">原声音量</label>
+            <input id="f-original_volume" type="range" min="0" max="1" step="0.05" value="1">
+            <output id="o-original_volume">100%</output>
+          </div>
+          <div class="slider-row">
+            <label for="f-bgm_volume">配乐音量</label>
+            <input id="f-bgm_volume" type="range" min="0" max="1" step="0.05" value="0.25">
+            <output id="o-bgm_volume">25%</output>
+          </div>
+          <p class="hint">未选配乐文件夹时只使用素材原声；配乐会自动循环、裁到成片长度，并在结尾淡出。成片带响度保护，避免爆音。</p>
+        </section>
+
+        <section class="card">
+          <div class="cardhead"><h2>5. 变体（让每条成片有可见差异）</h2></div>
+          <div class="checkrow">
+            <label class="check"><input id="f-variant_mirror" type="checkbox"> 镜像（左右翻转）</label>
+            <label class="check"><input id="f-variant_color" type="checkbox"> 轻微调色（对比度 / 饱和度微调）</label>
+            <label class="check"><input id="f-variant_speed" type="checkbox"> 轻微变速</label>
+            <span class="inline-field">倍率 <input id="f-speed_factor" type="number" min="0.8" max="1.25" step="0.01" value="1.08" class="tiny"> （0.8–1.25，不能为 1）</span>
+          </div>
+          <p class="hint">变体按组合轮流叠加：第 1 轮不加，之后依次叠加不同变体，直到每个组合的变体组合用尽再循环。只做画面层面的轻微差异，不改变内容含义。</p>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card sticky">
+          <div class="cardhead"><h2>开始生成</h2></div>
+          <div id="draftSummary" class="draft-summary"></div>
+          <div class="btnrow">
+            <button class="btn" type="button" id="btnPlan">预览参数摘要</button>
+            <button class="btn" type="button" id="btnPreview">生成 1 条样例</button>
+            <button class="btn primary big" type="button" id="btnStartMix">开始批量生成</button>
+          </div>
+          <div class="btnrow">
+            <button class="btn small" type="button" id="btnSaveTemplate">保存为模板</button>
+            <button class="btn small" type="button" id="btnResetForm">恢复默认</button>
+          </div>
+          <div id="templateBox" class="template-box"></div>
+        </section>
+
+        <section class="card" id="planCard" hidden>
+          <div class="cardhead"><h2>参数摘要</h2><button class="btn tiny" type="button" id="btnClosePlan">收起</button></div>
+          <div id="planBox"></div>
+        </section>
+
+        <section class="card" id="previewCard" hidden>
+          <div class="cardhead"><h2>样例成片</h2><button class="btn tiny" type="button" id="btnClosePreview">收起</button></div>
+          <div id="previewBox"></div>
+        </section>
+
+        <section class="card">
+          <div class="cardhead"><h2>风险与合规提示</h2></div>
+          <div id="riskBox" class="riskbox"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="cardhead">
+        <h2>生成进度</h2>
+        <span class="muted small">日志可展开查看；任务与进度会实时刷新</span>
+      </div>
+      <div id="mixTasks" class="tasks"><p class="muted">还没有混剪任务。设置好参数后点击「开始批量生成」。</p></div>
+    </section>
+  </section>
+
+  <!-- ======================= 成片库 ======================= -->
+  <section id="tab-library" class="tabpane">
+    <div class="intro">
+      <div>
+        <h1>成片库</h1>
+        <p class="muted">这里列出所有混剪成功的成片。勾选后点击「发布所选」，即可一次发到多个平台、多个账号。</p>
+      </div>
+    </div>
+    <section class="card">
+      <div class="toolbar">
+        <label class="check"><input type="checkbox" id="libSelectAll"> 全选</label>
+        <span class="muted small" id="libSelCount">已选 0 条</span>
+        <span class="spacer"></span>
+        <button class="btn small" type="button" id="btnRefreshLibrary">刷新</button>
+        <button class="btn primary" type="button" id="btnPublishSelected">发布所选 →</button>
+      </div>
+      <div id="libTable" class="tablewrap"></div>
+    </section>
+  </section>
+
+  <!-- ======================= 发布任务 ======================= -->
+  <section id="tab-publish" class="tabpane">
+    <div class="intro">
+      <div>
+        <h1>发布任务</h1>
+        <p class="muted">每条发布任务对应一条成片；任务内每个账号是一条回执。发布通过本机 <code>sau</code> 命令调用 social-auto-upload 完成，不经过任何云端中转。</p>
+      </div>
+    </div>
+
+    <section class="card" id="publishComposer" hidden>
+      <div class="cardhead"><h2>发布所选成片</h2><button class="btn tiny" type="button" id="btnCloseComposer">取消</button></div>
+      <div id="composerVideos"></div>
+      <div class="row">
+        <div class="field">
+          <label for="pub-desc">描述（所有平台共用，可留空）</label>
+          <textarea id="pub-desc" rows="2" placeholder="例如：日常收纳小技巧，第 3 个最实用"></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="pub-tags">话题标签（用空格或逗号分隔）</label>
+          <input id="pub-tags" type="text" placeholder="例如 收纳 家居好物 生活技巧" autocomplete="off">
+        </div>
+        <div class="field w-md">
+          <label for="pub-schedule">定时发布（可留空＝立即发布）</label>
+          <input id="pub-schedule" type="datetime-local">
+        </div>
+      </div>
+      <p class="hint" id="scheduleHint"></p>
+      <div class="field">
+        <label>发布到哪些账号（可多选）</label>
+        <div id="pubAccounts" class="acc-picker"></div>
+      </div>
+      <div id="pubPlatformNotes" class="notes"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="button" id="btnCreatePublish">提交发布任务</button>
+        <span class="muted small" id="pubSubmitHint"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardhead"><h2>发布记录</h2><span class="muted small">失败可重试；重试前请先确认平台后台是否已经发出</span></div>
+      <div id="publishTasks" class="tasks"><p class="muted">还没有发布任务。去「成片库」勾选成片并点击「发布所选」。</p></div>
+    </section>
+  </section>
+
+  <!-- ======================= 账号管理 ======================= -->
+  <section id="tab-accounts" class="tabpane">
+    <div class="intro">
+      <div>
+        <h1>账号管理</h1>
+        <p class="muted">同一平台可以添加多个本地别名（例如「主号」「小号 A」）。扫码登录后，Cookie 只保存在本机，由发布底座 sau 使用。</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="cardhead"><h2>添加账号</h2><span class="muted small">先添加别名，再点「扫码登录」</span></div>
+      <div class="row">
+        <div class="field">
+          <label for="acc-platform">平台</label>
+          <select id="acc-platform"></select>
+        </div>
+        <div class="field">
+          <label for="acc-alias">本地别名</label>
+          <input id="acc-alias" type="text" maxlength="30" placeholder="例如：主号、穿搭号 A" autocomplete="off">
+        </div>
+        <div class="field w-sm">
+          <label>&nbsp;</label>
+          <button class="btn primary" type="button" id="btnAddAccount">添加账号</button>
+        </div>
+      </div>
+      <p class="hint" id="platformDesc"></p>
+    </section>
+
+    <section class="card">
+      <div class="cardhead">
+        <h2>我的账号</h2>
+        <div class="btnrow tight">
+          <button class="btn small" type="button" id="btnCheckAll">检测全部状态</button>
+          <button class="btn small" type="button" id="btnRefreshAccounts">刷新</button>
+        </div>
+      </div>
+      <div id="loginPanel"></div>
+      <div id="accountsList" class="acclist"><p class="muted">还没有账号。先在上方选择一个平台并填写本地别名。</p></div>
+    </section>
+
+    <section class="card">
+      <div class="cardhead"><h2>合规提示</h2></div>
+      <div id="riskBoxAccounts" class="riskbox"></div>
+    </section>
+  </section>
+
+  <!-- ======================= 设置 ======================= -->
+  <section id="tab-settings" class="tabpane">
+    <div class="intro">
+      <div>
+        <h1>设置</h1>
+        <p class="muted">通常不需要改。只有工具检测不到 FFmpeg / 字体 / 发布底座时，才需要在这里手动指定路径。设置保存在本机数据目录的 <code>settings.json</code>。</p>
+      </div>
+    </div>
+    <section class="card">
+      <div class="cardhead"><h2>工具状态</h2><button class="btn small" type="button" id="btnRecheckTools">重新检测</button></div>
+      <div id="toolsStatus" class="tools-status"></div>
+    </section>
+    <section class="card">
+      <div class="cardhead"><h2>混剪与发布参数</h2></div>
+      <div class="row">
+        <div class="field">
+          <label for="s-ffmpeg_path">FFmpeg 路径（ffmpeg.exe）</label>
+          <input id="s-ffmpeg_path" type="text" placeholder="留空＝自动查找 runtime/ffmpeg/bin 或系统 PATH" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="s-ffprobe_path">FFprobe 路径（ffprobe.exe）</label>
+          <input id="s-ffprobe_path" type="text" placeholder="留空＝自动查找" autocomplete="off">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="s-font_path">标题字体文件（ttf / ttc）</label>
+          <input id="s-font_path" type="text" placeholder="留空＝自动使用微软雅黑等系统中文字体" autocomplete="off">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="s-sau_command">发布底座 sau 启动命令</label>
+          <input id="s-sau_command" type="text" placeholder="留空＝自动查找；例：C:\sau\sau.exe 或 &quot;C:\Python\python.exe&quot; &quot;C:\sau\sau_cli.py&quot;" autocomplete="off">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="s-sau_dir">social-auto-upload 目录（可选）</label>
+          <input id="s-sau_dir" type="text" placeholder="用于定位其 cookies 子目录与运行环境" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="s-sau_cookies_dir">Cookie 存放目录（可选）</label>
+          <input id="s-sau_cookies_dir" type="text" placeholder="留空＝使用 sau 默认的 cookies 目录" autocomplete="off">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field w-sm">
+          <label for="s-login_timeout_seconds">扫码登录超时（秒）</label>
+          <input id="s-login_timeout_seconds" type="number" min="30" max="1800" step="10" value="180">
+        </div>
+        <div class="field w-sm">
+          <label for="s-min_interval_minutes">同账号发布最小间隔（分钟）</label>
+          <input id="s-min_interval_minutes" type="number" min="0" max="1440" step="1" value="10">
+        </div>
+        <div class="field w-sm">
+          <label for="s-max_per_account_per_day">同账号 24 小时最多发布（条）</label>
+          <input id="s-max_per_account_per_day" type="number" min="1" max="100" step="1" value="5">
+        </div>
+      </div>
+      <p class="hint">频率保护是为了降低账号风险：默认同一账号两次发布至少间隔 10 分钟、24 小时最多 5 条。即时发布会按此校验；定时任务在到点发布前也会再校验一次。</p>
+      <div class="btnrow">
+        <button class="btn primary" type="button" id="btnSaveSettings">保存设置</button>
+        <button class="btn small" type="button" id="btnReloadSettings">重新载入</button>
+        <span class="muted small" id="settingsHint"></span>
+      </div>
+    </section>
+    <section class="card">
+      <div class="cardhead"><h2>隐私说明</h2></div>
+      <ul class="plainlist">
+        <li>素材只在本机由 FFmpeg 读取和渲染；成片保存在本机输出目录。</li>
+        <li>发布时由本机 <code>sau</code> 命令把成片与 Cookie 直接交给平台，不经过作者服务器。</li>
+        <li>登录态（Cookie）由 social-auto-upload 保存在本机，可在账号页选择「同时删除本机 Cookie」。</li>
+        <li>本工具不联网校验授权、没有收费 / 激活 / 云端账号体系。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ======================= 关于 ======================= -->
+  <section id="tab-about" class="tabpane">
+    <div class="intro">
+      <div>
+        <h1>关于</h1>
+        <p class="muted">本页与页脚、README 共用同一份署名配置 <code>brand.json</code>；替换后三处同时生效。</p>
+      </div>
+    </div>
+    <section class="card">
+      <div id="aboutBox"></div>
+    </section>
+    <section class="card">
+      <div class="cardhead"><h2>许可与致谢</h2></div>
+      <div id="licenseBox"></div>
+      <p class="hint">本项目以 MIT 许可开源；第三方组件与参考项目保留各自许可与署名。</p>
+    </section>
+    <section class="card">
+      <div class="cardhead"><h2>使用边界</h2></div>
+      <div id="riskBoxAbout" class="riskbox"></div>
+    </section>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footbrand">
+    <strong id="footProject">MixFleet</strong>
+    <span id="footAuthor">署名：&lt;AUTHOR_ID&gt;</span>
+    <span id="footContact"></span>
+  </div>
+  <div class="footnote" id="footNote"></div>
+</footer>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

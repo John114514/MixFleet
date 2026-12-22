@@ -1,0 +1,9 @@
+{
+  "project_name": "MixFleet",
+  "author_id": "<AUTHOR_ID>",
+  "contact": "<CONTACT_PLACEHOLDER>",
+  "contact_label": "定制 / 二次开发联系（闲鱼 / 微信 / GitHub）",
+  "tagline": "批量混剪 × 多平台多账号发布",
+  "footer_note": "本地运行 · 素材与登录态不离开本机 · MIT 开源",
+  "about": "MixFleet 把「素材文件夹 → 批量出多版本 → 扫码登录多账号 → 抖音 / 小红书 / 视频号定时发布」收进一条普通用户点得动的本地流水线。\n\n它只做自有内容的批量生产与分发：不提供去水印、去 AI 标识或任何对抗平台检测的功能。发布环节调用开源的 social-auto-upload，登录态和素材都只保存在本机。\n\n如果这个工具帮你省了时间，或者你想做定制 / 二次开发，欢迎通过下方联系方式找到作者。"
+}

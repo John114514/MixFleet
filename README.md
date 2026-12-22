@@ -1,28 +1,184 @@
 # MixFleet
 
-**批量混剪 × 多平台多账号发布** —— 把「素材文件夹 → 批量出多版本 → 扫码登录多账号 → 抖音 / 小红书 / 视频号定时发布」收进一条本地流水线。Windows 优先，MIT 开源，素材与 Cookie 都只留在本机。
+**批量混剪 × 多平台多账号发布** —— 把「素材文件夹 → 批量出多版本 → 扫码登录多账号 → 抖音 / 小红书 / 视频号定时发布」收进一条本地流水线。Windows 优先，MIT 开源，素材与登录态都只留在本机。
 
-## 它是什么
+- **混剪**：把素材按「钩子 / 正文 / 结尾」分文件夹放好，一次组合出 N 条互不相同的成片。可选项：转场拼接（xfade）、9:16 / 16:9 / 1:1 裁切、标题字幕表（TXT 逐行，烧录或底部字幕）、BGM 混音与音量配比，以及变体开关（镜像 / 轻微调色 / 变速）。
+- **发布**：界面里扫码登录，多平台、多账号别名管理，批量发布与定时，失败重试与回执记录。发布底座使用 [`social-auto-upload`](https://github.com/dreammis/social-auto-upload)（MIT）的 `sau` CLI；本工具不内嵌、不修改它的源码。
+- **形态**：双击 `start.bat` 打开的本地 Web 界面，只监听 `127.0.0.1`，不上传素材、Cookie 或任何数据到作者服务器。没有收费、激活码或账号体系。
+- **广告位**：页脚、关于页与 README 共用根目录的 [`brand.json`](./brand.json)，由作者本人替换项目名、署名 ID 与联系方式；没有启动弹窗广告，也不会往成片里加水印。
 
-- **混剪**：把素材按「钩子 / 正文 / 结尾」分文件夹放好，一次组合出 N 条互不相同的成片。可选项：转场拼接、9:16 裁切、标题/字幕表（TXT 逐行）、BGM，以及变体开关（镜像 / 轻微调色 / 变速）。
-- **发布**：界面里扫码登录，多平台、多账号别名管理，批量发布与定时，失败重试与回执记录。发布底座使用 [`social-auto-upload`](https://github.com/dreammis/social-auto-upload)（MIT）。
-- **形态**：双击启动的本地 Web 界面，只监听 `127.0.0.1`，不需要装 Python、不看命令行。绿色包解压即用。
+## 快速开始
 
-> 状态：规范阶段（见 [SPEC.md](./SPEC.md)），v1 正在实现中。
+### 方式 A：绿色包（推荐普通用户）
+
+1. 打开仓库的 **Releases** 页面，下载 `MixFleet-1.0.0-win64.zip`。
+2. 解压到任意目录（例如 `D:\MixFleet`），双击 `start.bat`。
+3. 程序会启动本机界面，并在独立的应用窗口中打开 `http://127.0.0.1:8765/`（端口被占用时自动顺延）。
+
+绿色包已内嵌 Python 3.12 运行时、FFmpeg / FFprobe 9.1 与 Chromium（用于界面窗口，同时供发布底座复用浏览器），无需安装 Python，解压即用。支持 Windows 10 / 11 64 位。
+
+### 方式 B：源码运行
+
+1. 安装 Python 3.10+（Windows 上安装时勾选 “Add python.exe to PATH”）。运行时只需标准库，没有额外 pip 依赖。
+2. 准备 FFmpeg 与 FFprobe：放进 `runtime/ffmpeg/bin/ffmpeg.exe`、`runtime/ffmpeg/bin/ffprobe.exe`，或在界面「设置」里填写它们的完整路径。
+3. 双击 `start.bat`，或执行：
+
+   ```bat
+   python app.py
+   python app.py --port 8765 --data-dir D:\MixFleetData --no-browser
+   ```
+
+   首次启动会自动打开默认浏览器；设置了 `MIXFLEET_BROWSER` 或存在 `runtime/chromium/.../chrome.exe` 时改用 Chromium 应用窗口。
+
+## 使用步骤
+
+### 1. 混剪（不需要安装发布底座）
+
+1. 在「混剪工作台」选择 **钩子 / 正文 / 结尾** 三个素材文件夹（可选一个 BGM 音乐文件夹），以及「设置一次生成多少条」。
+2. 素材按**文件名顺序**配对：钩子 × 正文 × 结尾的每一种组合循环出现，N 条互不相同；超出组合数上限时会提示。
+3. 按需设置：画幅（9:16 / 16:9 / 1:1 / 源比例）、清晰度（1080p / 720p / 480p）、转场类型与时长、标题表（TXT 每行一条，可烧录进画面或作为底部字幕）、BGM 与原声 / 配乐音量，以及变体开关（镜像 / 轻微调色 / 变速）。
+4. 点 **预览参数** 看组合方式与参数摘要；点 **生成样例** 先出一条样例视频确认效果，再点 **开始批量混剪**。
+5. 每个任务的每条成片都有进度、成功 / 失败状态与可展开的实时日志；支持暂停、继续、停止、重试失败项，完成后可一键打开输出文件夹。常用配置可「保存为模板」。
+
+成片输出在数据目录的 `output/<任务ID>/` 下（绿色包默认为程序目录下的 `data\output\`）。
+
+### 2. 账号（需要发布底座）
+
+1. 在「账号管理」选择平台（抖音 / 小红书 / 视频号，以及备用的快手 / 百家号），填写本地别名（如「主号」「小号 A」），同一平台可以有多个账号。
+2. 点 **扫码登录**，界面会显示平台登录二维码；用对应 App 扫码确认，状态变为「有效」即可。登录超时（默认 180 秒）会提示重新发起。
+3. 随时点 **检测** 检查登录态是否过期；登录态（Cookie）由 `sau` 保存在本机。可在账号页删除账号时选择同时删除本机 Cookie，或手动清理 `cookies` 目录。
+
+### 3. 成片库 → 发布
+
+1. 在「成片库」勾选一条或多条成片，点 **发布所选**。
+2. 为每条成片确认或填写标题、描述、话题标签（标题默认带入标题表对应行），选择一个或多个平台下的多个账号。
+3. 可选：填写定时时间 `YYYY-MM-DD HH:MM`（需在当前时间约 2 小时之后、14 天以内；平台不支持定时时界面会明确提示）。
+4. 提交后在「发布任务」查看每个账号一条的回执：成功 / 失败及原因、下一步建议、可展开的 `sau` 输出日志；失败或未成功的回执可以 **重试失败**，已成功的不会重复提交。
+
+### 4. 设置与模板
+
+- 「设置」可指定 FFmpeg / FFprobe / 字体文件、`sau` 启动命令与 social-auto-upload 目录、Cookie 目录、登录超时、发布频率上限。
+- 「关于」页展示项目、署名与风险提示；所有页面底部显示 `brand.json` 中的署名与联系方式。
+
+## 安装发布底座（social-auto-upload）
+
+混剪功能完全离线可用；**扫码登录、状态检测与发布**需要本机有 `social-auto-upload` 的 `sau` CLI（[仓库地址](https://github.com/dreammis/social-auto-upload)，MIT）。本项目不内嵌它的源码，请按上游文档安装并确认 `sau --help` 能运行，然后任选一种方式让 MixFleet 找到它：
+
+- 在界面「设置 → 发布底座」填写 **sau 启动命令**（如 `sau`，或 `python -m sau` 之类可执行命令 / 完整路径）与 **social-auto-upload 目录**，保存后点「重新检测工具」；
+- 或者把 `sau` 放进 `PATH`（`sau.exe` / `sau.cmd` / `sau.bat`）；
+- 或者放到 `runtime/sau/`、`runtime/python/Scripts/` 下，MixFleet 启动时会自动探测；也可用环境变量 `MIXFLEET_SAU`、`MIXFLEET_SAU_DIR`、`MIXFLEET_SAU_COOKIES_DIR` 指定。
+
+调用约定（与 `sau` CLI 一致）：
+
+| 动作 | 命令 |
+| --- | --- |
+| 扫码登录 | `<platform> login --account <sau账号名>` |
+| 状态检测 | `<platform> check --account <sau账号名>` |
+| 上传视频 | `<platform> upload-video --account <sau账号名> --file <成片路径> --title <标题> --desc <描述> --tags <逗号分隔标签> [--schedule "YYYY-MM-DD HH:MM"]` |
+
+- `sau账号名` 为「别名-账号ID后4位」，重命名别名不会让已登录的 Cookie 失效；Cookie 文件名为 `<platform>_<sau账号名>.json`。
+- 扫码登录需要 `sau` 使用的浏览器。绿色包已附带 Chromium 并把 `PLAYWRIGHT_BROWSERS_PATH` 指向 `runtime/chromium`；若上游要求特定浏览器版本，请按其文档执行 `playwright install chromium`（或 `patchright install chromium`）。
+- 不同平台的定时与字段限制不一致时，界面会直接禁用或提示，而不是静默失败：
+
+| 平台 | 角色 | 定时 | 备注 |
+| --- | --- | --- | --- |
+| 抖音 | 首版 | 支持 | 视频定时发布 |
+| 小红书 | 首版 | 支持 | 标题最多 20 字，话题最多 10 个 |
+| 视频号 | 首版 | 支持 | 入口异常时可改用快手 / 百家号 |
+| 快手 | 备用 | 支持 | 备用平台 |
+| 百家号 | 备用 | **不支持** | 选择定时时会在提交前明确报错 |
+
+- **发布频率保护（默认）**：同一账号两次发布至少间隔 10 分钟、24 小时内最多 5 条（可在设置中调整）。立即发布在创建任务时拦截；定时发布在真正提交前同样检查，超出上限的回执记为已拦截（blocked），不会调用 `sau`。新账号建议从更低频率开始。
+
+## 广告位配置（作者替换一次即可）
+
+根目录的 [`brand.json`](./brand.json) 是唯一的广告位配置源，界面页脚、关于页与「联系」文案都读取它：
+
+| 字段 | 用途 |
+| --- | --- |
+| `project_name` | 项目名（当前：MixFleet） |
+| `author_id` | 署名 ID，出厂占位符 `<AUTHOR_ID>` |
+| `contact` | 联系方式，出厂占位符 `<CONTACT_PLACEHOLDER>`（闲鱼 / 微信 / GitHub） |
+| `contact_label` | 联系方式的说明文字 |
+| `tagline` | 一句话副标题 |
+| `footer_note` | 页脚补充说明 |
+| `about` | 「关于」页正文（支持换行） |
+
+把占位符替换成真实信息、重启工具即生效；发布仓库前请同步替换本 README 末尾的联系方式。绿色包重新打包时会带上修改后的 `brand.json`。
 
 ## 合规边界（请先读）
 
-- 仅用于**自有内容**的批量生产与分发；请遵守各平台服务条款与当地法律法规。
-- 不提供去水印、去 AI 标识、「去重 / 过原创 / 过查重」类功能，也不建议高频发布或多账号频繁切换。
-- 自动化发布存在账号风险（登录态过期、二次验证、限流、封禁），后果由使用者自行承担。
+- 仅用于**自有内容**（自己拍摄、制作或已获授权）的批量生产与分发；请遵守各平台服务条款与当地法律法规。
+- 本工具**不提供**去水印、去 AI 标识、「去重 / 过原创 / 过查重」或任何对抗平台检测的功能，也不写相关承诺。
+- 自动化发布存在账号风险（登录态过期、二次验证、限流、封禁），并可能触发平台风控；发布频率默认保守，但后果由使用者自行承担。
+- 素材、成片、Cookie 与任务记录只保存在本机数据目录，不会上传到作者服务器。
+
+## 数据目录
+
+默认是程序目录下的 `data/`（可用 `--data-dir` 或 `MIXFLEET_DATA_DIR` 修改）：
+
+- `state.json`：混剪任务、发布任务与回执、账号、模板、样例（原子写入，重开可读；运行中的任务在下次启动时标记为「已中断」并可重试，排队中的任务会自动继续）。
+- `settings.json`：设置。
+- `output/<任务ID>/`：成片；`previews/`：样例；`work/`：渲染临时文件（完成后自动清理）。
+- 绿色包首次运行还会在 `data/chromium-profile/` 保存界面窗口的浏览器资料。
+
+## 项目结构
+
+```
+app.py                  启动器（本地 HTTP 服务 + 打开界面）
+start.bat               Windows 一键启动（绿色包内置 Python，源码模式回退到系统 Python）
+brand.json              单一广告位 / 署名配置
+mixfleet/
+  core.py               任务队列、混剪任务、模板、库、状态恢复
+  publishing.py         发布任务、频率保护、回执与重试
+  accounts.py           账号别名、扫码登录、状态检测
+  publish/              平台适配器（platforms.py）与 sau 调用（sau.py）
+  pipeline/             配置校验与组合规划、探测、FFmpeg 参数生成与执行
+  server.py             仅监听 127.0.0.1 的本地 HTTP API + 静态前端
+  web/                  内置界面（原生 HTML / CSS / JS，无外部资源）
+packaging/build_portable.py   绿色包构建脚本
+tests/                  三个接缝的自动化测试 + 前端冒烟脚本
+```
+
+## 开发与测试
+
+```bat
+rem 全部后端测试（接缝 1-3，共 18 条；真实 FFmpeg 渲染极短素材 + 记录型假 sau，不触网）
+python -m unittest discover -s tests -p "test_*.py" -v
+
+rem 可选：前端冒烟（需 Node 与 Chrome，用假 sau 走通 混剪→成片库→发布→账号→设置→关于）
+node tests/ui_smoke.mjs http://127.0.0.1:8765 9333 runtime/ui_shots <素材目录绝对路径>
+```
+
+- 接缝 1 `tests/test_mix_pipeline.py`：混剪入口 → 成片（数量、命名、分辨率、时长、音轨、标题位置、失败清理）。
+- 接缝 2 `tests/test_publish_adapter.py`：记录型假 `sau` → 登录 / 检测 / 上传参数 / 定时 / 平台限制 / 重试 / 频率保护 / 回执持久化。
+- 接缝 3 `tests/test_queue_persistence.py`：队列与状态持久化（重开可读、排队任务续跑、运行中任务中断恢复、暂停 / 停止 / 重试）。
+- 测试素材与临时数据均建在系统临时目录，结束后清理；不会读取你的真实账号或 Cookie。
+
+### 重新打包绿色包
+
+打包脚本只使用 Python 标准库，需要三样本机构建输入（均可通过参数或环境变量指定）：
+
+```bat
+python packaging/build_portable.py ^
+  --python-embed D:\build\python-3.12-embed ^
+  --ffmpeg-bin D:\build\ffmpeg\bin ^
+  --chromium-dir D:\build\chrome-win64
+```
+
+- `--python-embed`：Python 3.12 embeddable 包解压目录（默认探测 `runtime\python-embed`、`D:\MixFleetDev\py312\embed` 等）。
+- `--ffmpeg-bin`：含 `ffmpeg.exe`、`ffprobe.exe` 的目录（默认 `runtime\ffmpeg\bin`）。
+- `--chromium-dir`：Chrome for Testing / Chromium 的 `chrome-win64` 目录（默认探测 `runtime\chromium-src`、`D:\MixFleetDev\chromium\chrome-win64`）。
+- 产物在 `dist\MixFleet-<version>-win64\` 与同名 `.zip`；脚本会改写内嵌 Python 的 `._pth`、检查 `brand.json`，并用内嵌运行时拉起一次服务做健康检查与 FFmpeg / FFprobe 探测后才打包。
 
 ## 许可与致谢
 
-- 本项目：MIT，见 [LICENSE](./LICENSE)。
+- 本项目：MIT，见 [LICENSE](./LICENSE) 与 [NOTICE.md](./NOTICE.md)。
 - 发布底座：[`social-auto-upload`](https://github.com/dreammis/social-auto-upload)（MIT）。
-- 混剪模板思路参考：[`kk-mix`](https://github.com/jaikydota/kk-mix)（MIT）。
-- 媒体处理：FFmpeg（LGPL/GPL，随包附带时保留其许可声明）。
+- 混剪模板思路参考：[`kk-mix`](https://github.com/jaikydota/kk-mix)（MIT）；本项目未嵌入其 Qt 界面或代码，仅按其验证过的模板思路直接生成并执行 FFmpeg / FFprobe 命令。
+- 媒体处理：FFmpeg（随包附带其许可声明）；绿色包另含 Python（PSF License）与 Chromium（BSD 风格许可），详见 [NOTICE.md](./NOTICE.md)。
 
 ## 定制 / 二次开发
 
-> 联系：`<CONTACT_PLACEHOLDER>`（闲鱼 / 微信 / GitHub）
+- 联系：`<CONTACT_PLACEHOLDER>`（闲鱼 / 微信 / GitHub）
+- 作者：`<AUTHOR_ID>`
