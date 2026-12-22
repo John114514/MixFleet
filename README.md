@@ -11,7 +11,7 @@
 
 ### 方式 A：绿色包（推荐普通用户）
 
-1. 打开仓库的 **Releases** 页面，下载 `MixFleet-1.0.0-win64.zip`。
+1. 打开仓库的 [Releases](https://github.com/John114514/MixFleet/releases/latest) 页面，下载 `MixFleet-1.0.0-win64.zip`。
 2. 解压到任意目录（例如 `D:\MixFleet`），双击 `start.bat`。
 3. 程序会启动本机界面，并在独立的应用窗口中打开 `http://127.0.0.1:8765/`（端口被占用时自动顺延）。
 
@@ -29,6 +29,14 @@
    ```
 
    首次启动会自动打开默认浏览器；设置了 `MIXFLEET_BROWSER` 或存在 `runtime/chromium/.../chrome.exe` 时改用 Chromium 应用窗口。
+
+## 演示录屏（约 70 秒）
+
+[docs/demo.mp4](./docs/demo.mp4)（也在 Releases 附件中：`MixFleet-1.0.0-demo.mp4`）。
+
+录屏内容：选择「钩子 / 正文 / 结尾 / BGM」素材文件夹 → 预览参数摘要 → 生成样例成片 → 批量混剪（真实 FFmpeg，逐条进度与日志、预览成片）→ 成片库勾选 → 发布到多平台多账号并查看回执与日志 → 新增账号、扫码登录与状态检测 → 设置与关于页。
+
+> 录屏中的发布环节使用**记录型假 `sau`**（`tests/fake_sau.py`），不会真正上传到任何平台；界面里的二维码是假 `sau` 生成的占位图，日志为本地模拟输出。
 
 ## 使用步骤
 
@@ -137,7 +145,8 @@ mixfleet/
   server.py             仅监听 127.0.0.1 的本地 HTTP API + 静态前端
   web/                  内置界面（原生 HTML / CSS / JS，无外部资源）
 packaging/build_portable.py   绿色包构建脚本
-tests/                  三个接缝的自动化测试 + 前端冒烟脚本
+docs/demo.mp4           演示录屏（约 70 秒）
+tests/                  三个接缝的自动化测试 + 前端冒烟 + 录屏脚本
 ```
 
 ## 开发与测试
@@ -147,7 +156,10 @@ rem 全部后端测试（接缝 1-3，共 18 条；真实 FFmpeg 渲染极短素
 python -m unittest discover -s tests -p "test_*.py" -v
 
 rem 可选：前端冒烟（需 Node 与 Chrome，用假 sau 走通 混剪→成片库→发布→账号→设置→关于）
-node tests/ui_smoke.mjs http://127.0.0.1:8765 9333 runtime/ui_shots <素材目录绝对路径>
+node tests/ui_smoke.mjs http://127.0.0.1:8765 9333 runtime/ui_shots <项目根目录绝对路径>
+
+rem 可选：重录演示录屏（CDP 截屏 → runtime/demo_rec/sampled/*.jpg，再用 FFmpeg 合成 mp4）
+node tests/record_demo.mjs http://127.0.0.1:8765 9333 runtime/demo_rec <项目根目录绝对路径> 10
 ```
 
 - 接缝 1 `tests/test_mix_pipeline.py`：混剪入口 → 成片（数量、命名、分辨率、时长、音轨、标题位置、失败清理）。
