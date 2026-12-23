@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:390px;height:844px;overflow:hidden;background:#F4F6F9;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:13px;color:#17181C;font-weight:600}
+  .header{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 20px 4px}
+  .brand{font-size:26px;font-weight:800;color:#17181C;letter-spacing:-0.3px}
+  .brand-sub{font-size:12px;color:#7A808C;margin-top:2px}
+  .gear{width:44px;height:44px;border-radius:22px;background:#E8ECF2;display:flex;align-items:center;justify-content:center;color:#4B5260;font-size:18px}
+  .card{background:#fff;border-radius:20px;margin:14px 16px 0;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  .state-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#16794A;font-weight:600}
+  .dot{width:9px;height:9px;border-radius:5px;background:#1FA463;box-shadow:0 0 0 4px rgba(31,164,99,.14)}
+  .state-row .right{margin-left:auto;color:#8A909C;font-weight:400;font-size:12px}
+  .last-title{font-size:18px;font-weight:700;color:#17181C;margin-top:14px}
+  .last-sub{font-size:13px;color:#6B7280;margin-top:6px;line-height:1.5}
+  .btn{height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;margin-top:16px}
+  .btn-primary{background:#1668E3;color:#fff;box-shadow:0 6px 16px rgba(22,104,227,.28)}
+  .btn-row{display:flex;gap:10px;margin-top:10px}
+  .btn-outline{flex:1;height:48px;border-radius:14px;border:1.5px solid #D5DAE3;background:#fff;color:#20242C;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .section-label{font-size:12px;color:#8A909C;margin:22px 20px 8px;letter-spacing:.5px}
+  .adv{background:#fff;border-radius:16px;margin:0 16px;padding:0 16px;height:56px;display:flex;align-items:center;font-size:15px;color:#20242C;font-weight:600}
+  .adv .sub{font-size:12px;color:#8A909C;font-weight:400;margin-left:8px}
+  .adv .chev{margin-left:auto;color:#9AA1AD;font-size:18px}
+  .tagline{margin:8px 20px 0;font-size:12px;color:#9AA1AD;line-height:1.6}
+</style></head><body>
+  <div class="statusbar"><span>11:30</span><span>5G ▮▮ 90%</span></div>
+  <div class="header">
+    <div><div class="brand">MixFleet</div><div class="brand-sub">本地混剪 · 后台发布</div></div>
+    <div class="gear">⚙</div>
+  </div>
+
+  <div class="card">
+    <div class="state-row"><span class="dot"></span><span>当前状态：空闲</span><span class="right">刚刚同步</span></div>
+    <div class="last-title">上次混剪已完成</div>
+    <div class="last-sub">3 分钟前 · 成片 slice_001.mp4 · 时长 30 秒<br>素材 1 条（body30.mp4）</div>
+    <div class="btn btn-primary">▶　开始混剪</div>
+    <div class="btn-row">
+      <div class="btn-outline">选择素材</div>
+      <div class="btn-outline">播放最新成片</div>
+    </div>
+  </div>
+
+  <div class="section-label">高级</div>
+  <div class="adv">迁移包 · 通知权限 · 恢复任务 <span class="sub">已收起 5 项</span><span class="chev">›</span></div>
+
+  <div class="tagline">运行中时：状态卡变为「混剪中 62% · 剩约 8 秒」，主按钮变为「取消」；有待人工确认的发布时，卡片上方置顶橙色提示条。</div>
+</body></html>

@@ -1,0 +1,617 @@
+{
+  "timestamp": "2026-12-23T18:09:56.9302221+08:00",
+  "passed": true,
+  "checks_passed": 114,
+  "checks_total": 114,
+  "failures": 0,
+  "install_dir": "C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet",
+  "data_dir": "C:\\Users\\84052\\AppData\\Local\\MixFleet",
+  "info": {
+    "system_browser_only": false,
+    "skip_legacy_seed": false,
+    "installer": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\dist\\MixFleet-1.0.0-win64-setup.exe",
+    "installer_size": 180107039,
+    "installer_sha256": "1e75cf92e03b67308b5795fd7623fb0cf8d707090ae4d301c134d06be6e4197c",
+    "browser_mode": "system-browser-shim",
+    "install_ms": 223304,
+    "installed_files": 7466,
+    "installed_bytes": 739493049,
+    "legacy_seed": true,
+    "shared_core": "mixfleet-core 1.0.0 @ C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet\\runtime\\core\\mixfleet_core.dll",
+    "browser_selected": "chrome",
+    "window_ms": 161,
+    "window_shell": "webview2",
+    "window_class": "webview",
+    "window_title": "MixFleet — 批量混剪 × 多平台多账号发布",
+    "window_aumid": "MixFleet.Desktop.1",
+    "window_rect": "1240,584 1360x920",
+    "window_icon": "small=55904907;big=411305265;classSmall=55904907;classBig=411305265",
+    "first_window_png": "build\\first_window.png",
+    "first_window_png_sha256": "f0e9e274c70ca0223228d88bf9ef51875a1f0b747d792cc2ed81f2ac58b6613e",
+    "process_count_running": 8,
+    "health_ms": 2917,
+    "mix_ms": 12466,
+    "mix_task_id": "mix_6554539551",
+    "mix_outputs": [
+      "C:\\Users\\84052\\AppData\\Local\\MixFleet\\output\\mix_6554539551\\acc_001.mp4",
+      "C:\\Users\\84052\\AppData\\Local\\MixFleet\\output\\mix_6554539551\\acc_002.mp4"
+    ],
+    "migration_package": "C:\\Users\\84052\\AppData\\Local\\Temp\\mixfleet_acceptance_ea04db00\\migration\\MixFleet-migration.zip",
+    "shutdown_ms": 6632,
+    "state_sha256": "bb6cdd44dfb4e4329496f5b0a317f669954de19ea1de7cd6c6beeb19e9a28892",
+    "upgrade_ms": 168945,
+    "uninstall_ms": 36843
+  },
+  "checks": [
+    {
+      "name": "preflight.installer_exists",
+      "ok": true,
+      "detail": "180107039 bytes"
+    },
+    {
+      "name": "preflight.installer_le_250mib",
+      "ok": true,
+      "detail": "171.8 MiB (limit 250 MiB)"
+    },
+    {
+      "name": "preflight.clean_home",
+      "ok": true,
+      "detail": "install=C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet data=C:\\Users\\84052\\AppData\\Local\\MixFleet"
+    },
+    {
+      "name": "install.exit_code",
+      "ok": true,
+      "detail": "exit=0 in 223304 ms"
+    },
+    {
+      "name": "install.launcher_exe",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet\\MixFleet.exe"
+    },
+    {
+      "name": "install.version_info",
+      "ok": true,
+      "detail": "ProductVersion=1.0.0 ProductName=MixFleet Description=MixFleet 桌面启动器"
+    },
+    {
+      "name": "install.file:app.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:mixfleet\\server.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:mixfleet\\web\\index.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:mixfleet\\composition.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:mixfleet\\adapters\\core_ffi.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:runtime\\python\\python.exe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:runtime\\ffmpeg\\bin\\ffmpeg.exe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:runtime\\ffmpeg\\bin\\ffprobe.exe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:runtime\\pwshim\\pwshim.exe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:runtime\\chromium\\chromium-1208\\INSTALLATION_COMPLETE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:publish-runtime.lock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:LICENSE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:NOTICE.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.file:brand.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\core\\mixfleet_core.dll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\sau\\sau_cli.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\sau\\conf.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\sau\\.mixfleet-vendor.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\sau\\sau_cli.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\python\\Lib\\site-packages\\patchright",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\python\\Lib\\site-packages\\cv2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\python\\Lib\\site-packages\\tinycss2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.asset:runtime\\python\\Lib\\site-packages\\segno",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline.shared_core_dll_staged",
+      "ok": true,
+      "detail": "runtime\\core\\mixfleet_core.dll = 1958400 bytes"
+    },
+    {
+      "name": "install.browser_slot_mode",
+      "ok": true,
+      "detail": "system-browser shim slot (pwshim=1,990,656 bytes)"
+    },
+    {
+      "name": "install.browser_fallback_shim",
+      "ok": true,
+      "detail": "runtime\\pwshim\\pwshim.exe present for resolver fallback"
+    },
+    {
+      "name": "install.start_menu_shortcut",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\MixFleet\\MixFleet.lnk"
+    },
+    {
+      "name": "install.desktop_shortcut",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\Desktop\\MixFleet.lnk"
+    },
+    {
+      "name": "install.uninstall_entry",
+      "ok": true,
+      "detail": "DisplayName=MixFleet DisplayVersion=1.0.0 InstallLocation=C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet\\"
+    },
+    {
+      "name": "launch.healthy_within_60s",
+      "ok": true,
+      "detail": "health after 2917 ms url=http://127.0.0.1:8765/"
+    },
+    {
+      "name": "launch.loopback_only",
+      "ok": true,
+      "detail": "http://127.0.0.1:8765/"
+    },
+    {
+      "name": "launch.listen_127.0.0.1",
+      "ok": true,
+      "detail": "127.0.0.1:8765"
+    },
+    {
+      "name": "api.health",
+      "ok": true,
+      "detail": "ok=True version=1.0.0"
+    },
+    {
+      "name": "api.bundled_ffmpeg",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet\\runtime\\ffmpeg\\bin\\ffmpeg.exe"
+    },
+    {
+      "name": "api.bundled_ffprobe",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet\\runtime\\ffmpeg\\bin\\ffprobe.exe"
+    },
+    {
+      "name": "api.shared_core_runtime",
+      "ok": true,
+      "detail": "core=mixfleet-core version=1.0.0 contract=1"
+    },
+    {
+      "name": "tools.sau_ready_no_manual_setup",
+      "ok": true,
+      "detail": "ok=True source=bundled"
+    },
+    {
+      "name": "tools.sau_bundled_source",
+      "ok": true,
+      "detail": "source=bundled"
+    },
+    {
+      "name": "tools.sau_uses_installed_python",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet\\runtime\\python\\python.exe C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet\\runtime\\sau\\sau_cli.py"
+    },
+    {
+      "name": "tools.sau_lock_ok",
+      "ok": true,
+      "detail": "failed="
+    },
+    {
+      "name": "tools.no_sau_settings_in_ui",
+      "ok": true,
+      "detail": "settings keys=ffmpeg_path,ffprobe_path,font_path,login_timeout_seconds,min_interval_minutes,max_per_account_per_day"
+    },
+    {
+      "name": "migrate.state_schema_v1",
+      "ok": true,
+      "detail": "schema_version=1"
+    },
+    {
+      "name": "migrate.state_backup_written",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\MixFleet\\state.v0.backup.json"
+    },
+    {
+      "name": "migrate.state_backup_is_v0",
+      "ok": true,
+      "detail": "backup mix_tasks=1 accounts=1"
+    },
+    {
+      "name": "migrate.state_backup_keeps_sau_account",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "migrate.settings_backup_written",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\MixFleet\\settings.v0.backup.json"
+    },
+    {
+      "name": "migrate.settings_backup_keeps_legacy_sau",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "migrate.settings_six_key_document",
+      "ok": true,
+      "detail": "keys=ffmpeg_path,ffprobe_path,font_path,login_timeout_seconds,max_per_account_per_day,min_interval_minutes"
+    },
+    {
+      "name": "migrate.settings_values_preserved",
+      "ok": true,
+      "detail": "min_interval_minutes=3 max_per_account_per_day=6"
+    },
+    {
+      "name": "migrate.legacy_mix_task_preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "migrate.legacy_publish_task_preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "migrate.legacy_account_preserved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "migrate.legacy_cookie_and_login_kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.rejects_foreign_host",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "browser.shim_slot_present",
+      "ok": true,
+      "detail": "slot chrome.exe = 1990656 bytes (pwshim, not a real browser)"
+    },
+    {
+      "name": "browser.system_browser_selected",
+      "ok": true,
+      "detail": "selected=chrome unverified=False candidates=chrome duration_ms=87231"
+    },
+    {
+      "name": "browser.resolution_cache_written",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\MixFleet\\browser-resolution.json"
+    },
+    {
+      "name": "browser.diagnostics_logged",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\MixFleet\\browser-resolution.log"
+    },
+    {
+      "name": "browser.diagnostics_candidates_recorded",
+      "ok": true,
+      "detail": "selected=chrome version=159.0.8154.112"
+    },
+    {
+      "name": "browser.corrupt_cache_recovers",
+      "ok": true,
+      "detail": "selected=chrome unverified=False"
+    },
+    {
+      "name": "window.appears",
+      "ok": true,
+      "detail": "after 161 ms (health+window total 3078 ms)"
+    },
+    {
+      "name": "window.shell_webview2",
+      "ok": true,
+      "detail": "ui_shell=webview2 ui_pid=35648 python_pid=19496"
+    },
+    {
+      "name": "window.class_is_webview",
+      "ok": true,
+      "detail": "class=webview"
+    },
+    {
+      "name": "window.title_branded",
+      "ok": true,
+      "detail": "title=MixFleet — 批量混剪 × 多平台多账号发布"
+    },
+    {
+      "name": "window.title_matches_brand",
+      "ok": true,
+      "detail": "runtime.window_title=MixFleet — 批量混剪 × 多平台多账号发布"
+    },
+    {
+      "name": "window.icon_embedded",
+      "ok": true,
+      "detail": "small=55904907;big=411305265;classSmall=55904907;classBig=411305265"
+    },
+    {
+      "name": "window.taskbar_aumid",
+      "ok": true,
+      "detail": "aumid=MixFleet.Desktop.1"
+    },
+    {
+      "name": "window.size_reasonable",
+      "ok": true,
+      "detail": "1240,584 1360x920"
+    },
+    {
+      "name": "window.no_chrome_for_testing_child",
+      "ok": true,
+      "detail": "chrome.exe under install/data dir (excl. publish browser)=0"
+    },
+    {
+      "name": "window.webview2_runtime_in_use",
+      "ok": true,
+      "detail": "msedgewebview2.exe processes for this data dir=6"
+    },
+    {
+      "name": "window.webview2_profile_created",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\MixFleet\\webview2-profile"
+    },
+    {
+      "name": "window.single_instance_activates",
+      "ok": true,
+      "detail": "second launch exited=True code=0; launcher alive=True"
+    },
+    {
+      "name": "window.first_instance_alive",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "window.first_frame_screenshot",
+      "ok": true,
+      "detail": "build\\first_window.png (802038 bytes, sha256=f0e9e274c70ca0223228d88bf9ef51875a1f0b747d792cc2ed81f2ac58b6613e)"
+    },
+    {
+      "name": "mix.assets_created",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\Temp\\mixfleet_acceptance_ea04db00\\assets"
+    },
+    {
+      "name": "mix.task_created",
+      "ok": true,
+      "detail": "task=mix_6554539551"
+    },
+    {
+      "name": "mix.task_completed",
+      "ok": true,
+      "detail": "status=completed items=2 in 12466 ms"
+    },
+    {
+      "name": "mix.outputs_exist",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\MixFleet\\output\\mix_6554539551\\acc_001.mp4; C:\\Users\\84052\\AppData\\Local\\MixFleet\\output\\mix_6554539551\\acc_002.mp4"
+    },
+    {
+      "name": "mix.state_persisted",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\MixFleet\\state.json"
+    },
+    {
+      "name": "migration.export_package_created",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\Temp\\mixfleet_acceptance_ea04db00\\migration\\MixFleet-migration.zip (87642 bytes)"
+    },
+    {
+      "name": "migration.export_excludes_secrets",
+      "ok": true,
+      "detail": "excluded=cookies,login_state,browser_profiles,qr_codes,credentials"
+    },
+    {
+      "name": "migration.zip_layout",
+      "ok": true,
+      "detail": "manifest.json; data/state.json; data/settings.json; output/mix_6554539551/acc_001.mp4; output/mix_6554539551/acc_002.mp4"
+    },
+    {
+      "name": "migration.manifest_excluded",
+      "ok": true,
+      "detail": "package_id=mig-20261223T1817490800-desktop-8d8a992b"
+    },
+    {
+      "name": "migration.zip_has_no_secrets",
+      "ok": true,
+      "detail": "suspicious entries="
+    },
+    {
+      "name": "migration.zip_state_has_tasks_without_login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "migration.inspect_valid",
+      "ok": true,
+      "detail": "package_id=mig-20261223T1817490800-desktop-8d8a992b entries=4"
+    },
+    {
+      "name": "migration.import_dry_run",
+      "ok": true,
+      "detail": "conflicts=4 kept_local=mix_6554539551,mix_legacy identical="
+    },
+    {
+      "name": "migration.import_into_fresh_data_dir",
+      "ok": true,
+      "detail": "mixed=mix_6554539551,mix_legacy publish=pub_legacy conflicts=0 core=mixfleet-core"
+    },
+    {
+      "name": "migration.imported_state_schema_v1",
+      "ok": true,
+      "detail": "schema_version=1 mix_tasks=2"
+    },
+    {
+      "name": "shutdown.launcher_exited",
+      "ok": true,
+      "detail": "exit in 6632 ms"
+    },
+    {
+      "name": "shutdown.no_leftover_processes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shutdown.runtime_json_removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upgrade.exit_code",
+      "ok": true,
+      "detail": "exit=0 in 168945 ms"
+    },
+    {
+      "name": "upgrade.data_preserved",
+      "ok": true,
+      "detail": "state.json sha256 unchanged=True"
+    },
+    {
+      "name": "upgrade.outputs_preserved",
+      "ok": true,
+      "detail": "2 output file(s)"
+    },
+    {
+      "name": "upgrade.uninstall_entry_intact",
+      "ok": true,
+      "detail": "DisplayVersion=1.0.0"
+    },
+    {
+      "name": "upgrade.relaunch_healthy",
+      "ok": true,
+      "detail": "health after 1826 ms"
+    },
+    {
+      "name": "upgrade.previous_task_loaded",
+      "ok": true,
+      "detail": "tasks=mix_6554539551,mix_legacy"
+    },
+    {
+      "name": "upgrade.clean_shutdown",
+      "ok": true,
+      "detail": "exit in 2195 ms survivors=0"
+    },
+    {
+      "name": "uninstall.uninstaller_present",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\Programs\\MixFleet\\unins000.exe"
+    },
+    {
+      "name": "uninstall.completed",
+      "ok": true,
+      "detail": "after 36843 ms"
+    },
+    {
+      "name": "uninstall.install_dir_removed",
+      "ok": true,
+      "detail": "remaining="
+    },
+    {
+      "name": "uninstall.start_menu_removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uninstall.desktop_shortcut_removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uninstall.registry_entry_removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uninstall.user_data_kept_by_default",
+      "ok": true,
+      "detail": "C:\\Users\\84052\\AppData\\Local\\MixFleet"
+    },
+    {
+      "name": "uninstall.outputs_kept_by_default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uninstall.no_leftover_processes",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

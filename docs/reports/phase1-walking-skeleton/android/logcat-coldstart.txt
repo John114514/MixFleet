@@ -1,0 +1,3 @@
+--------- beginning of main
+12-23 17:07:29.083 24296 24296 I MixFleetProbeC: cold_start_core_ready_ms=2.884167 process_ready_ms=45 version=mixfleet-core 1.0.0 (jni)
+12-23 17:07:29.084 24296 24296 I MixFleetProbeC: manifest_revalidated valid=false error=还没有选择素材：正文视频是必填项。

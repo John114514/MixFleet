@@ -1,0 +1,65 @@
+{
+  "task": {
+    "id": "mix_f9a69b166d",
+    "name": "混剪 · 1 条 · 9:16 480p",
+    "status": "queued",
+    "progress": 0.0,
+    "created_at": "2026-12-23T18:26:39+08:00",
+    "started_at": null,
+    "finished_at": null,
+    "error": "",
+    "hint": "",
+    "pause_requested": false,
+    "output_dir": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\build\\phase1\\desktop-real-fixed\\data\\output\\mix_f9a69b166d",
+    "summary": {
+      "count": 1,
+      "distinct_max": 1,
+      "combinations_total": 1,
+      "variant_patterns": 1,
+      "variants_enabled": [],
+      "hook_count": 0,
+      "body_count": 1,
+      "ending_count": 0,
+      "bgm_count": 0,
+      "title_count": 0,
+      "aspect": "9:16",
+      "resolution": "480p",
+      "transition": "none",
+      "transition_duration": 0.0,
+      "title_mode": "none",
+      "warnings": []
+    },
+    "current_item": null,
+    "counts": {
+      "total": 1,
+      "success": 0,
+      "failed": 0,
+      "cancelled": 0,
+      "pending": 1,
+      "running": 0
+    },
+    "items": [
+      {
+        "index": 1,
+        "filename": "p1_001.mp4",
+        "title": "",
+        "status": "pending",
+        "progress": 0.0,
+        "error": "",
+        "hint": "",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "size": null,
+        "started_at": null,
+        "finished_at": null,
+        "attempts": 0,
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        }
+      }
+    ]
+  }
+}

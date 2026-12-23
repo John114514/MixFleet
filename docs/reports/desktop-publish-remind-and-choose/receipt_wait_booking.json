@@ -1,0 +1,270 @@
+{
+  "tasks": {
+    "tasks": [
+      {
+        "id": "pub_fda1f9ea93",
+        "status": "queued",
+        "created_at": "2026-12-23T17:23:41+08:00",
+        "started_at": "2026-12-23T17:23:41+08:00",
+        "finished_at": null,
+        "error": "",
+        "hint": "已登记到点自动发布：将于 2026-12-23 17:34（本地时间）自动提交。",
+        "pause_requested": false,
+        "video_task_id": "mix_seed",
+        "video_index": 1,
+        "video_name": "seed_001.mp4",
+        "video_url": "/api/mix/tasks/mix_seed/items/1/video",
+        "title": "周末收纳小技巧",
+        "desc": "3 个方法让家里瞬间变整齐，第 3 个最实用。",
+        "tags": [
+          "收纳",
+          "家居好物",
+          "生活技巧"
+        ],
+        "schedule": "",
+        "current_item": null,
+        "rate_limit_decision": "wait",
+        "rate_limit": {
+          "account_id": "acc_ea594f48c8",
+          "platform": "douyin",
+          "alias": "主号",
+          "hit": true,
+          "reason": "interval",
+          "blocking_reasons": [
+            "interval"
+          ],
+          "remaining_minutes": 11,
+          "earliest_at": "2026-12-23 17:34",
+          "earliest_hms": "17:34",
+          "earliest_epoch_seconds": 1798018440,
+          "interval_hit": true,
+          "interval_remaining_minutes": 11,
+          "daily_hit": false,
+          "daily_count": 1,
+          "daily_limit": 5,
+          "daily_remaining_minutes": 0,
+          "min_interval_minutes": 10,
+          "max_per_account_per_day": 5,
+          "message": "频率保护：账号「主号」距上次发布不足 10 分钟。",
+          "hint": "请约 17:34 后（约 11 分钟后）再发布该账号；可在「设置」里调整间隔。",
+          "decision_hint": "账号「主号」还在频率保护，约 11 分钟后（2026-12-23 17:34，本地时间）可再发；可选择「现在仍要发」或「到点自动发」。",
+          "options": [
+            "override",
+            "wait"
+          ],
+          "now": "2026-12-23T17:23:41+08:00",
+          "now_local": "2026-12-23 17:23",
+          "tz_offset_minutes": 480,
+          "decision": "wait",
+          "wait_booking": {
+            "registered_at": "2026-12-23T17:23:41+08:00",
+            "wait_until": "2026-12-23 17:34",
+            "wait_until_epoch_seconds": 1798018440,
+            "auto": true
+          }
+        },
+        "rate_limit_override": null,
+        "wait_until": "2026-12-23 17:34",
+        "wait_until_epoch_seconds": 1798018440,
+        "counts": {
+          "total": 2,
+          "success": 1,
+          "failed": 0,
+          "blocked": 0,
+          "cancelled": 0,
+          "pending": 1,
+          "running": 0,
+          "needs_decision": 0
+        },
+        "items": [
+          {
+            "id": "rcpt_7a7ee89fde",
+            "platform": "douyin",
+            "platform_name": "抖音",
+            "account_id": "acc_ea594f48c8",
+            "alias": "主号",
+            "status": "pending",
+            "message": "已登记到点自动发布：将于 2026-12-23 17:34（本地时间）自动提交。",
+            "hint": "约 11 分钟后到点自动提交；可在预约列表中取消。",
+            "schedule": "",
+            "returncode": null,
+            "started_at": null,
+            "finished_at": null,
+            "wait_until": "2026-12-23 17:34",
+            "wait_until_epoch_seconds": 1798018440,
+            "rate_limit": {
+              "account_id": "acc_ea594f48c8",
+              "platform": "douyin",
+              "alias": "主号",
+              "hit": true,
+              "reason": "interval",
+              "blocking_reasons": [
+                "interval"
+              ],
+              "remaining_minutes": 11,
+              "earliest_at": "2026-12-23 17:34",
+              "earliest_hms": "17:34",
+              "earliest_epoch_seconds": 1798018440,
+              "interval_hit": true,
+              "interval_remaining_minutes": 11,
+              "daily_hit": false,
+              "daily_count": 1,
+              "daily_limit": 5,
+              "daily_remaining_minutes": 0,
+              "min_interval_minutes": 10,
+              "max_per_account_per_day": 5,
+              "message": "频率保护：账号「主号」距上次发布不足 10 分钟。",
+              "hint": "请约 17:34 后（约 11 分钟后）再发布该账号；可在「设置」里调整间隔。",
+              "decision_hint": "账号「主号」还在频率保护，约 11 分钟后（2026-12-23 17:34，本地时间）可再发；可选择「现在仍要发」或「到点自动发」。",
+              "options": [
+                "override",
+                "wait"
+              ],
+              "now": "2026-12-23T17:23:41+08:00",
+              "now_local": "2026-12-23 17:23",
+              "tz_offset_minutes": 480,
+              "decision": "wait",
+              "wait_booking": {
+                "registered_at": "2026-12-23T17:23:41+08:00",
+                "wait_until": "2026-12-23 17:34",
+                "wait_until_epoch_seconds": 1798018440,
+                "auto": true
+              }
+            }
+          },
+          {
+            "id": "rcpt_39a77b1397",
+            "platform": "xiaohongshu",
+            "platform_name": "小红书",
+            "account_id": "acc_96674893ac",
+            "alias": "小号",
+            "status": "success",
+            "message": "发布成功，平台已受理。",
+            "hint": "",
+            "schedule": "",
+            "returncode": 0,
+            "started_at": "2026-12-23T17:23:41+08:00",
+            "finished_at": "2026-12-23T17:23:41+08:00",
+            "wait_until": null,
+            "wait_until_epoch_seconds": null,
+            "rate_limit": null
+          }
+        ]
+      },
+      {
+        "id": "pub_cbaee2f612",
+        "status": "completed",
+        "created_at": "2026-12-23T17:23:25+08:00",
+        "started_at": "2026-12-23T17:23:25+08:00",
+        "finished_at": "2026-12-23T17:23:26+08:00",
+        "error": "",
+        "hint": "",
+        "pause_requested": false,
+        "video_task_id": "mix_seed",
+        "video_index": 1,
+        "video_name": "seed_001.mp4",
+        "video_url": "/api/mix/tasks/mix_seed/items/1/video",
+        "title": "预热视频",
+        "desc": "",
+        "tags": [],
+        "schedule": "",
+        "current_item": null,
+        "rate_limit_decision": "reject",
+        "rate_limit": null,
+        "rate_limit_override": null,
+        "wait_until": null,
+        "wait_until_epoch_seconds": null,
+        "counts": {
+          "total": 1,
+          "success": 1,
+          "failed": 0,
+          "blocked": 0,
+          "cancelled": 0,
+          "pending": 0,
+          "running": 0,
+          "needs_decision": 0
+        },
+        "items": [
+          {
+            "id": "rcpt_2c3b87e4b1",
+            "platform": "douyin",
+            "platform_name": "抖音",
+            "account_id": "acc_ea594f48c8",
+            "alias": "主号",
+            "status": "success",
+            "message": "发布成功，平台已受理。",
+            "hint": "",
+            "schedule": "",
+            "returncode": 0,
+            "started_at": "2026-12-23T17:23:25+08:00",
+            "finished_at": "2026-12-23T17:23:26+08:00",
+            "wait_until": null,
+            "wait_until_epoch_seconds": null,
+            "rate_limit": null
+          }
+        ]
+      }
+    ]
+  },
+  "bookings": {
+    "bookings": [
+      {
+        "id": "pub_fda1f9ea93:rcpt_7a7ee89fde",
+        "task_id": "pub_fda1f9ea93",
+        "receipt_id": "rcpt_7a7ee89fde",
+        "account_id": "acc_ea594f48c8",
+        "platform": "douyin",
+        "platform_name": "抖音",
+        "alias": "主号",
+        "video_name": "seed_001.mp4",
+        "title": "周末收纳小技巧",
+        "wait_until": "2026-12-23 17:34",
+        "wait_until_epoch_seconds": 1798018440,
+        "due": false,
+        "overdue": false,
+        "state": "waiting",
+        "message": "已登记到点自动发布：将于 2026-12-23 17:34（本地时间）自动提交。",
+        "hint": "约 11 分钟后到点自动提交；可在预约列表中取消。",
+        "rate_limit": {
+          "account_id": "acc_ea594f48c8",
+          "platform": "douyin",
+          "alias": "主号",
+          "hit": true,
+          "reason": "interval",
+          "blocking_reasons": [
+            "interval"
+          ],
+          "remaining_minutes": 11,
+          "earliest_at": "2026-12-23 17:34",
+          "earliest_hms": "17:34",
+          "earliest_epoch_seconds": 1798018440,
+          "interval_hit": true,
+          "interval_remaining_minutes": 11,
+          "daily_hit": false,
+          "daily_count": 1,
+          "daily_limit": 5,
+          "daily_remaining_minutes": 0,
+          "min_interval_minutes": 10,
+          "max_per_account_per_day": 5,
+          "message": "频率保护：账号「主号」距上次发布不足 10 分钟。",
+          "hint": "请约 17:34 后（约 11 分钟后）再发布该账号；可在「设置」里调整间隔。",
+          "decision_hint": "账号「主号」还在频率保护，约 11 分钟后（2026-12-23 17:34，本地时间）可再发；可选择「现在仍要发」或「到点自动发」。",
+          "options": [
+            "override",
+            "wait"
+          ],
+          "now": "2026-12-23T17:23:41+08:00",
+          "now_local": "2026-12-23 17:23",
+          "tz_offset_minutes": 480,
+          "decision": "wait",
+          "wait_booking": {
+            "registered_at": "2026-12-23T17:23:41+08:00",
+            "wait_until": "2026-12-23 17:34",
+            "wait_until_epoch_seconds": 1798018440,
+            "auto": true
+          }
+        }
+      }
+    ]
+  }
+}

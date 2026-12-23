@@ -1,0 +1,454 @@
+{
+  "schema_version": 1,
+  "saved_at": "2026-12-22T20:45:15Z",
+  "mix_tasks": [
+    {
+      "id": "mix_0001",
+      "name": "Android 前台渲染任务",
+      "created_at": "2026-12-22T20:40:10Z",
+      "started_at": null,
+      "finished_at": "2026-12-22T20:40:11Z",
+      "status": "completed",
+      "progress": 1.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets",
+        "endings_dir": "",
+        "count": 1,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice"
+      },
+      "summary": {
+        "count": 1,
+        "distinct_max": 1,
+        "combinations_total": 1,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 0,
+        "body_count": 1,
+        "ending_count": 0,
+        "bgm_count": 0,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0001",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "body",
+              "file": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets/s1.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0001/slice_001.mp4",
+          "duration": 12.0,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 1022663,
+          "started_at": null,
+          "finished_at": "2026-12-22T20:40:11Z",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "id": "mix_0002",
+      "name": "Android 前台渲染任务",
+      "created_at": "2026-12-22T20:41:12Z",
+      "started_at": null,
+      "finished_at": "2026-12-22T20:42:00Z",
+      "status": "completed",
+      "progress": 1.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets",
+        "endings_dir": "",
+        "count": 1,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice"
+      },
+      "summary": {
+        "count": 1,
+        "distinct_max": 1,
+        "combinations_total": 1,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 0,
+        "body_count": 1,
+        "ending_count": 0,
+        "bgm_count": 0,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0002",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "body",
+              "file": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets/long_a.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0002/slice_001.mp4",
+          "duration": 600.0,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 52112770,
+          "started_at": null,
+          "finished_at": "2026-12-22T20:42:00Z",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "id": "mix_0003",
+      "name": "Android 前台渲染任务",
+      "created_at": "2026-12-22T20:42:39Z",
+      "started_at": null,
+      "finished_at": "2026-12-22T20:43:25Z",
+      "status": "completed",
+      "progress": 1.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets",
+        "endings_dir": "",
+        "count": 1,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice"
+      },
+      "summary": {
+        "count": 1,
+        "distinct_max": 1,
+        "combinations_total": 1,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 0,
+        "body_count": 1,
+        "ending_count": 0,
+        "bgm_count": 0,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0003",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "body",
+              "file": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets/long_a.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0003/slice_001.mp4",
+          "duration": 600.0,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 52112770,
+          "started_at": null,
+          "finished_at": "2026-12-22T20:43:25Z",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "id": "mix_0004",
+      "name": "Android 前台渲染任务",
+      "created_at": "2026-12-22T20:43:39Z",
+      "started_at": null,
+      "finished_at": "2026-12-22T20:44:54Z",
+      "status": "completed",
+      "progress": 1.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets",
+        "endings_dir": "",
+        "count": 2,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice"
+      },
+      "summary": {
+        "count": 2,
+        "distinct_max": 2,
+        "combinations_total": 2,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 0,
+        "body_count": 2,
+        "ending_count": 0,
+        "bgm_count": 0,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0004",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "body",
+              "file": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets/m_a.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0004/slice_001.mp4",
+          "duration": 300.0,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 26078387,
+          "started_at": null,
+          "finished_at": "2026-12-22T20:44:05Z",
+          "attempts": 1
+        },
+        {
+          "index": 2,
+          "filename": "slice_002.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "body",
+              "file": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets/m_b.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 1,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0004/slice_002.mp4",
+          "duration": 300.0,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 26078461,
+          "started_at": null,
+          "finished_at": "2026-12-22T20:44:54Z",
+          "attempts": 2
+        }
+      ],
+      "hint": "上次程序退出时任务被中断，可点击「重试失败」继续未完成项。"
+    },
+    {
+      "id": "mix_0005",
+      "name": "Android 前台渲染任务",
+      "created_at": "2026-12-22T20:45:08Z",
+      "started_at": null,
+      "finished_at": "2026-12-22T20:45:15Z",
+      "status": "cancelled",
+      "progress": 0.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets",
+        "endings_dir": "",
+        "count": 1,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice"
+      },
+      "summary": {
+        "count": 1,
+        "distinct_max": 1,
+        "combinations_total": 1,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 0,
+        "body_count": 1,
+        "ending_count": 0,
+        "bgm_count": 0,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0005",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "body",
+              "file": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/assets/long_a.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "cancelled",
+          "progress": 0.0,
+          "error": "渲染已被用户取消。",
+          "hint": "任务日志已保留取消事件，可重新发起渲染。",
+          "output_path": "/sdcard/Android/data/com.mixfleet.probe.hosttest/files/out/mix_0005/slice_001.mp4",
+          "duration": null,
+          "width": null,
+          "height": null,
+          "has_audio": null,
+          "size": null,
+          "started_at": null,
+          "finished_at": "2026-12-22T20:45:15Z",
+          "attempts": 1
+        }
+      ],
+      "hint": "任务已被用户取消，可在需要时重新发起渲染。"
+    }
+  ],
+  "publish_tasks": [],
+  "accounts": [],
+  "templates": [],
+  "previews": []
+}

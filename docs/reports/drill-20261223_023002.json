@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-23T02:30:02",
+  "mode": "offline-sandbox",
+  "ok": true,
+  "scenarios": [
+    {
+      "name": "fault/delete-bundled-browser",
+      "expectation": "内置浏览器被删除 → 缓存失效，自动回退到系统候选并记录原因",
+      "ok": true,
+      "detail": "first=bundled-rev1208 second=chrome cached=False log-records-chrome=True",
+      "duration_ms": 49
+    },
+    {
+      "name": "fault/corrupt-browser-resolution-json",
+      "expectation": "损坏 browser-resolution.json → 缓存被忽略，重新探针后恢复",
+      "ok": true,
+      "detail": "peek-miss=True re-resolved=bundled-rev1208",
+      "duration_ms": 54
+    },
+    {
+      "name": "fault/delete-INSTALLATION_COMPLETE",
+      "expectation": "损坏 INSTALLATION_COMPLETE → 内置候选按残缺安装拒绝并回退",
+      "ok": true,
+      "detail": "candidates=['chrome', 'msedge'] selected=chrome",
+      "duration_ms": 37
+    },
+    {
+      "name": "fault/block-all-browsers",
+      "expectation": "屏蔽系统浏览器 → 全部候选失败/无候选，给出可行动提示（登录被预检拦截）",
+      "ok": true,
+      "detail": "a-ok=True reasons=['launch-failed: no such file'] b-ok=True",
+      "duration_ms": 52
+    },
+    {
+      "name": "fault/patchright-bumped-browser-not",
+      "expectation": "patchright 升版而浏览器未升 → 登录前被锁预检拦截并给出期望/实际",
+      "ok": true,
+      "detail": "a-failed=['browser-revision'] b-patchright-mismatch=True",
+      "duration_ms": 33
+    },
+    {
+      "name": "upgrade/gate-pass-atomic-switch",
+      "expectation": "矩阵门禁通过 → 原子切换 + 锁文件替换",
+      "ok": true,
+      "detail": "promoted=True lock-patchedright=1.60.0 backup=True",
+      "duration_ms": 153
+    },
+    {
+      "name": "upgrade/gate-fail-keeps-current",
+      "expectation": "矩阵门禁失败 → 不切换，当前运行时保持可用",
+      "ok": true,
+      "detail": "promoted=False runtime=['runtime'] still-login-capable=True",
+      "duration_ms": 123
+    },
+    {
+      "name": "upgrade/rollback-restores-previous",
+      "expectation": "升级后显式回滚 → 上一套运行时恢复且仍可登录发布",
+      "ok": true,
+      "detail": "rolled-back=True lock=1.58.2 login-capable=True",
+      "duration_ms": 318
+    }
+  ]
+}

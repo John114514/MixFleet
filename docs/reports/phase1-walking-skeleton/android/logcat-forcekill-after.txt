@@ -1,0 +1,35 @@
+--------- beginning of main
+12-23 17:21:45.598   809   809 I MixFleetProbeC: on_new_intent host_action=run_manifest
+12-23 17:21:45.601   809   809 I MixFleetProbeC: manifest_file_loaded path=/storage/emulated/0/Android/data/com.mixfleet.probe/files/migration/p1_real.json entries=2
+12-23 17:21:46.154   809  4990 I MixFleetProbeC: manifest_slot_set role=hook file=/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/hook/demo.mp4 duration=3.533333 has_audio=true
+12-23 17:21:46.157   809  4996 I MixFleetProbeC: manifest_slot_set role=body file=/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/body/demo.mp4 duration=69.7 has_audio=false
+12-23 17:21:46.205   809   809 I MixFleetProbeC: manifest_saved={"hook":{"path":"\/storage\/emulated\/0\/Android\/data\/com.mixfleet.probe\/files\/picked\/hook\/demo.mp4","name":"demo.mp4","duration":3.533333,"has_audio":true},"body":{"path":"\/storage\/emulated\/0\/Android\/data\/com.mixfleet.probe\/files\/picked\/body\/demo.mp4","name":"demo.mp4","duration":69.7,"has_audio":false}}
+12-23 17:21:46.205   809   809 I MixFleetProbeC: manifest_revalidated valid=true error= summary=清单已就绪：2 段视频 · 无配乐，点「开始混剪」生成 1 条成片（9:16 · 480p · 无转场）。
+12-23 17:21:46.207   809   809 I MixFleetProbeC: manifest_revalidated valid=true error= summary=清单已就绪：2 段视频 · 无配乐，点「开始混剪」生成 1 条成片（9:16 · 480p · 无转场）。
+12-23 17:21:46.210   809   809 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"ui_manifest_start","pid":809,"notif_permission":"denied","data":{"caller":"host_action","videos":2,"bgm":false}}
+12-23 17:21:46.230   809   809 I MixFleetProbeC: manifest_start caller=host_action payload={"materials":[{"role":"hook","file":"\/storage\/emulated\/0\/Android\/data\/com.mixfleet.probe\/files\/picked\/hook\/demo.mp4"},{"role":"body","file":"\/storage\/emulated\/0\/Android\/data\/com.mixfleet.probe\/files\/picked\/body\/demo.mp4"}]}
+12-23 17:21:46.234   809   809 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"ui_host_request","pid":809,"notif_permission":"denied","data":{"action":"com.mixfleet.probe.host.RUN_MIX","notif_permission":"denied"}}
+12-23 17:21:46.240   809   809 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"service_created","pid":809,"notif_permission":"denied"}
+12-23 17:21:46.242   809   809 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"notification_posted","pid":809,"notif_permission":"denied","data":{"title":"准备任务","text":"正在启动任务宿主…","progress":-1,"notif_permission":"denied"}}
+12-23 17:21:46.245   809   809 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"service_start_command","pid":809,"notif_permission":"denied","data":{"action":"com.mixfleet.probe.host.RUN_MIX","notif_permission":"denied","caller":"host_action"}}
+12-23 17:21:46.246   809  5007 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"task_host.start","pid":809,"notif_permission":"denied","data":{"kind":"mix","caller":"host_action"}}
+12-23 17:21:46.249   809  5007 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"locks_acquired","pid":809,"notif_permission":"denied","data":{"wake_lock":true,"wifi_lock":false,"wifi_requested":false}}
+12-23 17:21:46.249   809  5007 I MixFleetTaskHost: locks_acquired wake=true wifi=false
+12-23 17:21:46.257   809  5007 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"mix_task_created","pid":809,"notif_permission":"denied","data":{"task_id":"mix_0002","source":"manifest","count":1,"segments":2,"bgm":""}}
+12-23 17:21:46.258   809  5007 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:46+0800","type":"mix_run_begin","pid":809,"notif_permission":"denied","data":{"task_id":"mix_0002"}}
+12-23 17:21:50.585  5488  5488 I MixFleetProbeC: cold_start_core_ready_ms=1.106146 process_ready_ms=27 version=mixfleet-core 1.0.0 (jni)
+12-23 17:21:50.586  5488  5488 I MixFleetProbeC: manifest_restored slots=2 dropped=0 raw={"hook":{"path":"\/storage\/emulated\/0\/Android\/data\/com.mixfleet.probe\/files\/picked\/hook\/demo.mp4","name":"demo.mp4","duration":3.533333,"has_audio":true},"body":{"path":"\/storage\/emulated\/0\/Android\/data\/com.mixfleet.probe\/files\/picked\/body\/demo.mp4","name":"demo.mp4","duration":69.7,"has_audio":false}}
+12-23 17:21:50.587  5488  5488 I MixFleetProbeC: manifest_revalidated valid=true error= summary=清单已就绪：2 段视频 · 无配乐，点「开始混剪」生成 1 条成片（9:16 · 480p · 无转场）。
+12-23 17:21:50.590  5488  5488 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:50+0800","type":"ui_auto_resume_detected","pid":5488,"notif_permission":"denied","data":{"resumable":1}}
+12-23 17:21:50.592  5488  5488 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:50+0800","type":"ui_host_request","pid":5488,"notif_permission":"denied","data":{"action":"com.mixfleet.probe.host.RESUME","notif_permission":"denied"}}
+12-23 17:21:50.661  5488  5488 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:50+0800","type":"service_created","pid":5488,"notif_permission":"denied"}
+12-23 17:21:50.663  5488  5488 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:50+0800","type":"notification_posted","pid":5488,"notif_permission":"denied","data":{"title":"准备任务","text":"正在启动任务宿主…","progress":-1,"notif_permission":"denied"}}
+12-23 17:21:50.664  5488  5488 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:50+0800","type":"service_start_command","pid":5488,"notif_permission":"denied","data":{"action":"com.mixfleet.probe.host.RESUME","notif_permission":"denied","caller":"app_open_auto"}}
+12-23 17:21:50.666  5488  5587 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:50+0800","type":"resume_start","pid":5488,"notif_permission":"denied","data":{"resumable_count":1,"caller":"app_open_auto","notif_permission":"denied"}}
+12-23 17:21:50.689  5488  5587 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:50+0800","type":"locks_acquired","pid":5488,"notif_permission":"denied","data":{"wake_lock":true,"wifi_lock":true,"wifi_requested":true}}
+12-23 17:21:50.689  5488  5587 I MixFleetTaskHost: locks_acquired wake=true wifi=true
+12-23 17:21:50.771  5488  5587 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:50+0800","type":"webview_session_ready","pid":5488,"notif_permission":"denied","data":{"width":1200,"height":2580}}
+12-23 17:21:56.351  5488  5587 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:56+0800","type":"resume_finished","pid":5488,"notif_permission":"denied","data":{"ok":true,"resumable_before":1,"wall_ms":5574,"scope":"recovered","mix_resumed":1,"publish_resumed":0,"manual_confirm":0}}
+12-23 17:21:56.354  5488  5587 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:56+0800","type":"locks_released","pid":5488,"notif_permission":"denied","data":{"wake_lock":true}}
+12-23 17:21:56.363  5488  5587 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:56+0800","type":"service_stopped","pid":5488,"notif_permission":"denied"}
+12-23 17:21:56.365  5488  5488 I MixFleetTaskHost: event {"at":"2026-12-23T17:21:56+0800","type":"service_destroyed","pid":5488,"notif_permission":"denied","data":{"active_kind":""}}

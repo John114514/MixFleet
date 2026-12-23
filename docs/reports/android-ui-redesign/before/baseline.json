@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-12-23T05:15:00+08:00",
+  "device": "Redmi K70 (23127PN0CC / houji), HyperOS V816, Android 17 (SDK 37), 1200x2670 @ 480dpi (3x)",
+  "package": "com.mixfleet.probe",
+  "versionName": "0.2.0",
+  "apk_bytes": 83354231,
+  "cold_start_am_start_W_total_ms": [153, 123, 125, 127, 121],
+  "cold_start_median_ms": 125,
+  "gfxinfo_after_launch": {
+    "total_frames_rendered": 99,
+    "janky_frames": 1,
+    "janky_frames_legacy": 5,
+    "p50_ms": 5,
+    "p90_ms": 5,
+    "p95_ms": 22,
+    "p99_ms": 23,
+    "missed_vsync": 1,
+    "slow_ui_thread": 1,
+    "slow_bitmap_uploads": 0,
+    "slow_issue_draw_commands": 1
+  },
+  "ui_xml": {
+    "buttons": 11,
+    "textviews": 6,
+    "progressbars": 1,
+    "scrollviews": 1,
+    "linear_layouts": 1,
+    "res_dir_present": false,
+    "button_height_px": 144,
+    "button_height_dp": 48,
+    "body_text_size_sp": 12,
+    "title_text_size_sp": 18
+  },
+  "screens": [
+    "01_idle_clean.png/.xml 空闲（重置外置目录后首启）",
+    "02_running_host.png/.xml 后台任务运行中（恢复中断任务）",
+    "03_notification_shade.png/.xml 系统通知栏（前台服务进度通知）",
+    "04_manual_confirm.png/.xml 待人工确认（hosttest 包 pub_0001/rcpt_001 outcome_unknown）",
+    "05_slice_progress.png/.xml 竖切运行中（ProgressBar 进度）",
+    "06_error_slice.png/.xml 失败与错误（internal_error 文件读写失败）",
+    "07_debug_checks.png/.xml 调试区（autorun checks 契约自检 8/8）"
+  ]
+}

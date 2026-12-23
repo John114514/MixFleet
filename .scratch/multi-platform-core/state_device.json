@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "saved_at": "2026-12-23T09:23:59Z",
+  "mix_tasks": [
+    {
+      "id": "mix_0001",
+      "name": "Android 真混剪",
+      "created_at": "2026-12-23T09:08:40Z",
+      "started_at": null,
+      "finished_at": "2026-12-23T09:08:45Z",
+      "status": "completed",
+      "progress": 1.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "",
+        "endings_dir": "",
+        "count": 1,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice",
+        "materials": [
+          {
+            "role": "hook",
+            "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/hook/demo.mp4"
+          },
+          {
+            "role": "body",
+            "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/body/demo.mp4"
+          }
+        ],
+        "bgm": null
+      },
+      "summary": {
+        "count": 1,
+        "distinct_max": 1,
+        "combinations_total": 1,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 1,
+        "body_count": 1,
+        "ending_count": 0,
+        "bgm_count": 0,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "hook",
+              "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/hook/demo.mp4"
+            },
+            {
+              "role": "body",
+              "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/body/demo.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+          "duration": 73.233333,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 1198020,
+          "started_at": null,
+          "finished_at": "2026-12-23T09:08:45Z",
+          "attempts": 1
+        }
+      ]
+    },
+    {
+      "id": "mix_0002",
+      "name": "Android 真混剪",
+      "created_at": "2026-12-23T09:21:46Z",
+      "started_at": null,
+      "finished_at": "2026-12-23T09:21:56Z",
+      "status": "completed",
+      "progress": 1.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "",
+        "endings_dir": "",
+        "count": 1,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice",
+        "materials": [
+          {
+            "role": "hook",
+            "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/hook/demo.mp4"
+          },
+          {
+            "role": "body",
+            "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/body/demo.mp4"
+          }
+        ],
+        "bgm": null
+      },
+      "summary": {
+        "count": 1,
+        "distinct_max": 1,
+        "combinations_total": 1,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 1,
+        "body_count": 1,
+        "ending_count": 0,
+        "bgm_count": 0,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0002",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "hook",
+              "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/hook/demo.mp4"
+            },
+            {
+              "role": "body",
+              "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/picked/body/demo.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0002/slice_001.mp4",
+          "duration": 73.233333,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 1198020,
+          "started_at": null,
+          "finished_at": "2026-12-23T09:21:56Z",
+          "attempts": 2
+        }
+      ],
+      "hint": "上次程序退出时任务被中断，可点击「重试失败」继续未完成项。"
+    },
+    {
+      "id": "mix_0003",
+      "name": "Android 真混剪",
+      "created_at": "2026-12-23T09:23:58Z",
+      "started_at": null,
+      "finished_at": "2026-12-23T09:23:59Z",
+      "status": "completed",
+      "progress": 1.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "",
+        "endings_dir": "",
+        "count": 1,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice",
+        "materials": [
+          {
+            "role": "hook",
+            "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/fixtures/hook.mp4"
+          },
+          {
+            "role": "body",
+            "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/fixtures/body.mp4"
+          },
+          {
+            "role": "ending",
+            "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/fixtures/ending.mp4"
+          }
+        ],
+        "bgm": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/fixtures/bgm.mp3"
+      },
+      "summary": {
+        "count": 1,
+        "distinct_max": 1,
+        "combinations_total": 1,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 1,
+        "body_count": 1,
+        "ending_count": 1,
+        "bgm_count": 1,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0003",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "hook",
+              "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/fixtures/hook.mp4"
+            },
+            {
+              "role": "body",
+              "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/fixtures/body.mp4"
+            },
+            {
+              "role": "ending",
+              "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/fixtures/ending.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/fixtures/bgm.mp3",
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0003/slice_001.mp4",
+          "duration": 7.5,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 166568,
+          "started_at": null,
+          "finished_at": "2026-12-23T09:23:59Z",
+          "attempts": 1
+        }
+      ]
+    }
+  ],
+  "publish_tasks": [
+    {
+      "id": "pub_0001",
+      "kind": "publish",
+      "created_at": "2026-12-23T09:20:37Z",
+      "started_at": "2026-12-23T09:20:37Z",
+      "finished_at": "2026-12-23T09:20:37Z",
+      "status": "completed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "MixFleet阶段一验收",
+      "desc": "阶段一walking",
+      "tags": [
+        "安卓",
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "阶段一验收号",
+          "status": "success",
+          "message": "发布成功，平台已受理。",
+          "hint": "",
+          "schedule": "",
+          "returncode": 0,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-23T09:20:37Z",
+              "finished_at": "2026-12-23T09:20:37Z",
+              "status": "success",
+              "returncode": 0,
+              "message": "submitted: WebView 创作者中心已跳转至作品管理页"
+            }
+          ],
+          "started_at": "2026-12-23T09:20:37Z",
+          "finished_at": "2026-12-23T09:20:37Z",
+          "wait_until": null,
+          "wait_until_epoch_seconds": null
+        }
+      ],
+      "rate_limit_decision": "reject",
+      "tz_offset_minutes": 0
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc_0001",
+      "platform": "douyin",
+      "alias": "阶段一验收号",
+      "status": "valid",
+      "status_message": "扫码登录成功",
+      "last_checked": "2026-12-23T09:20:20Z",
+      "created_at": "2026-12-23T09:20:20Z"
+    }
+  ],
+  "templates": [],
+  "previews": []
+}

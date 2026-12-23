@@ -1,0 +1,1 @@
+{"action":"settings","patch":{"min_interval_minutes":10,"max_per_account_per_day":5},"core_envelope":{"ok":true,"result":{"settings":{"ffmpeg_path":"","ffprobe_path":"","font_path":"","sau_command":"","sau_dir":"","sau_cookies_dir":"","login_timeout_seconds":180,"min_interval_minutes":10,"max_per_account_per_day":5}}},"at":"2026-12-23T03:47:05+0800"}

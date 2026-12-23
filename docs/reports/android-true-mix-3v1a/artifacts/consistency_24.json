@@ -1,0 +1,133 @@
+{
+  "desktop_ffprobe": {
+    "path": "docs\\reports\\android-true-mix-3v1a\\artifacts\\desktop_out\\slice_001.mp4",
+    "duration": 7.5,
+    "stream_count": 2,
+    "stream_types": [
+      "video",
+      "audio"
+    ],
+    "width": 480,
+    "height": 854,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "fps": "30/1",
+    "audio": {
+      "codec": "aac",
+      "sample_rate": "48000",
+      "channels": 2
+    },
+    "size": 162711
+  },
+  "android_ffprobe": {
+    "path": "docs\\reports\\android-true-mix-3v1a\\artifacts\\android_out\\mix_0001\\slice_001.mp4",
+    "duration": 7.5,
+    "stream_count": 2,
+    "stream_types": [
+      "video",
+      "audio"
+    ],
+    "width": 480,
+    "height": 854,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "fps": "30/1",
+    "audio": {
+      "codec": "aac",
+      "sample_rate": "48000",
+      "channels": 2
+    },
+    "size": 166568
+  },
+  "desktop_segments_from_plan": [
+    {
+      "role": "hook",
+      "material": "hook.mp4"
+    },
+    {
+      "role": "body",
+      "material": "body.mp4"
+    },
+    {
+      "role": "ending",
+      "material": "ending.mp4"
+    }
+  ],
+  "android_segments_from_task_log": [
+    {
+      "role": "hook",
+      "material": "hook.mp4"
+    },
+    {
+      "role": "body",
+      "material": "body.mp4"
+    },
+    {
+      "role": "ending",
+      "material": "ending.mp4"
+    }
+  ],
+  "android_segments_from_state": [
+    {
+      "role": "hook",
+      "material": "hook.mp4"
+    },
+    {
+      "role": "body",
+      "material": "body.mp4"
+    },
+    {
+      "role": "ending",
+      "material": "ending.mp4"
+    }
+  ],
+  "desktop_bgm": "bgm.mp3",
+  "android_bgm_from_task_log": "bgm.mp3",
+  "desktop_options": {
+    "count": 1,
+    "aspect": "9:16",
+    "resolution": "480p",
+    "transition": "none",
+    "transition_duration": 0.0,
+    "title_mode": "none",
+    "titles": [],
+    "bgm": true,
+    "bgm_volume": 0.25,
+    "original_volume": 1.0,
+    "variant_mirror": false,
+    "variant_color": false,
+    "variant_speed": false,
+    "speed_factor": 1.08,
+    "name_prefix": "slice"
+  },
+  "android_options_task_created": {
+    "count": 1,
+    "aspect": "9:16",
+    "resolution": "480p",
+    "transition": "none",
+    "transition_duration": 0.0,
+    "title_mode": "none",
+    "titles": [],
+    "bgm": true,
+    "bgm_volume": 0.25,
+    "original_volume": 1.0,
+    "variant_mirror": false,
+    "variant_color": false,
+    "variant_speed": false,
+    "speed_factor": 1.08,
+    "name_prefix": "slice"
+  },
+  "segment_order_match": true,
+  "compare_verdict": "PASS",
+  "compare_report_keys": [
+    "android",
+    "contract",
+    "desktop",
+    "duration_diff_seconds",
+    "errors",
+    "frame_mad",
+    "tolerance",
+    "verdict",
+    "version"
+  ]
+}

@@ -1,0 +1,30 @@
+      whenElapsed=+1h56m30s655ms maxWhenElapsed=+6h22m50s655ms
+      operation=PendingIntent{7b58e3c: PendingIntentRecord{847a0d5 com.miui.misightservice startService}}
+    RTC_WAKEUP #48: Alarm{6418b91 type 0 origWhen 1798027003789 whenElapsed 165485975 com.mixfleet.probe}
+      tag=*walarm*:com.mixfleet.probe.schedule.ALARM
+      type=RTC_WAKEUP origWhen=2026-12-23 19:56:43.789 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+2h5m6s630ms app_standby=-1s485ms device_idle=-- battery_saver=-1s485ms ssru=-1s484ms power_pending=--
+      whenElapsed=+2h5m6s630ms maxWhenElapsed=+2h5m6s630ms
+      operation=PendingIntent{5d31cd5: PendingIntentRecord{f6a5cea com.mixfleet.probe broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED_WAKEUP #49: Alarm{f950bdb type 2 origWhen 165485341 whenElapsed 165675000 com.android.bluetooth}
+      tag=*walarm*:BluetoothMetricsLogger
+      type=ELAPSED_WAKEUP origWhen=+2h5m5s996ms window=+58m45s0ms repeatInterval=0 count=0 flags=0x8
+      policyWhenElapsed: requester=+2h8m15s655ms app_standby=-1h9m54s92ms device_idle=-1h35m21s3ms battery_saver=-- ssru=-3h54m54s4ms power_pending=--
+      whenElapsed=+2h8m15s655ms maxWhenElapsed=+3h7m0s655ms
+--
+      #1: Reason=alarm_cancelled elapsed=-1s487ms rtc=2026-12-23 17:51:35.672
+        Snapshot:
+          type=RTC_WAKEUP tag=*walarm*:com.mixfleet.probe.schedule.ALARM 
+          policyWhenElapsed: requester=+2h5m6s630ms app_standby=-1s498ms device_idle=-- battery_saver=-1s498ms ssru=-1s497ms power_pending=--
+      #2: Reason=pi_cancelled elapsed=-2m20s753ms rtc=2026-12-23 17:49:16.406
+        Snapshot:
+          type=RTC_WAKEUP tag=*walarm*:com.mixfleet.probe.schedule.ALARM 
+          policyWhenElapsed: requester=-2m16s63ms app_standby=-2m21s63ms device_idle=-- battery_saver=-2m20s780ms ssru=-2m21s63ms power_pending=--
+      #3: Reason=alarm_cancelled elapsed=-2m21s64ms rtc=2026-12-23 17:49:16.095
+        Snapshot:
+          type=RTC_WAKEUP tag=*walarm*:com.mixfleet.probe.schedule.ALARM 
+          policyWhenElapsed: requester=-2m16s71ms app_standby=-2m21s71ms device_idle=-- battery_saver=-2m21s71ms ssru=-2m21s70ms power_pending=--
+      #4: Reason=alarm_cancelled elapsed=-2m21s73ms rtc=2026-12-23 17:49:16.086
+        Snapshot:
+          type=RTC_WAKEUP tag=*walarm*:com.mixfleet.probe.schedule.ALARM 

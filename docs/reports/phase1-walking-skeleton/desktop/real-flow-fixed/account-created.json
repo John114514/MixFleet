@@ -1,0 +1,17 @@
+{
+  "account": {
+    "id": "acc_aa98d9bf95",
+    "platform": "douyin",
+    "platform_name": "抖音",
+    "alias": "阶段一验收号",
+    "sau_account": "阶段一验收号-aa98",
+    "status": "unknown",
+    "status_message": "尚未登录，请点击「扫码登录」。",
+    "last_checked": null,
+    "checking": false,
+    "created_at": "2026-12-23T18:23:35+08:00",
+    "cookie_present": false,
+    "cookie_file": "",
+    "login": null
+  }
+}

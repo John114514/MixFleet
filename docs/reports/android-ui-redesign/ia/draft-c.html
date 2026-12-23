@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:390px;height:844px;overflow:hidden;background:#F3F4F6;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif}
+  .statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:13px;color:#17181C;font-weight:600}
+  .header{display:flex;align-items:center;padding:10px 20px 6px}
+  .brand{font-size:24px;font-weight:800;color:#17181C}
+  .pill{margin-left:12px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#166534;background:#DCFCE7;padding:5px 10px;border-radius:999px}
+  .pill i{width:7px;height:7px;border-radius:4px;background:#22C55E;display:block}
+  .more{margin-left:auto;font-size:13px;color:#4B5563;font-weight:600;background:#E5E7EB;padding:8px 12px;border-radius:999px}
+  .banner{margin:10px 16px 0;background:#FFF4E5;border:1px solid #FED7AA;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+  .banner .ic{width:28px;height:28px;border-radius:14px;background:#FB923C;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .banner .t{font-size:13px;font-weight:700;color:#9A3412}
+  .banner .s{font-size:12px;color:#B45309;margin-top:2px}
+  .item{background:#fff;border-radius:16px;margin:10px 16px 0;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+  .ico.mix{background:#E0EAFF;color:#1668E3}.ico.pub{background:#DCFCE7;color:#15803D}.ico.cancel{background:#F1F2F4;color:#6B7280}
+  .it{font-size:15px;font-weight:700;color:#17181C}
+  .is{font-size:12px;color:#7A808C;margin-top:3px}
+  .go{margin-left:auto;font-size:13px;font-weight:700;color:#1668E3;padding:8px 10px}
+  .fabwrap{position:absolute;left:16px;width:358px;bottom:22px;display:flex;gap:10px}
+  .fab{flex:1;min-width:0;white-space:nowrap;height:58px;border-radius:18px;background:#17181C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;box-shadow:0 8px 20px rgba(17,24,39,.25)}
+  .fab.sec{flex:none;width:96px;background:#fff;color:#17181C;border:1.5px solid #D1D5DB;box-shadow:none;font-size:15px}
+  .tip{position:absolute;left:20px;width:350px;bottom:92px;font-size:12px;color:#9CA3AF;line-height:1.5}
+</style></head><body>
+  <div class="statusbar"><span>11:30</span><span>5G ▮▮ 90%</span></div>
+  <div class="header"><div class="brand">MixFleet</div><span class="pill"><i></i>空闲</span><span class="more">更多 ⋯</span></div>
+
+  <div class="banner"><div class="ic">!</div><div><div class="t">1 条发布待人工确认</div><div class="s">pub_0001 / rcpt_001 · 结果未知，不会自动重发</div></div></div>
+
+  <div class="item">
+    <div class="ico mix">✂</div>
+    <div><div class="it">混剪 mix_0012 · 已完成</div><div class="is">3 分钟前 · slice_001.mp4 · 30 秒素材</div></div>
+    <div class="go">播放</div>
+  </div>
+  <div class="item">
+    <div class="ico pub">↑</div>
+    <div><div class="it">发布 pub_0011 · 已完成</div><div class="is">8 分钟前 · 抖音 · 主号</div></div>
+    <div class="go">详情</div>
+  </div>
+  <div class="item">
+    <div class="ico cancel">✕</div>
+    <div><div class="it">混剪 mix_0011 · 已取消</div><div class="is">12 分钟前 · 用户取消</div></div>
+  </div>
+
+  <div class="tip">「更多 ⋯」里是：迁移包导入/导出、通知权限、从任务日志恢复、调试日志。</div>
+  <div class="fabwrap">
+    <div class="fab sec">选素材</div>
+    <div class="fab">▶　开始混剪</div>
+  </div>
+</body></html>
+

@@ -1,0 +1,598 @@
+{
+  "schema_version": 1,
+  "saved_at": "2026-12-22T19:47:32Z",
+  "mix_tasks": [
+    {
+      "id": "mix_0001",
+      "name": "竖切原型",
+      "created_at": "2026-12-22T18:55:27Z",
+      "started_at": "2026-12-22T18:55:27Z",
+      "finished_at": "2026-12-22T18:55:27Z",
+      "status": "completed",
+      "progress": 1.0,
+      "config": {
+        "hooks_dir": "",
+        "bodies_dir": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/data/library",
+        "endings_dir": "",
+        "count": 1,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "titles": [],
+        "bgm_dir": "",
+        "bgm_volume": 0.25,
+        "original_volume": 1.0,
+        "variant_mirror": false,
+        "variant_color": false,
+        "variant_speed": false,
+        "speed_factor": 1.08,
+        "name_prefix": "slice"
+      },
+      "summary": {
+        "count": 1,
+        "distinct_max": 1,
+        "combinations_total": 1,
+        "variant_patterns": 1,
+        "variants_enabled": [],
+        "hook_count": 0,
+        "body_count": 1,
+        "ending_count": 0,
+        "bgm_count": 0,
+        "title_count": 0,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0.0,
+        "title_mode": "none",
+        "warnings": []
+      },
+      "output_dir": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001",
+      "items": [
+        {
+          "index": 1,
+          "filename": "slice_001.mp4",
+          "title": "",
+          "segments": [
+            {
+              "role": "body",
+              "file": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/data/library/imported_001.mp4"
+            }
+          ],
+          "variant": {
+            "mirror": false,
+            "color": false,
+            "speed": 1.0
+          },
+          "bgm": null,
+          "combo_index": 0,
+          "cycle": 0,
+          "status": "success",
+          "progress": 1.0,
+          "error": "",
+          "hint": "",
+          "output_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+          "duration": 2.0,
+          "width": 480,
+          "height": 854,
+          "has_audio": true,
+          "size": 28932,
+          "started_at": "2026-12-22T18:55:27Z",
+          "finished_at": "2026-12-22T18:55:27Z",
+          "attempts": 1
+        }
+      ]
+    }
+  ],
+  "publish_tasks": [
+    {
+      "id": "pub_0001",
+      "kind": "publish",
+      "created_at": "2026-12-22T18:55:27Z",
+      "started_at": "2026-12-22T18:55:27Z",
+      "finished_at": "2026-12-22T18:55:27Z",
+      "status": "completed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "Android 竖切标题",
+      "desc": "",
+      "tags": [
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "主号",
+          "status": "success",
+          "message": "发布成功，平台已受理。",
+          "hint": "",
+          "schedule": "",
+          "returncode": 0,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T18:55:27Z",
+              "finished_at": "2026-12-22T18:55:27Z",
+              "status": "success",
+              "returncode": 0,
+              "message": "upload submitted"
+            }
+          ],
+          "started_at": "2026-12-22T18:55:27Z",
+          "finished_at": "2026-12-22T18:55:27Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0002",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:30:21Z",
+      "started_at": "2026-12-22T19:30:21Z",
+      "finished_at": "2026-12-22T19:30:21Z",
+      "status": "failed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "OpenAPI 占位适配器自检",
+      "desc": "验证同一核心状态机可换用开放接口适配器",
+      "tags": [
+        "自检"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "failed",
+          "message": "发布失败，平台未确认受理。 openapi_not_configured: 抖音开放平台 OpenAPI 适配器尚未配置（需要开放平台应用凭证与用户授权）。请改用 WebView 适配器，或完成开放平台接入后重试。",
+          "hint": "展开日志查看失败原因，修正后点击「重试失败」。",
+          "schedule": "",
+          "returncode": -1,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:30:21Z",
+              "finished_at": "2026-12-22T19:30:21Z",
+              "status": "failed",
+              "returncode": -1,
+              "message": "openapi_not_configured: 抖音开放平台 OpenAPI 适配器尚未配置（需要开放平台应用凭证与用户授权）。请改用 WebView 适配器，或完成开放平台接入后重试。"
+            }
+          ],
+          "started_at": "2026-12-22T19:30:21Z",
+          "finished_at": "2026-12-22T19:30:21Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0003",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:31:26Z",
+      "started_at": "2026-12-22T19:31:26Z",
+      "finished_at": "2026-12-22T19:31:26Z",
+      "status": "failed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "OpenAPI 占位适配器自检",
+      "desc": "验证同一核心状态机可换用开放接口适配器",
+      "tags": [
+        "自检"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "failed",
+          "message": "发布失败，平台未确认受理。 openapi_not_configured: 抖音开放平台 OpenAPI 适配器尚未配置（需要开放平台应用凭证与用户授权）。请改用 WebView 适配器，或完成开放平台接入后重试。",
+          "hint": "展开日志查看失败原因，修正后点击「重试失败」。",
+          "schedule": "",
+          "returncode": -1,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:31:26Z",
+              "finished_at": "2026-12-22T19:31:26Z",
+              "status": "failed",
+              "returncode": -1,
+              "message": "openapi_not_configured: 抖音开放平台 OpenAPI 适配器尚未配置（需要开放平台应用凭证与用户授权）。请改用 WebView 适配器，或完成开放平台接入后重试。"
+            }
+          ],
+          "started_at": "2026-12-22T19:31:26Z",
+          "finished_at": "2026-12-22T19:31:26Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0004",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:34:02Z",
+      "started_at": "2026-12-22T19:34:02Z",
+      "finished_at": "2026-12-22T19:34:13Z",
+      "status": "completed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "MixFleet",
+      "desc": "通过 Android WebView 适配器发布",
+      "tags": [
+        "安卓",
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "success",
+          "message": "发布成功，平台已受理。",
+          "hint": "",
+          "schedule": "",
+          "returncode": 0,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:34:02Z",
+              "finished_at": "2026-12-22T19:34:13Z",
+              "status": "success",
+              "returncode": 0,
+              "message": "submitted: WebView 创作者中心已跳转至作品管理页"
+            }
+          ],
+          "started_at": "2026-12-22T19:34:02Z",
+          "finished_at": "2026-12-22T19:34:13Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0005",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:38:41Z",
+      "started_at": "2026-12-22T19:38:41Z",
+      "finished_at": "2026-12-22T19:38:58Z",
+      "status": "failed",
+      "video_task_id": "mix_0002",
+      "video_index": 1,
+      "video_path": "/sdcard/Android/data/com.mixfleet.probe/files/out/mix_0002/slice_001.mp4",
+      "title": "MixFleet安卓发布验证02",
+      "desc": "验收：无效成片上传失败路径",
+      "tags": [
+        "安卓",
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "failed",
+          "message": "视频文件可能不符合平台要求，发布被拒绝。 upload_rejected: 选择成片后页面回到上传页，平台未受理该视频（格式/大小不符或上传失败），请检查成片后重试。",
+          "hint": "请检查成片格式、时长与大小是否符合平台限制，必要时重新生成后再试。",
+          "schedule": "",
+          "returncode": -1,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:38:41Z",
+              "finished_at": "2026-12-22T19:38:58Z",
+              "status": "failed",
+              "returncode": -1,
+              "message": "upload_rejected: 选择成片后页面回到上传页，平台未受理该视频（格式/大小不符或上传失败），请检查成片后重试。"
+            }
+          ],
+          "started_at": "2026-12-22T19:38:41Z",
+          "finished_at": "2026-12-22T19:38:58Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0006",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:39:21Z",
+      "started_at": "2026-12-22T19:39:21Z",
+      "finished_at": "2026-12-22T19:39:30Z",
+      "status": "completed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/sdcard/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "MixFleet安卓发布验证02",
+      "desc": "端到端验证：WebView适配器第二次真实发布",
+      "tags": [
+        "安卓",
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "success",
+          "message": "发布成功，平台已受理。",
+          "hint": "",
+          "schedule": "",
+          "returncode": 0,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:39:21Z",
+              "finished_at": "2026-12-22T19:39:30Z",
+              "status": "success",
+              "returncode": 0,
+              "message": "submitted: WebView 创作者中心已跳转至作品管理页"
+            }
+          ],
+          "started_at": "2026-12-22T19:39:21Z",
+          "finished_at": "2026-12-22T19:39:30Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0007",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:40:02Z",
+      "started_at": "2026-12-22T19:40:02Z",
+      "finished_at": "2026-12-22T19:40:19Z",
+      "status": "completed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "MixFleet安卓发布验证03",
+      "desc": "OpenAPI占位适配器失败后经WebView适配器重试",
+      "tags": [
+        "安卓",
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "success",
+          "message": "发布成功，平台已受理。",
+          "hint": "",
+          "schedule": "",
+          "returncode": 0,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:40:02Z",
+              "finished_at": "2026-12-22T19:40:02Z",
+              "status": "failed",
+              "returncode": -1,
+              "message": "openapi_not_configured: 抖音开放平台 OpenAPI 适配器尚未配置（需要开放平台应用凭证与用户授权）。请改用 WebView 适配器，或完成开放平台接入后重试。"
+            },
+            {
+              "started_at": "2026-12-22T19:40:09Z",
+              "finished_at": "2026-12-22T19:40:19Z",
+              "status": "success",
+              "returncode": 0,
+              "message": "submitted: WebView 创作者中心已跳转至作品管理页"
+            }
+          ],
+          "started_at": "2026-12-22T19:40:09Z",
+          "finished_at": "2026-12-22T19:40:19Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0008",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:41:03Z",
+      "started_at": "2026-12-22T19:41:03Z",
+      "finished_at": "2026-12-22T19:41:03Z",
+      "status": "failed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/sdcard/Android/data/com.mixfleet.probe/files/out/mix_9999/none.mp4",
+      "title": "缺片验证",
+      "desc": "成片缺失路径",
+      "tags": [
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "failed",
+          "message": "视频文件可能不符合平台要求，发布被拒绝。 video_missing: 找不到成片文件，无法上传。",
+          "hint": "请检查成片格式、时长与大小是否符合平台限制，必要时重新生成后再试。",
+          "schedule": "",
+          "returncode": -1,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:41:03Z",
+              "finished_at": "2026-12-22T19:41:03Z",
+              "status": "failed",
+              "returncode": -1,
+              "message": "video_missing: 找不到成片文件，无法上传。"
+            }
+          ],
+          "started_at": "2026-12-22T19:41:03Z",
+          "finished_at": "2026-12-22T19:41:03Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0009",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:42:32Z",
+      "started_at": "2026-12-22T19:42:32Z",
+      "finished_at": "2026-12-22T19:42:36Z",
+      "status": "failed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "超时封顶验证",
+      "desc": "硬超时兜底路径",
+      "tags": [
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "failed",
+          "message": "平台的定时设置未通过。 publish_unfinished: 发布流程在限定时间内未完成（尚未提交发布），请重试。",
+          "hint": "请调整定时时间（一般需晚于当前时间数小时、且不超过两周）后重试，或清空定时改为立即发布。",
+          "schedule": "",
+          "returncode": -1,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:42:32Z",
+              "finished_at": "2026-12-22T19:42:36Z",
+              "status": "failed",
+              "returncode": -1,
+              "message": "publish_unfinished: 发布流程在限定时间内未完成（尚未提交发布），请重试。"
+            }
+          ],
+          "started_at": "2026-12-22T19:42:32Z",
+          "finished_at": "2026-12-22T19:42:36Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0010",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:43:17Z",
+      "started_at": "2026-12-22T19:43:17Z",
+      "finished_at": "2026-12-22T19:43:22Z",
+      "status": "failed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "超时封顶验证",
+      "desc": "硬截止兜底路径",
+      "tags": [
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "failed",
+          "message": "发布失败，平台未确认受理。 publish_unfinished: 发布流程在截止前未完成（尚未提交发布），请重试。",
+          "hint": "展开日志查看失败原因，修正后点击「重试失败」。",
+          "schedule": "",
+          "returncode": -1,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:43:17Z",
+              "finished_at": "2026-12-22T19:43:22Z",
+              "status": "failed",
+              "returncode": -1,
+              "message": "publish_unfinished: 发布流程在截止前未完成（尚未提交发布），请重试。"
+            }
+          ],
+          "started_at": "2026-12-22T19:43:17Z",
+          "finished_at": "2026-12-22T19:43:22Z"
+        }
+      ]
+    },
+    {
+      "id": "pub_0011",
+      "kind": "publish",
+      "created_at": "2026-12-22T19:43:39Z",
+      "started_at": "2026-12-22T19:43:39Z",
+      "finished_at": "2026-12-22T19:44:39Z",
+      "status": "failed",
+      "video_task_id": "mix_0001",
+      "video_index": 1,
+      "video_path": "/storage/emulated/0/Android/data/com.mixfleet.probe/files/out/mix_0001/slice_001.mp4",
+      "title": "页面改版验证",
+      "desc": "上传入口缺失路径",
+      "tags": [
+        "测试"
+      ],
+      "schedule": "",
+      "items": [
+        {
+          "id": "rcpt_001",
+          "platform": "douyin",
+          "platform_name": "抖音",
+          "account_id": "acc_0001",
+          "alias": "测试号",
+          "status": "failed",
+          "message": "发布失败，平台未确认受理。 page_changed: 未找到上传入口（页面可能已改版）。",
+          "hint": "展开日志查看失败原因，修正后点击「重试失败」。",
+          "schedule": "",
+          "returncode": -1,
+          "outcome_unknown": false,
+          "attempts": [
+            {
+              "started_at": "2026-12-22T19:43:39Z",
+              "finished_at": "2026-12-22T19:44:39Z",
+              "status": "failed",
+              "returncode": -1,
+              "message": "page_changed: 未找到上传入口（页面可能已改版）。"
+            }
+          ],
+          "started_at": "2026-12-22T19:43:39Z",
+          "finished_at": "2026-12-22T19:44:39Z"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc_0001",
+      "platform": "douyin",
+      "alias": "测试号",
+      "status": "valid",
+      "status_message": "登录状态有效。",
+      "last_checked": "2026-12-22T19:47:32Z",
+      "created_at": "2026-12-22T19:21:54Z"
+    }
+  ],
+  "templates": [],
+  "previews": [],
+  "settings": {
+    "ffmpeg_path": "",
+    "ffprobe_path": "",
+    "font_path": "",
+    "sau_command": "",
+    "sau_dir": "",
+    "sau_cookies_dir": "",
+    "login_timeout_seconds": 180,
+    "min_interval_minutes": 10,
+    "max_per_account_per_day": 5
+  }
+}

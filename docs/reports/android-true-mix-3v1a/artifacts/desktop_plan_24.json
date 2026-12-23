@@ -1,0 +1,119 @@
+{
+  "contract": "mixfleet.issue24-desktop-reference",
+  "version": 1,
+  "raw_config": {
+    "hooks_dir": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\assets\\hooks",
+    "bodies_dir": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\assets\\bodies",
+    "endings_dir": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\assets\\endings",
+    "bgm_dir": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\assets\\bgm",
+    "count": 1,
+    "aspect": "9:16",
+    "resolution": "480p",
+    "transition": "none",
+    "transition_duration": 0,
+    "title_mode": "none",
+    "titles": [],
+    "bgm_volume": 0.25,
+    "original_volume": 1.0,
+    "variant_mirror": false,
+    "variant_color": false,
+    "variant_speed": false,
+    "speed_factor": 1.08,
+    "name_prefix": "slice"
+  },
+  "plan": {
+    "contract": "mixfleet.mix-plan",
+    "version": 1,
+    "options": {
+      "count": 1,
+      "aspect": "9:16",
+      "resolution": "480p",
+      "transition": "none",
+      "transition_duration": 0.0,
+      "title_mode": "none",
+      "titles": [],
+      "bgm": true,
+      "bgm_volume": 0.25,
+      "original_volume": 1.0,
+      "variant_mirror": false,
+      "variant_color": false,
+      "variant_speed": false,
+      "speed_factor": 1.08,
+      "name_prefix": "slice"
+    },
+    "items": [
+      {
+        "index": 1,
+        "filename": "slice_001.mp4",
+        "title": "",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": "bgm.mp3",
+        "combo_index": 0,
+        "cycle": 0
+      }
+    ],
+    "summary": {
+      "count": 1,
+      "distinct_max": 1,
+      "combinations_total": 1,
+      "variant_patterns": 1,
+      "variants_enabled": [],
+      "hook_count": 1,
+      "body_count": 1,
+      "ending_count": 1,
+      "bgm_count": 1,
+      "title_count": 0,
+      "aspect": "9:16",
+      "resolution": "480p",
+      "transition": "none",
+      "transition_duration": 0.0,
+      "title_mode": "none",
+      "warnings": []
+    }
+  },
+  "legacy_item": {
+    "index": 1,
+    "filename": "slice_001.mp4",
+    "title": "",
+    "segments": [
+      {
+        "role": "hook",
+        "file": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\assets\\hooks\\hook.mp4"
+      },
+      {
+        "role": "body",
+        "file": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\assets\\bodies\\body.mp4"
+      },
+      {
+        "role": "ending",
+        "file": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\assets\\endings\\ending.mp4"
+      }
+    ],
+    "variant": {
+      "mirror": false,
+      "color": false,
+      "speed": 1.0
+    },
+    "bgm": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\assets\\bgm\\bgm.mp3"
+  },
+  "output": "C:\\Users\\84052\\WorkBuddy\\2026-12-22-18-02-55\\MixFleet\\.scratch\\multi-platform-core\\desktop24\\out\\slice_001.mp4",
+  "output_bytes": 162711
+}

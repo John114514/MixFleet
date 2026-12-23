@@ -1,0 +1,266 @@
+[
+ [
+  "light/text_primary on bg",
+  "#17181C",
+  "#F4F6F9",
+  4.5
+ ],
+ [
+  "light/text_primary on surface",
+  "#17181C",
+  "#FFFFFF",
+  4.5
+ ],
+ [
+  "light/text_secondary on surface",
+  "#5B606B",
+  "#FFFFFF",
+  4.5
+ ],
+ [
+  "light/text_secondary on bg",
+  "#5B606B",
+  "#F4F6F9",
+  4.5
+ ],
+ [
+  "light/text_secondary on surface_alt (log)",
+  "#5B606B",
+  "#EEF1F5",
+  4.5
+ ],
+ [
+  "light/on_brand on brand (primary button)",
+  "#FFFFFF",
+  "#1668E3",
+  4.5
+ ],
+ [
+  "light/brand text on surface",
+  "#1668E3",
+  "#FFFFFF",
+  4.5
+ ],
+ [
+  "light/brand text on bg",
+  "#1668E3",
+  "#F4F6F9",
+  4.5
+ ],
+ [
+  "light/ok text on surface",
+  "#15803D",
+  "#FFFFFF",
+  4.5
+ ],
+ [
+  "light/warn_text on warn_bg",
+  "#9A3412",
+  "#FFF4E5",
+  4.5
+ ],
+ [
+  "light/warn_sub on warn_bg",
+  "#B45309",
+  "#FFF4E5",
+  4.5
+ ],
+ [
+  "light/danger on surface (取消 button)",
+  "#B3261E",
+  "#FFFFFF",
+  4.5
+ ],
+ [
+  "light/on_warn_icon (white ! on #FB923C)",
+  "#FFFFFF",
+  "#B44A06",
+  3.0
+ ],
+ [
+  "light/text_primary on surface_alt",
+  "#17181C",
+  "#EEF1F5",
+  4.5
+ ],
+ [
+  "dark/text_primary on bg",
+  "#EDEFF3",
+  "#101114",
+  4.5
+ ],
+ [
+  "dark/text_primary on surface",
+  "#EDEFF3",
+  "#1B1D22",
+  4.5
+ ],
+ [
+  "dark/text_secondary on surface",
+  "#A9AFBA",
+  "#1B1D22",
+  4.5
+ ],
+ [
+  "dark/text_secondary on bg",
+  "#A9AFBA",
+  "#101114",
+  4.5
+ ],
+ [
+  "dark/text_secondary on surface_alt (log)",
+  "#A9AFBA",
+  "#262A31",
+  4.5
+ ],
+ [
+  "dark/on_brand on brand (primary button)",
+  "#0B1B36",
+  "#63A4FF",
+  4.5
+ ],
+ [
+  "dark/brand text on surface",
+  "#63A4FF",
+  "#1B1D22",
+  4.5
+ ],
+ [
+  "dark/ok text on surface",
+  "#6EE7A8",
+  "#1B1D22",
+  4.5
+ ],
+ [
+  "dark/warn_text on warn_bg",
+  "#FFD2A8",
+  "#3A2412",
+  4.5
+ ],
+ [
+  "dark/warn_sub on warn_bg",
+  "#FFB77A",
+  "#3A2412",
+  4.5
+ ],
+ [
+  "dark/danger on surface (取消 button)",
+  "#FF8A80",
+  "#1B1D22",
+  4.5
+ ],
+ [
+  "dark/on_warn_icon (white ! on #F59E0B)",
+  "#FFFFFF",
+  "#B45309",
+  3.0
+ ],
+ [
+  "dark/text_muted chevron on surface (non-text 3:1)",
+  "#8D94A1",
+  "#1B1D22",
+  3.0
+ ],
+ [
+  "light/text_muted chevron on surface (non-text 3:1)",
+  "#7A808C",
+  "#FFFFFF",
+  3.0
+ ],
+ [
+  "light/pill ok text on ok_soft",
+  "#15803D",
+  "#DCFCE7",
+  4.5
+ ],
+ [
+  "light/pill_run_text (#1257C4) on brand_soft",
+  "#1257C4",
+  "#E0EAFF",
+  4.5
+ ],
+ [
+  "dark/pill ok text on ok_soft",
+  "#6EE7A8",
+  "#12351F",
+  4.5
+ ],
+ [
+  "dark/pill_run_text (#63A4FF) on brand_soft",
+  "#63A4FF",
+  "#1E2B44",
+  4.5
+ ],
+ [
+  "light/step idle number text_secondary on surface_alt",
+  "#5B606B",
+  "#EEF1F5",
+  4.5
+ ],
+ [
+  "dark/step idle number text_secondary on surface_alt",
+  "#A9AFBA",
+  "#262A31",
+  4.5
+ ],
+ [
+  "light/on_brand on brand (step selected circle)",
+  "#FFFFFF",
+  "#1668E3",
+  4.5
+ ],
+ [
+  "dark/on_brand on brand (step selected circle)",
+  "#0B1B36",
+  "#63A4FF",
+  4.5
+ ],
+ [
+  "light/pill ok text on ok_soft",
+  "#15803D",
+  "#DCFCE7",
+  4.5
+ ],
+ [
+  "light/pill_run_text (#1257C4) on brand_soft",
+  "#1257C4",
+  "#E0EAFF",
+  4.5
+ ],
+ [
+  "dark/pill ok text on ok_soft",
+  "#6EE7A8",
+  "#12351F",
+  4.5
+ ],
+ [
+  "dark/pill_run_text (#63A4FF) on brand_soft",
+  "#63A4FF",
+  "#1E2B44",
+  4.5
+ ],
+ [
+  "light/step idle number text_secondary on surface_alt",
+  "#5B606B",
+  "#EEF1F5",
+  4.5
+ ],
+ [
+  "dark/step idle number text_secondary on surface_alt",
+  "#A9AFBA",
+  "#262A31",
+  4.5
+ ],
+ [
+  "light/on_brand on brand (step selected circle)",
+  "#FFFFFF",
+  "#1668E3",
+  4.5
+ ],
+ [
+  "dark/on_brand on brand (step selected circle)",
+  "#0B1B36",
+  "#63A4FF",
+  4.5
+ ]
+]

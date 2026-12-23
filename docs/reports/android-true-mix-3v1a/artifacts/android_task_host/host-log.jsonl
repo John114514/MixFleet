@@ -1,0 +1,13 @@
+{"at":"2026-12-23T16:53:30+0800","type":"ui_manifest_start","pid":19483,"notif_permission":"denied","data":{"caller":"host_action","videos":3,"bgm":true}}
+{"at":"2026-12-23T16:53:30+0800","type":"ui_host_request","pid":19483,"notif_permission":"denied","data":{"action":"com.mixfleet.probe.host.RUN_MIX","notif_permission":"denied"}}
+{"at":"2026-12-23T16:53:30+0800","type":"service_created","pid":19483,"notif_permission":"denied"}
+{"at":"2026-12-23T16:53:30+0800","type":"notification_posted","pid":19483,"notif_permission":"denied","data":{"title":"准备任务","text":"正在启动任务宿主…","progress":-1,"notif_permission":"denied"}}
+{"at":"2026-12-23T16:53:30+0800","type":"service_start_command","pid":19483,"notif_permission":"denied","data":{"action":"com.mixfleet.probe.host.RUN_MIX","notif_permission":"denied","caller":"host_action"}}
+{"at":"2026-12-23T16:53:30+0800","type":"task_host.start","pid":19483,"notif_permission":"denied","data":{"kind":"mix","caller":"host_action"}}
+{"at":"2026-12-23T16:53:30+0800","type":"locks_acquired","pid":19483,"notif_permission":"denied","data":{"wake_lock":true,"wifi_lock":false,"wifi_requested":false}}
+{"at":"2026-12-23T16:53:30+0800","type":"mix_task_created","pid":19483,"notif_permission":"denied","data":{"task_id":"mix_0001","source":"manifest","count":1,"segments":3,"bgm":"\/storage\/emulated\/0\/Android\/data\/com.mixfleet.probe\/files\/picked\/bgm\/bgm.mp3"}}
+{"at":"2026-12-23T16:53:30+0800","type":"mix_run_begin","pid":19483,"notif_permission":"denied","data":{"task_id":"mix_0001"}}
+{"at":"2026-12-23T16:53:31+0800","type":"task_host.finished","pid":19483,"notif_permission":"denied","data":{"kind":"mix","task_id":"mix_0001","ok":true,"status":"completed","wall_ms":1370}}
+{"at":"2026-12-23T16:53:31+0800","type":"locks_released","pid":19483,"notif_permission":"denied","data":{"wake_lock":true}}
+{"at":"2026-12-23T16:53:31+0800","type":"service_stopped","pid":19483,"notif_permission":"denied"}
+{"at":"2026-12-23T16:53:31+0800","type":"service_destroyed","pid":19483,"notif_permission":"denied","data":{"active_kind":""}}

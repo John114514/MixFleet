@@ -1,0 +1,13 @@
+--------- beginning of main
+12-23 17:07:41.404 24670 24670 I MixFleetProbeC: cold_start_core_ready_ms=1.239218 process_ready_ms=22 version=mixfleet-core 1.0.0 (jni)
+12-23 17:07:41.405 24670 24670 I MixFleetProbeC: manifest_revalidated valid=false error=还没有选择素材：正文视频是必填项。
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: === 契约自检 ===
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: version: OK
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: settings.defaults: OK
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: publish.platforms: OK
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: states.vocabularies: OK
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: plan.contract: OK
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: render.spec: OK
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: publish.validate_fields: OK
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: states.can_transition: OK
+12-23 17:07:41.406 24670 24708 I MixFleetProbeC: 自检通过 8/8
