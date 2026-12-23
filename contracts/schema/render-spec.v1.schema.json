@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mixfleet.local/schema/render-spec.v1.schema.json",
+  "title": "MixFleet Render Spec v1",
+  "description": "单条成片的渲染规格：编码参数、滤镜图与规范化后的 FFmpeg 参数（路径使用 <FFMPEG>/<ASSETS>/<OUT>/<FONT> 占位符，与平台无关）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "version",
+    "width",
+    "height",
+    "fps",
+    "expected_duration",
+    "video",
+    "audio",
+    "filter_complex",
+    "args",
+    "title_text",
+    "title_file"
+  ],
+  "properties": {
+    "contract": { "const": "mixfleet.render-spec" },
+    "version": { "const": 1 },
+    "width": { "type": "integer", "minimum": 2 },
+    "height": { "type": "integer", "minimum": 2 },
+    "fps": { "const": 30 },
+    "expected_duration": { "type": "number", "minimum": 0.1 },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codec", "preset", "crf", "pix_fmt"],
+      "properties": {
+        "codec": { "const": "libx264" },
+        "preset": { "const": "veryfast" },
+        "crf": { "const": 21 },
+        "pix_fmt": { "const": "yuv420p" }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codec", "bitrate", "sample_rate", "channels"],
+      "properties": {
+        "codec": { "const": "aac" },
+        "bitrate": { "const": "160k" },
+        "sample_rate": { "const": 48000 },
+        "channels": { "const": 2 }
+      }
+    },
+    "filter_complex": { "type": "string", "minLength": 1 },
+    "args": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+    "title_text": { "type": ["string", "null"] },
+    "title_file": { "type": ["string", "null"] }
+  }
+}

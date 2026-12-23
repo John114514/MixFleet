@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_corrupted",
+    "message": "条目 output/mix_0001/slice_001.mp4 校验失败：大小或 sha256 与清单不一致（内容被篡改或损坏）",
+    "hint": "请重新从来源设备导出迁移包；不要手工修改包内文件。"
+  }
+}

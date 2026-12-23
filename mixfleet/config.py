@@ -4,10 +4,11 @@ from __future__ import annotations
 import copy
 import os
 import shutil
-import sys
 from pathlib import Path
 from typing import Any
 
+from .adapters import desktop as desktop_platform
+from .adapters.core_ffi import CoreCallError, call_core
 from .util import atomic_write_json, read_json
 
 APP_ROOT = Path(__file__).resolve().parent.parent
@@ -26,13 +27,17 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "ffmpeg_path": "",
     "ffprobe_path": "",
     "font_path": "",
-    "sau_command": "",
-    "sau_dir": "",
-    "sau_cookies_dir": "",
     "login_timeout_seconds": 180,
     "min_interval_minutes": 10,
     "max_per_account_per_day": 5,
 }
+
+# Pre-issue-07 desktop-only settings that are no longer user-configurable: the
+# publish engine is vendored and delivered by the installer (publish-runtime.lock).
+# Values found in an existing settings.json are captured in Settings.legacy as a
+# read-only fallback so an upgrade keeps working, then dropped from the file.
+LEGACY_SAU_KEYS: tuple[str, ...] = ("sau_command", "sau_dir", "sau_cookies_dir")
+LEGACY_SETTINGS_BACKUP = "settings.v0.backup.json"
 
 SETTINGS_LIMITS: dict[str, tuple[int, int]] = {
     "login_timeout_seconds": (30, 1800),
@@ -40,15 +45,7 @@ SETTINGS_LIMITS: dict[str, tuple[int, int]] = {
     "max_per_account_per_day": (1, 100),
 }
 
-FONT_CANDIDATES = [
-    "C:/Windows/Fonts/msyhbd.ttc",
-    "C:/Windows/Fonts/msyh.ttc",
-    "C:/Windows/Fonts/simhei.ttf",
-    "C:/Windows/Fonts/arialbd.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    "/System/Library/Fonts/PingFang-types/STHeiti Medium.ttc",
-]
+FONT_CANDIDATES = desktop_platform.FONT_CANDIDATES
 
 
 def get_brand(root: Path) -> dict[str, Any]:
@@ -62,40 +59,82 @@ def get_brand(root: Path) -> dict[str, Any]:
 
 
 class Settings:
-    """User-editable settings persisted to <data_dir>/settings.json."""
+    """User-editable settings persisted to <data_dir>/settings.json.
+
+    Issue #14: coercion, clamping and the pre-issue-07 ``sau_*`` legacy
+    projection come from the shared core (``settings.coerce`` /
+    ``settings.update`` / ``migration.upgrade_settings_document``).
+    """
 
     def __init__(self, path: Path):
         self.path = Path(path)
         self._data: dict[str, Any] = copy.deepcopy(DEFAULT_SETTINGS)
+        self.legacy: dict[str, Any] = {}
         loaded = read_json(self.path, default=None)
         if isinstance(loaded, dict):
-            for key in DEFAULT_SETTINGS:
-                if key in loaded:
-                    self._data[key] = loaded[key]
-        self._data = self._coerce(self._data)
+            self._apply_document(loaded)
+        if not self.legacy:
+            # A migrated settings.json no longer carries the legacy sau_* keys;
+            # the upgrade backup keeps them so the fallback stays lossless.
+            backup = read_json(self.path.with_name(LEGACY_SETTINGS_BACKUP), default=None)
+            if isinstance(backup, dict):
+                self._capture_legacy(backup)
+        if not isinstance(loaded, dict):
+            self._data = self._coerce(self._data)
+
+    def reload(self) -> dict[str, Any]:
+        """Re-read settings.json in place (after a migration package import wrote it)."""
+        self.__init__(self.path)  # noqa: PLC2801 - explicit re-initialisation
+        return self.as_dict()
+
+    def _apply_document(self, loaded: dict[str, Any]) -> None:
+        try:
+            upgraded = call_core("migration.upgrade_settings_document", {"settings": loaded})
+        except CoreCallError:
+            upgraded = None
+        if isinstance(upgraded, dict) and isinstance(upgraded.get("settings"), dict):
+            self._data = self._coerce(upgraded["settings"])
+            legacy = upgraded.get("legacy")
+            if isinstance(legacy, dict):
+                self.legacy = self._normalize_legacy(legacy)
+        else:
+            self._data = self._coerce(loaded)
+
+    def _capture_legacy(self, raw: dict[str, Any]) -> None:
+        try:
+            upgraded = call_core("migration.upgrade_settings_document", {"settings": raw})
+        except CoreCallError:
+            return
+        legacy = upgraded.get("legacy") if isinstance(upgraded, dict) else None
+        if isinstance(legacy, dict):
+            self.legacy = self._normalize_legacy(legacy)
+
+    @staticmethod
+    def _normalize_legacy(legacy: dict[str, Any]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for key in LEGACY_SAU_KEYS:
+            if key not in legacy:
+                continue
+            value = legacy[key]
+            if isinstance(value, (list, tuple)):
+                value = [str(v).strip() for v in value if str(v).strip()]
+            elif value is not None:
+                value = str(value).strip()
+            if value:
+                out[key] = value
+        return out
 
     @staticmethod
     def _coerce(raw: dict[str, Any]) -> dict[str, Any]:
-        out = copy.deepcopy(DEFAULT_SETTINGS)
-        for key, default in DEFAULT_SETTINGS.items():
-            value = raw.get(key, default)
-            if isinstance(default, int):
-                try:
-                    value = int(value)
-                except (TypeError, ValueError):
-                    value = default
-                lo, hi = SETTINGS_LIMITS.get(key, (-10**9, 10**9))
-                value = max(lo, min(hi, value))
-            elif key == "sau_command":
-                # May be a command line string, or an argv token list.
-                if isinstance(value, (list, tuple)):
-                    value = [str(v).strip() for v in value if str(v).strip()]
-                else:
-                    value = "" if value is None else str(value).strip()
-            else:
-                value = "" if value is None else str(value).strip()
-            out[key] = value
-        return out
+        try:
+            coerced = call_core("settings.coerce", {"raw": raw})
+            if isinstance(coerced, dict):
+                projected = call_core("settings.contract", {"settings": coerced})
+                if isinstance(projected, dict):
+                    return projected
+        except CoreCallError:
+            pass
+        return copy.deepcopy(DEFAULT_SETTINGS)
 
     def get(self, key: str, default: Any = None) -> Any:
         return self._data.get(key, default)
@@ -104,10 +143,12 @@ class Settings:
         return copy.deepcopy(self._data)
 
     def update(self, patch: dict[str, Any]) -> dict[str, Any]:
-        merged = dict(self._data)
-        for key in DEFAULT_SETTINGS:
-            if key in patch:
-                merged[key] = patch[key]
+        try:
+            merged = call_core("settings.update", {"current": self._data, "patch": patch if isinstance(patch, dict) else {}})
+        except CoreCallError:
+            merged = dict(self._data)
+        if not isinstance(merged, dict):
+            merged = dict(self._data)
         self._data = self._coerce(merged)
         atomic_write_json(self.path, self._data)
         return self.as_dict()
@@ -131,7 +172,7 @@ def resolve_ffmpeg(settings: Settings, root: Path, which=shutil.which) -> Path |
     setting = str(settings.get("ffmpeg_path") or "").strip().strip('"')
     if setting:
         candidates.append(Path(setting))
-    exe_name = "ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"
+    exe_name = desktop_platform.media_tool_filename("ffmpeg")
     candidates.append(root / "runtime" / "ffmpeg" / "bin" / exe_name)
     found = _first_existing(candidates)
     if found:
@@ -148,7 +189,7 @@ def resolve_ffprobe(settings: Settings, root: Path, ffmpeg_path: Path | None = N
     setting = str(settings.get("ffprobe_path") or "").strip().strip('"')
     if setting:
         candidates.append(Path(setting))
-    exe_name = "ffprobe.exe" if sys.platform == "win32" else "ffprobe"
+    exe_name = desktop_platform.media_tool_filename("ffprobe")
     if ffmpeg_path:
         candidates.append(Path(ffmpeg_path).with_name(exe_name))
     candidates.append(root / "runtime" / "ffmpeg" / "bin" / exe_name)
@@ -167,7 +208,7 @@ def resolve_font(settings: Settings, root: Path) -> Path | None:
     setting = str(settings.get("font_path") or "").strip().strip('"')
     if setting:
         candidates.append(Path(setting))
-    candidates.extend(Path(p) for p in FONT_CANDIDATES)
+    candidates.extend(Path(p) for p in desktop_platform.DesktopFontLocator.candidates())
     return _first_existing(candidates)
 
 

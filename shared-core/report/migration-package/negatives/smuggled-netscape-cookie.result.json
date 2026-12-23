@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_forbidden_content",
+    "message": "迁移包条目 data/notes.txt 夹带了被禁止的登录态 / Cookie / 凭据内容：文本中发现 Cookie/会话片段 \"Netscape HTTP Cookie File\"",
+    "hint": "迁移包不允许携带 cookies、登录态、浏览器配置、二维码或账号凭据；已拒绝整个迁移包。"
+  }
+}

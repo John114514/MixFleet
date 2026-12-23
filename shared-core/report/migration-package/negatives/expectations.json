@@ -1,0 +1,16 @@
+{
+  "tampered-media.zip": "package_corrupted",
+  "cookies-entry.zip": "package_forbidden_entry",
+  "cookies-undeclared.zip": "package_forbidden_entry",
+  "extra-entry.zip": "package_unexpected_entry",
+  "smuggled-settings-cookie.zip": "package_forbidden_content",
+  "smuggled-state-login.zip": "package_forbidden_content",
+  "smuggled-netscape-cookie.zip": "package_forbidden_content",
+  "schema-v2.zip": "package_schema_too_new",
+  "manifest-version-2.zip": "package_version_too_new",
+  "manifest-extra-field.zip": "package_manifest_invalid",
+  "manifest-bad-totals.zip": "package_manifest_invalid",
+  "truncated.zip": "package_invalid_zip",
+  "not-a-zip.zip": "package_invalid_zip",
+  "missing-manifest.zip": "package_manifest_missing"
+}

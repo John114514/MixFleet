@@ -9,8 +9,6 @@ import copy
 import os
 import queue
 import shutil
-import subprocess
-import sys
 import threading
 import time
 import traceback
@@ -20,6 +18,10 @@ from typing import Any, Callable
 
 from . import __version__
 from .accounts import AccountsMixin
+from .adapters.core_ffi import CoreCallError, call_core
+from .adapters.desktop import DesktopFolderOpener
+from .composition import build_desktop_composition, upgrade_legacy_data_dir
+from .composition import _overlay_adapter_fields as overlay_adapter_fields
 from .config import APP_ROOT, Settings, get_brand, resolve_ffmpeg, resolve_ffprobe, resolve_font, tools_status
 from .errors import ApiError
 from .pipeline import planner
@@ -27,7 +29,8 @@ from .pipeline.builder import RenderError
 from .pipeline.probe import MediaProbeError
 from .pipeline.runner import CancelledError, RunControl, render_item
 from .publish import platforms
-from .publish.sau import SauRuntime, SauUnavailableError, resolve_sau
+from .publish import runtime_lock
+from .publish.sau import SauRuntime, SauUnavailableError, resolve_sau, runtime_lock_report
 from .publishing import PublishingMixin
 from .util import atomic_write_json, clean_log_line, clip_text, iso, new_id, now_local, parse_iso, read_json
 
@@ -38,6 +41,7 @@ LOG_TAIL_LIMIT = 60
 def empty_state() -> dict[str, Any]:
     return {
         "version": 1,
+        "schema_version": 1,
         "mix_tasks": [],
         "publish_tasks": [],
         "accounts": [],
@@ -54,6 +58,8 @@ class AppCore(AccountsMixin, PublishingMixin):
         data_dir: Path | str | None = None,
         now: Callable[[], datetime] | None = None,
         start_worker: bool = True,
+        folder_opener: Any | None = None,
+        composition: Any | None = None,
     ):
         self.root = Path(root).resolve() if root else APP_ROOT
         env_data = os.environ.get("MIXFLEET_DATA_DIR", "").strip()
@@ -64,11 +70,22 @@ class AppCore(AccountsMixin, PublishingMixin):
         for folder in (self.data_dir, self.output_root, self.preview_root, self.work_root):
             folder.mkdir(parents=True, exist_ok=True)
         self.state_path = self.data_dir / "state.json"
+        # Issue #14: pre-v1 desktop data is upgraded before anything reads it
+        # (state/settings), through the shared core's migration ops.
+        self.migration_report = upgrade_legacy_data_dir(self.data_dir)
         self.settings = Settings(self.data_dir / "settings.json")
-        self.now: Callable[[], datetime] = now or now_local
+        self.composition = composition or build_desktop_composition(
+            root=self.root,
+            data_dir=self.data_dir,
+            settings=self.settings,
+            render_fn=lambda: render_item,
+        )
+        self.now: Callable[[], datetime] = now or self.composition.clock.now
+        self.folder_opener = folder_opener or self.composition.folder_opener
         self._lock = threading.RLock()
         self._queue: queue.Queue = queue.Queue()
         self._controls: dict[str, RunControl] = {}
+        self._booking_enqueued: set[str] = set()
         self._busy = threading.Event()
         self._stopping = threading.Event()
         self._thread: threading.Thread | None = None
@@ -90,7 +107,100 @@ class AppCore(AccountsMixin, PublishingMixin):
             self._queue.put((kind, payload))
 
     def _save_locked(self) -> None:
-        atomic_write_json(self.state_path, self.state)
+        self.composition.storage.save_state(self.state)
+
+    def core_info(self) -> dict[str, Any]:
+        """Identity of the shared core the desktop composition root runs on."""
+        return self.composition.core_info()
+
+    # ------------------------------------------------------------------ migration package
+
+    def export_migration_package(
+        self,
+        package_path: str | Path | None = None,
+        *,
+        include_media: bool = True,
+    ) -> dict[str, Any]:
+        """Export a cross-device migration package (shared core ``migration.export``)."""
+        exports = self.data_dir / "exports"
+        exports.mkdir(parents=True, exist_ok=True)
+        if package_path:
+            target = Path(package_path).expanduser().resolve()
+        else:
+            stamp = self.now().strftime("%Y%m%d-%H%M%S")
+            target = exports / f"MixFleet-migration-{stamp}.zip"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            result = call_core(
+                "migration.export",
+                {
+                    "data_dir": str(self.data_dir),
+                    "output_dir": str(self.output_root),
+                    "package_path": str(target),
+                    "source": "desktop",
+                    "include_media": bool(include_media),
+                    "created_at": iso(self.now()),
+                },
+            )
+        except CoreCallError as error:
+            raise ApiError(f"导出迁移包失败：{error.message}", error.hint) from error
+        return result if isinstance(result, dict) else {}
+
+    def import_migration_package(self, package_path: str | Path, *, dry_run: bool = False) -> dict[str, Any]:
+        """Import a migration package into this data dir (shared core ``migration.import``)."""
+        path = Path(package_path).expanduser().resolve()
+        if not path.is_file():
+            raise ApiError(f"找不到迁移包：{path}", "请确认文件路径是否正确。")
+        if self._busy.is_set():
+            raise ApiError("当前有任务正在运行，请等待完成后再导入迁移包。", "等任务结束后再导入，避免状态互相覆盖。")
+        with self._lock:
+            original_state = copy.deepcopy(self.state)
+            try:
+                result = call_core(
+                    "migration.import",
+                    {
+                        "package_path": str(path),
+                        "data_dir": str(self.data_dir),
+                        "output_dir": str(self.output_root),
+                        "dry_run": bool(dry_run),
+                        "now": iso(self.now()),
+                    },
+                )
+            except CoreCallError as error:
+                raise ApiError(f"导入迁移包失败：{error.message}", error.hint) from error
+            if not dry_run and isinstance(result, dict) and result.get("state_changed"):
+                self._reload_state_locked(overlay=original_state)
+        return result if isinstance(result, dict) else {}
+
+    def inspect_migration_package(self, package_path: str | Path) -> dict[str, Any]:
+        """Validate a migration package without touching the data dir (``migration.inspect``)."""
+        path = Path(package_path).expanduser().resolve()
+        try:
+            result = call_core("migration.inspect", {"package_path": str(path)})
+        except CoreCallError as error:
+            raise ApiError(f"无法检查迁移包：{error.message}", error.hint) from error
+        return result if isinstance(result, dict) else {}
+
+    def _reload_state_locked(self, overlay: dict[str, Any] | None = None) -> list[tuple[str, Any]]:
+        loaded = read_json(self.state_path, default=None)
+        if isinstance(loaded, dict):
+            if isinstance(overlay, dict):
+                # Keep desktop-private fields (sau_account, login map, log tails) of
+                # local records: the core's import merge only writes shared fields.
+                loaded = overlay_adapter_fields(loaded, overlay)
+            for key in self.state:
+                if key in loaded and isinstance(loaded[key], type(self.state[key])):
+                    self.state[key] = loaded[key]
+            self.state.setdefault("schema_version", 1)
+        try:
+            self.settings.reload()
+        except Exception:  # pragma: no cover - settings stay readable if reload fails
+            pass
+        jobs = self._recover_locked()
+        self._save_locked()
+        for job in jobs:
+            self._queue.put(job)
+        return jobs
 
     def _snapshot(self) -> dict[str, Any]:
         with self._lock:
@@ -156,10 +266,23 @@ class AppCore(AccountsMixin, PublishingMixin):
                         rc["status"] = "failed"
                         rc["message"] = "程序上次退出导致发布中断，结果未知。"
                         rc["hint"] = "请先到平台后台确认是否已发出；确认未发出后再点击「重试失败」。"
+                        rc["outcome_unknown"] = True
                         rc["finished_at"] = stamp
                         attempts = rc.get("attempts") or []
                         if attempts and attempts[-1].get("status") == "running":
                             attempts[-1].update({"status": "failed", "finished_at": stamp, "message": "程序退出中断"})
+                    elif rc.get("status") == "pending" and rc.get("wait_until_epoch_seconds") is not None:
+                        # A future wait booking cannot survive an interrupted parent task.
+                        rc.update(
+                            {
+                                "status": "cancelled",
+                                "message": "程序上次退出导致任务中断，已取消到点自动发预约。",
+                                "hint": "可在发布记录中重试未完成的账号。",
+                                "finished_at": stamp,
+                                "wait_until": None,
+                                "wait_until_epoch_seconds": None,
+                            }
+                        )
                 task.update(
                     {
                         "status": "interrupted",
@@ -171,11 +294,48 @@ class AppCore(AccountsMixin, PublishingMixin):
                         "finished_at": stamp,
                     }
                 )
+                self._sync_task_booking_locked(task)
                 changed = True
             elif status == "queued":
-                ids = [rc["id"] for rc in task.get("items", []) if rc.get("status") == "pending"]
-                if ids:
-                    jobs.append(("publish", (task["id"], ids)))
+                now_dt = self.now()
+                now_epoch = int(now_dt.timestamp())
+                now_stamp = iso(now_dt)
+                run_ids: list[str] = []
+                missed_any = False
+                for rc in task.get("items", []):
+                    if rc.get("status") != "pending":
+                        continue
+                    epoch = rc.get("wait_until_epoch_seconds")
+                    if epoch is not None:
+                        if int(epoch) <= now_epoch:
+                            self._startup_mark_missed_booking_locked(task, rc, now_stamp)
+                            missed_any = True
+                        # future bookings stay queued; the worker scheduler picks them up when due
+                    else:
+                        run_ids.append(rc["id"])
+                booked = [
+                    rc
+                    for rc in task.get("items", [])
+                    if rc.get("status") == "pending" and rc.get("wait_until_epoch_seconds") is not None
+                ]
+                self._sync_task_booking_locked(task)
+                if missed_any or any(rc.get("status") == "needs_decision" for rc in task.get("items", [])):
+                    task.update(
+                        {
+                            "status": "needs_decision",
+                            "error": "有预约已到点，应用当时未运行。",
+                            "hint": "请选择「立即发送」或「丢弃」。",
+                            "finished_at": None,
+                        }
+                    )
+                    changed = True
+                elif run_ids:
+                    if booked:
+                        task["hint"] = booked[0].get("message", "")
+                    jobs.append(("publish", (task["id"], run_ids)))
+                elif booked:
+                    task["hint"] = booked[0].get("message", "")
+                    changed = True
             elif status == "paused":
                 task["pause_requested"] = False
         for pv in self.state.get("previews", []):
@@ -203,6 +363,10 @@ class AppCore(AccountsMixin, PublishingMixin):
             try:
                 kind, payload = self._queue.get(timeout=0.15)
             except queue.Empty:
+                try:
+                    self._tick_publish_bookings()
+                except Exception:
+                    traceback.print_exc()
                 continue
             if kind == "stop":
                 self._queue.task_done()
@@ -330,13 +494,15 @@ class AppCore(AccountsMixin, PublishingMixin):
 
     def overview(self) -> dict[str, Any]:
         with self._lock:
-            runtime = resolve_sau(self.settings, self.root)
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
             tools = tools_status(self.settings, self.root)
             tools["sau"] = {
                 "ok": runtime.available,
                 "command": runtime.command,
                 "source": runtime.source,
                 "cookies_dirs": [str(d) for d in runtime.cookies_dirs],
+                "browser": runtime.browser,
+                "lock": runtime_lock.lock_summary(runtime_lock_report(runtime, self.root)),
             }
             accounts = [self._account_public(acc, runtime) for acc in self.state["accounts"]]
             return {
@@ -354,6 +520,85 @@ class AppCore(AccountsMixin, PublishingMixin):
                 },
                 "risk_tips": self._risk_tips(),
             }
+
+    def post_tools_recheck(self) -> dict[str, Any]:
+        """Issue 08: force the browser preflight probe and refresh tool status.
+
+        Runs the browser resolver (bundled rev1208 → system Chrome → Edge) with
+        real launches; every candidate result and fallback reason lands in
+        <data>/browser-resolution.json / .log. Raises ApiError with an
+        actionable hint when every candidate fails (never silent).
+        """
+        from .publish import browser_resolver
+        from .publish.sau import engine_python, resolve_browser
+
+        with self._lock:
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
+            if not runtime.available:
+                message, hint = runtime.missing_message()
+                raise ApiError(message, hint)
+        resolution = resolve_browser(self.root, self.data_dir, engine_python(runtime), force=True)
+        browser_resolver.apply_resolution(runtime.env, self.root, resolution, self.data_dir)
+        runtime.browser = browser_resolver.resolution_summary(resolution)
+        if not resolution.ok:
+            raise ApiError("所有浏览器候选都没有通过预检，无法扫码登录或发布。", resolution.hint)
+        with self._lock:
+            tools = tools_status(self.settings, self.root)
+            tools["sau"] = {
+                "ok": runtime.available,
+                "command": runtime.command,
+                "source": runtime.source,
+                "cookies_dirs": [str(d) for d in runtime.cookies_dirs],
+                "browser": runtime.browser,
+                "lock": runtime_lock.lock_summary(runtime_lock_report(runtime, self.root)),
+            }
+        return {"ok": True, "browser": runtime.browser, "lock": tools["sau"]["lock"], "tools": tools}
+
+    def post_tools_canary(self) -> dict[str, Any]:
+        """Issue 09: one-click five-platform login-page canary on the selected
+        publish browser. Pass/fail report names affected platforms + pages."""
+        from .publish.sau import engine_python, run_platform_canary
+
+        with self._lock:
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
+            if not runtime.available:
+                message, hint = runtime.missing_message()
+                raise ApiError(message, hint)
+        outcome = run_platform_canary(self.root, self.data_dir, engine_python(runtime))
+        if outcome.get("reason") == "browser-resolution-failed":
+            raise ApiError(
+                "发布浏览器预检失败，无法运行五平台 canary。",
+                str(outcome.get("hint") or "请先在工具页「重新检测工具」修复浏览器候选。"),
+            )
+        report = outcome.get("report") or {}
+        return {
+            "ok": bool(outcome.get("ok")),
+            "degraded": bool(outcome.get("degraded")),
+            "browser": outcome.get("browser", ""),
+            "report": report,
+            "paths": outcome.get("paths") or {},
+            "hint": outcome.get("hint", ""),
+        }
+
+    def post_tools_compat_matrix(self) -> dict[str, Any]:
+        """Issue 09: full compatibility matrix (canonical candidates × five
+        platforms × real launch modes) with real launches; heavy (opens one
+        browser window per cell), so it is only run on explicit request."""
+        from .publish.sau import engine_python, run_compat_matrix_desktop
+
+        with self._lock:
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
+            if not runtime.available:
+                message, hint = runtime.missing_message()
+                raise ApiError(message, hint)
+        outcome = run_compat_matrix_desktop(self.root, self.data_dir, engine_python(runtime))
+        report = outcome.get("report") or {}
+        return {
+            "ok": bool(outcome.get("ok")),
+            "degraded": bool(outcome.get("degraded")),
+            "report": report,
+            "paths": outcome.get("paths") or {},
+        }
 
     def update_settings(self, patch: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(patch, dict):
@@ -709,14 +954,8 @@ class AppCore(AccountsMixin, PublishingMixin):
         with self._lock:
             task = self._mix_task_locked(task_id)
             folder = Path(task.get("output_dir") or "")
-        folder.mkdir(parents=True, exist_ok=True)
         try:
-            if os.name == "nt":
-                os.startfile(str(folder))  # type: ignore[attr-defined]
-            elif sys.platform == "darwin":
-                subprocess.Popen(["open", str(folder)])
-            else:
-                subprocess.Popen(["xdg-open", str(folder)])
+            self.folder_opener.open_folder(str(folder))
         except Exception as exc:
             raise ApiError("无法自动打开输出文件夹。", f"请手动打开：{folder}", status=500) from exc
         return {"path": str(folder)}
@@ -814,7 +1053,7 @@ class AppCore(AccountsMixin, PublishingMixin):
                             del tail[: len(tail) - LOG_TAIL_LIMIT]
 
                 try:
-                    result = render_item(
+                    result = self.composition.renderer.render(
                         tools=tools,
                         cfg=cfg,
                         item=snapshot,
@@ -1071,7 +1310,7 @@ class AppCore(AccountsMixin, PublishingMixin):
                     del tail[: len(tail) - LOG_TAIL_LIMIT]
 
         try:
-            result = render_item(
+            result = self.composition.renderer.render(
                 tools=self._tools(),
                 cfg=cfg,
                 item=item,

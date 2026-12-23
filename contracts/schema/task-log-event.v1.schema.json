@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mixfleet.local/schema/task-log-event.v1.schema.json",
+  "title": "MixFleet Task Log Event v1",
+  "description": "追加式任务日志（task-log.v1.jsonl）的单条事件。每行一个 JSON 对象；step 事件带幂等键 step_key，恢复时据此判断续跑或人工确认。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "version", "seq", "at", "task_id", "task_kind", "event"],
+  "properties": {
+    "contract": { "const": "mixfleet.task-log-event" },
+    "version": { "const": 1 },
+    "seq": { "type": "integer", "minimum": 1 },
+    "at": { "type": "string", "minLength": 10 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "task_kind": { "enum": ["mix", "publish", "preview", "login", "check"] },
+    "event": {
+      "enum": [
+        "task.created",
+        "task.started",
+        "task.paused",
+        "task.resumed",
+        "task.cancelled",
+        "task.interrupted",
+        "task.completed",
+        "task.partial",
+        "task.failed",
+        "task.needs_decision",
+        "task.waiting",
+        "step.started",
+        "step.succeeded",
+        "step.failed",
+        "step.cancelled",
+        "step.blocked",
+        "rate_limit.overridden",
+        "rate_limit.wait_registered",
+        "rate_limit.needs_decision",
+        "recovery.applied"
+      ]
+    },
+    "step_key": { "type": ["string", "null"] },
+    "attempt": { "type": "integer", "minimum": 0 },
+    "outcome_unknown": { "type": "boolean" },
+    "data": { "type": "object" }
+  }
+}

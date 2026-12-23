@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mixfleet.local/schema/publish-runtime-lock.v1.schema.json",
+  "title": "MixFleet publish runtime lock v1",
+  "description": "锁定桌面发布运行时：vendored social-auto-upload commit、patchright 版本、浏览器基线与五平台启动方式基线。预检（mixfleet.publish.runtime_lock.verify_lock）用实际安装与该文件比对。",
+  "type": "object",
+  "required": ["contract", "version", "sau", "dependencies", "browser", "platforms"],
+  "additionalProperties": true,
+  "properties": {
+    "contract": { "const": "mixfleet.publish-runtime-lock" },
+    "version": { "const": 1 },
+    "notes": { "type": "string" },
+    "sau": {
+      "type": "object",
+      "required": ["upstream", "commit", "entry", "license"],
+      "additionalProperties": true,
+      "properties": {
+        "upstream": { "type": "string", "pattern": "^https://" },
+        "vendored_path": { "type": "string" },
+        "bundled_path": { "type": "string" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "vendored_at": { "type": "string" },
+        "entry": { "type": "string" },
+        "license": { "type": "string" },
+        "source_modifications": { "type": "string" }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "required": ["python", "patchright"],
+      "additionalProperties": true,
+      "properties": {
+        "python": { "type": "string" },
+        "requirements": { "type": "string" },
+        "patchright": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
+      }
+    },
+    "browser": {
+      "type": "object",
+      "required": ["channel", "revision", "version"],
+      "additionalProperties": true,
+      "properties": {
+        "channel": { "type": "string" },
+        "revision": { "type": "string", "pattern": "^[0-9]+$" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "layout": { "type": "string" },
+        "default_mode": { "type": "string", "enum": ["bundled-chromium", "system-browser-shim"] },
+        "candidates": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "modes": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "minProperties": 5,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sau_key", "name", "supports_schedule", "actions", "cookie_file", "qr_pattern"],
+        "additionalProperties": true,
+        "properties": {
+          "sau_key": { "type": "string" },
+          "name": { "type": "string" },
+          "supports_schedule": { "type": "boolean" },
+          "actions": {
+            "type": "object",
+            "required": ["login", "check", "upload-video"],
+            "additionalProperties": { "type": "array", "items": { "type": "string" } }
+          },
+          "cookie_file": { "type": "string", "pattern": "^[a-z]+_\\{account\\}\\.json$" },
+          "qr_pattern": {
+            "type": "object",
+            "required": ["prefix", "contains", "suffix"],
+            "additionalProperties": false,
+            "properties": {
+              "prefix": { "type": "string" },
+              "contains": { "const": "qrcode" },
+              "suffix": { "const": ".png" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Android / Gradle local build state
+android/.gradle/
+android/local.properties
+android/*.iml
+android/app/*.iml
+
+# Generated synthetic materials and render outputs (recreated by desktop/run_slice.py)
+work/

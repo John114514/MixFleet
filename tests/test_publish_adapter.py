@@ -26,8 +26,6 @@ class PublishAdapterTest(unittest.TestCase):
         self.core = AppCore(data_dir=self.data_dir, start_worker=True)
         self.addCleanup(self.core.shutdown)
         self.core.update_settings({
-            "sau_command": self.fake.command(),
-            "sau_cookies_dir": str(self.fake.cookies),
             "min_interval_minutes": 0,
             "max_per_account_per_day": 50,
         })
@@ -165,6 +163,7 @@ class PublishAdapterTest(unittest.TestCase):
         created = self.publish([{"platform": "douyin", "account_id": dy["id"]}], title="第一条")
         task = self.wait_pub(created[0]["id"])
         self.assertEqual(task["status"], "completed")
+        # Default API callers keep the legacy 409 / rate_limited behavior.
         with self.assertRaises(ApiError) as ctx:
             self.publish([{"platform": "douyin", "account_id": dy["id"]}], title="紧接着又发")
         self.assertEqual(ctx.exception.code, "rate_limited")
@@ -172,11 +171,17 @@ class PublishAdapterTest(unittest.TestCase):
         self.assertTrue(ctx.exception.hint)
         self.core.update_settings({"min_interval_minutes": 0, "max_per_account_per_day": 1})
         sched = (self.core.now() + timedelta(hours=3)).strftime("%Y-%m-%d %H:%M")
-        blocked = self.publish([{"platform": "douyin", "account_id": dy["id"]}], title="定时第二条", schedule=sched)
-        task2 = self.wait_pub(blocked[0]["id"])
-        self.assertEqual(task2["status"], "failed")
-        self.assertEqual(task2["items"][0]["status"], "blocked")
-        self.assertIn("频率保护", task2["items"][0]["message"])
+        # Scheduled creation skips the current cooldown; a submit-time hit becomes
+        # 「需要用户决策」 instead of silently blocking the receipt.
+        scheduled = self.publish([{"platform": "douyin", "account_id": dy["id"]}], title="定时第二条", schedule=sched)
+        task2 = self.wait_pub(scheduled[0]["id"])
+        self.assertEqual(task2["status"], "needs_decision")
+        rc = task2["items"][0]
+        self.assertEqual(rc["status"], "needs_decision")
+        self.assertIn("频率保护", rc["message"])
+        self.assertIn("现在仍要发", rc["hint"])
+        self.assertIn("到点自动发", rc["hint"])
+        self.assertEqual(rc["attempts"], [])
         self.assertEqual(len(self.upload_calls("douyin")), 1)
 
     def test_receipts_persist_across_restart(self):

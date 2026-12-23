@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spacing / size / type scale tokens (dp for layout, sp for text). -->
+<resources>
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_6">6dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_10">10dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_20">20dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+
+    <dimen name="screen_padding">16dp</dimen>
+    <dimen name="radius_card">20dp</dimen>
+    <dimen name="radius_control">16dp</dimen>
+    <dimen name="radius_small">14dp</dimen>
+    <dimen name="radius_smaller">12dp</dimen>
+
+    <dimen name="touch_min">48dp</dimen>
+    <dimen name="button_primary_height">56dp</dimen>
+    <dimen name="button_secondary_height">48dp</dimen>
+    <dimen name="progress_height">8dp</dimen>
+    <dimen name="dot_size">10dp</dimen>
+    <dimen name="icon_size">24dp</dimen>
+
+    <dimen name="text_title">28sp</dimen>
+    <dimen name="text_subtitle">13sp</dimen>
+    <dimen name="text_headline">18sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_status">13sp</dimen>
+    <dimen name="text_caption">12sp</dimen>
+    <dimen name="text_button_primary">17sp</dimen>
+    <dimen name="text_button_secondary">15sp</dimen>
+    <dimen name="text_log">12sp</dimen>
+</resources>

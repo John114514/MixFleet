@@ -1,0 +1,245 @@
+{
+  "contract": "mixfleet.golden-mix-plan",
+  "version": 1,
+  "notes": "Planner golden: input options + fixture asset names -> mixfleet.mix-plan document. Any platform implementation must reproduce expect exactly (material names are logical, never host paths).",
+  "fixture": "assets.fixture.json",
+  "input": {
+    "fixture_dirs": {
+      "hooks": "hooks",
+      "bodies": "bodies",
+      "endings": "endings",
+      "bgm": "bgm"
+    },
+    "options": {
+      "count": 6,
+      "aspect": "9:16",
+      "resolution": "480p",
+      "transition": "fade",
+      "transition_duration": 0.25,
+      "title_mode": "none",
+      "titles": [
+        "黄金标题甲",
+        "黄金标题乙"
+      ],
+      "variant_mirror": true,
+      "variant_color": true,
+      "variant_speed": true,
+      "speed_factor": 1.1,
+      "bgm_volume": 0.3,
+      "original_volume": 0.8,
+      "name_prefix": "gold"
+    }
+  },
+  "expect": {
+    "contract": "mixfleet.mix-plan",
+    "version": 1,
+    "options": {
+      "count": 6,
+      "aspect": "9:16",
+      "resolution": "480p",
+      "transition": "fade",
+      "transition_duration": 0.25,
+      "title_mode": "none",
+      "titles": [
+        "黄金标题甲",
+        "黄金标题乙"
+      ],
+      "bgm": true,
+      "bgm_volume": 0.3,
+      "original_volume": 0.8,
+      "variant_mirror": true,
+      "variant_color": true,
+      "variant_speed": true,
+      "speed_factor": 1.1,
+      "name_prefix": "gold"
+    },
+    "items": [
+      {
+        "index": 1,
+        "filename": "gold_001.mp4",
+        "title": "黄金标题甲",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook1.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": "bgm1.mp3",
+        "combo_index": 0,
+        "cycle": 0
+      },
+      {
+        "index": 2,
+        "filename": "gold_002.mp4",
+        "title": "黄金标题乙",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook1.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body2.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": "bgm1.mp3",
+        "combo_index": 1,
+        "cycle": 0
+      },
+      {
+        "index": 3,
+        "filename": "gold_003.mp4",
+        "title": "黄金标题甲",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook2.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": "bgm1.mp3",
+        "combo_index": 2,
+        "cycle": 0
+      },
+      {
+        "index": 4,
+        "filename": "gold_004.mp4",
+        "title": "黄金标题乙",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook2.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body2.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": "bgm1.mp3",
+        "combo_index": 3,
+        "cycle": 0
+      },
+      {
+        "index": 5,
+        "filename": "gold_005.mp4",
+        "title": "黄金标题甲",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook1.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": true,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": "bgm1.mp3",
+        "combo_index": 0,
+        "cycle": 1
+      },
+      {
+        "index": 6,
+        "filename": "gold_006.mp4",
+        "title": "黄金标题乙",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook1.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body2.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": true,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": "bgm1.mp3",
+        "combo_index": 1,
+        "cycle": 1
+      }
+    ],
+    "summary": {
+      "count": 6,
+      "distinct_max": 32,
+      "combinations_total": 4,
+      "variant_patterns": 8,
+      "variants_enabled": [
+        "mirror",
+        "color",
+        "speed"
+      ],
+      "hook_count": 2,
+      "body_count": 2,
+      "ending_count": 1,
+      "bgm_count": 1,
+      "title_count": 2,
+      "aspect": "9:16",
+      "resolution": "480p",
+      "transition": "fade",
+      "transition_duration": 0.25,
+      "title_mode": "none",
+      "warnings": [
+        "标题表只有 2 条，超出的成片会循环使用前面的标题。"
+      ]
+    }
+  }
+}

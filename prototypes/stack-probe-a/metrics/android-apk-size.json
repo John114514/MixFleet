@@ -1,0 +1,19 @@
+{
+  "abi": "arm64-v8a",
+  "build_type": "debug",
+  "apk_bytes": 58202410,
+  "apk_mb": 55.51,
+  "sha256": "e3f12135f1d9cab18f4ce35cffa243b4d8585a8d688f8c08fa8f4c720d6bdad0",
+  "compressed_breakdown_mb": {
+    "ffmpeg-native": 26.44,
+    "python-native": 11.75,
+    "dex": 8.55,
+    "chaquopy-assets": 7.88,
+    "other": 0.58,
+    "assets-other": 0.01,
+    "other-native": 0.01
+  },
+  "x86_64_emulator_installed_mb": 63,
+  "x86_64_debug_apk_bytes": 66577118,
+  "x86_64_debug_apk_mb": 63.49
+}

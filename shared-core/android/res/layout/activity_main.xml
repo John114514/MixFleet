@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 草案 B：三步流水线（选素材 → 混剪 → 发布），步骤条可点击跳步；「高级」折叠收纳
+     迁移包 / 通知权限 / 恢复任务 / 调试日志。所有交互控件最小高度 48dp。 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clipToPadding="true"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:id="@+id/root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/screen_padding"
+        android:paddingTop="@dimen/space_8"
+        android:paddingRight="@dimen/screen_padding"
+        android:paddingBottom="@dimen/space_24">
+
+        <!-- ============ Header: brand + state pill ============ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_min"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/Text.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/app_title" />
+
+            <TextView
+                android:id="@+id/state_pill"
+                style="@style/Text.Pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_ok"
+                android:gravity="center"
+                android:minHeight="32dp"
+                android:paddingLeft="@dimen/space_12"
+                android:paddingRight="@dimen/space_12"
+                android:text="@string/pill_idle"
+                android:textColor="@color/ok" />
+        </LinearLayout>
+
+        <!-- ============ Stepper: 1 选素材 → 2 混剪 → 3 发布（可点击跳步） ============ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/step_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:contentDescription="@string/cd_step_select"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_8"
+                android:paddingRight="@dimen/space_8">
+
+                <TextView
+                    android:id="@+id/step_1_num"
+                    style="@style/Text.StepNum"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="@drawable/bg_step_selected"
+                    android:text="1" />
+
+                <TextView
+                    android:id="@+id/step_1_label"
+                    style="@style/Text.StepLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_8"
+                    android:text="@string/step_label_select" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="2dp"
+                android:layout_weight="1"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:id="@+id/step_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:contentDescription="@string/cd_step_mix"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_8"
+                android:paddingRight="@dimen/space_8">
+
+                <TextView
+                    android:id="@+id/step_2_num"
+                    style="@style/Text.StepNum"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="@drawable/bg_step_idle"
+                    android:text="2" />
+
+                <TextView
+                    android:id="@+id/step_2_label"
+                    style="@style/Text.StepLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_8"
+                    android:text="@string/step_label_mix" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="2dp"
+                android:layout_weight="1"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:id="@+id/step_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:contentDescription="@string/cd_step_publish"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_8"
+                android:paddingRight="@dimen/space_8">
+
+                <TextView
+                    android:id="@+id/step_3_num"
+                    style="@style/Text.StepNum"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="@drawable/bg_step_idle"
+                    android:text="3" />
+
+                <TextView
+                    android:id="@+id/step_3_label"
+                    style="@style/Text.StepLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_8"
+                    android:text="@string/step_label_publish" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ============ 待人工确认提示条（仅在有 outcome_unknown 发布回执时显示） ============ -->
+        <LinearLayout
+            android:id="@+id/banner_confirm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_10"
+            android:background="@drawable/bg_banner_warn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_min"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/space_12"
+            android:paddingTop="@dimen/space_8"
+            android:paddingRight="@dimen/space_8"
+            android:paddingBottom="@dimen/space_8"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_icon_warn"
+                android:gravity="center"
+                android:text="!"
+                android:textColor="@color/on_warn_icon"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_10"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/banner_title"
+                    style="@style/Text.BannerTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/banner_detail"
+                    style="@style/Text.BannerDetail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/banner_action"
+                style="@style/Text.BannerAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/banner_view" />
+        </LinearLayout>
+
+        <!-- ============ 第 1 步：选素材（显式有序清单：钩子 / 正文 / 结尾 + 配乐） ============ -->
+        <LinearLayout
+            android:id="@+id/page_select"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/space_20">
+
+            <TextView
+                style="@style/Text.Kicker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/page1_kicker" />
+
+            <TextView
+                style="@style/Text.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:text="@string/page1_headline" />
+
+            <!-- 钩子 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_10"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_min"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.RowTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/slot_hook_label" />
+
+                    <Button
+                        android:id="@+id/slot_hook_pick"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="72dp"
+                        android:text="@string/action_slot_pick" />
+
+                    <Button
+                        android:id="@+id/slot_hook_remove"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="@dimen/space_6"
+                        android:minWidth="72dp"
+                        android:text="@string/action_slot_remove"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/slot_hook_info"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_6"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/slot_empty_optional" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider" />
+
+            <!-- 正文 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_min"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.RowTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/slot_body_label" />
+
+                    <Button
+                        android:id="@+id/slot_body_pick"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="72dp"
+                        android:text="@string/action_slot_pick" />
+
+                    <Button
+                        android:id="@+id/slot_body_remove"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="@dimen/space_6"
+                        android:minWidth="72dp"
+                        android:text="@string/action_slot_remove"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/slot_body_info"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_6"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/slot_empty_required" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider" />
+
+            <!-- 结尾 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_min"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.RowTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/slot_ending_label" />
+
+                    <Button
+                        android:id="@+id/slot_ending_pick"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="72dp"
+                        android:text="@string/action_slot_pick" />
+
+                    <Button
+                        android:id="@+id/slot_ending_remove"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="@dimen/space_6"
+                        android:minWidth="72dp"
+                        android:text="@string/action_slot_remove"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/slot_ending_info"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_6"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/slot_empty_optional" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider" />
+
+            <!-- 配乐（可选） -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_min"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.RowTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/slot_bgm_label" />
+
+                    <Button
+                        android:id="@+id/slot_bgm_pick"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="72dp"
+                        android:text="@string/action_slot_pick" />
+
+                    <Button
+                        android:id="@+id/slot_bgm_remove"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="@dimen/space_6"
+                        android:minWidth="72dp"
+                        android:text="@string/action_slot_remove"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/slot_bgm_info"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_6"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/slot_empty_optional" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/manifest_hint"
+                style="@style/Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_10"
+                android:text="@string/manifest_hint_empty" />
+
+            <Button
+                android:id="@+id/btn_start_mix"
+                style="@style/Widget.PrimaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_12"
+                android:enabled="false"
+                android:text="@string/action_start_mix" />
+        </LinearLayout>
+
+        <!-- ============ 第 2 步：混剪 ============ -->
+        <LinearLayout
+            android:id="@+id/page_mix"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/space_20"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Text.Kicker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/page2_kicker" />
+
+            <TextView
+                android:id="@+id/page2_headline"
+                style="@style/Text.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:text="@string/page2_headline_idle" />
+
+            <TextView
+                android:id="@+id/page2_body"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8" />
+
+            <LinearLayout
+                android:id="@+id/progress_block"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_12"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:id="@+id/renderProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/progress_height"
+                    android:max="10000"
+                    android:progressDrawable="@drawable/progress_horizontal" />
+
+                <TextView
+                    android:id="@+id/progress_text"
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_mix_primary"
+                style="@style/Widget.PrimaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/action_start_mix" />
+        </LinearLayout>
+
+        <!-- ============ 第 3 步：发布 ============ -->
+        <LinearLayout
+            android:id="@+id/page_publish"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/space_20"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Text.Kicker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/page3_kicker" />
+
+            <TextView
+                style="@style/Text.Headline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:text="@string/page3_headline" />
+
+            <TextView
+                android:id="@+id/page3_latest"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8" />
+
+            <TextView
+                android:id="@+id/page3_target"
+                style="@style/Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6" />
+
+            <TextView
+                android:id="@+id/page3_account_hint"
+                style="@style/Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8" />
+
+            <LinearLayout
+                android:id="@+id/page3_account_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btn_account_login"
+                style="@style/Widget.SecondaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/action_account_login"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btn_account_manage"
+                style="@style/Widget.SecondaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/action_account_manage" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_publish_primary"
+                    style="@style/Widget.PrimaryButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/action_publish_now" />
+
+                <Button
+                    android:id="@+id/btn_publish_schedule"
+                    style="@style/Widget.SecondaryButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_8"
+                    android:layout_weight="1"
+                    android:text="@string/action_publish_schedule" />
+            </LinearLayout>
+
+            <!-- 定时发布面板（点「定时发布」展开；系统日期 + 时间选择器 + 快捷时间） -->
+            <LinearLayout
+                android:id="@+id/schedule_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_12"
+                android:background="@drawable/bg_card_small"
+                android:orientation="vertical"
+                android:padding="@dimen/space_12"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Text.SectionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/schedule_panel_title" />
+
+                <TextView
+                    android:id="@+id/schedule_value_text"
+                    style="@style/Text.Headline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:text="@string/schedule_value_empty" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_schedule_tonight"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/action_schedule_tonight" />
+
+                    <Button
+                        android:id="@+id/btn_schedule_tomorrow"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="@dimen/space_8"
+                        android:layout_weight="1"
+                        android:text="@string/action_schedule_tomorrow" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btn_schedule_pick"
+                    style="@style/Widget.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:text="@string/action_schedule_pick" />
+
+                <TextView
+                    android:id="@+id/schedule_hint"
+                    style="@style/Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:text="@string/schedule_hint_empty" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_10"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_schedule_confirm"
+                        style="@style/Widget.PrimaryButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/action_schedule_confirm" />
+
+                    <Button
+                        android:id="@+id/btn_schedule_close"
+                        style="@style/Widget.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="@dimen/space_8"
+                        android:minWidth="72dp"
+                        android:text="@string/action_schedule_close" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 待发布（定时发布创建后的条目；可取消，跨重启保留） -->
+            <TextView
+                android:id="@+id/pending_title"
+                style="@style/Text.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/pending_empty" />
+
+            <TextView
+                android:id="@+id/pending_empty"
+                style="@style/Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/pending_empty" />
+
+            <LinearLayout
+                android:id="@+id/pending_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btn_play_latest"
+                style="@style/Widget.SecondaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_10"
+                android:text="@string/action_play_latest" />
+        </LinearLayout>
+
+        <!-- ============ 本机状态 ============ -->
+        <TextView
+            style="@style/Text.SectionLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/pane_local_status" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_6"
+            android:background="@drawable/bg_card_small"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_16"
+                android:paddingRight="@dimen/space_16">
+
+                <TextView
+                    style="@style/Text.RowTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/row_host_task" />
+
+                <TextView
+                    android:id="@+id/row_host_value"
+                    style="@style/Text.RowValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/row_host_idle" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginLeft="@dimen/space_16"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:id="@+id/row_account"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:contentDescription="@string/row_account"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_16"
+                android:paddingRight="@dimen/space_8">
+
+                <TextView
+                    style="@style/Text.RowTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/row_account" />
+
+                <TextView
+                    android:id="@+id/row_account_value"
+                    style="@style/Text.RowValue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_12"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:text="@string/row_account_none" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginLeft="@dimen/space_16"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:id="@+id/row_pending"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:contentDescription="@string/row_pending"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_16"
+                android:paddingRight="@dimen/space_8">
+
+                <TextView
+                    style="@style/Text.RowTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/row_pending" />
+
+                <TextView
+                    android:id="@+id/row_pending_value"
+                    style="@style/Text.RowValue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_12"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:text="@string/row_pending_none" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginLeft="@dimen/space_16"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:id="@+id/row_latest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:contentDescription="@string/cd_play_latest"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_16"
+                android:paddingRight="@dimen/space_8">
+
+                <TextView
+                    style="@style/Text.RowTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/row_latest_output" />
+
+                <TextView
+                    android:id="@+id/row_latest_value"
+                    style="@style/Text.RowValue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/space_12"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:text="@string/row_latest_none" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginLeft="@dimen/space_16"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_min"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/space_16"
+                android:paddingRight="@dimen/space_16">
+
+                <TextView
+                    style="@style/Text.RowTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/row_assets" />
+
+                <TextView
+                    android:id="@+id/row_assets_value"
+                    style="@style/Text.RowValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/row_latest_none" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ============ 高级（折叠） ============ -->
+        <TextView
+            style="@style/Text.SectionLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/advanced_label" />
+
+        <LinearLayout
+            android:id="@+id/advanced_toggle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_6"
+            android:background="@drawable/bg_row"
+            android:clickable="true"
+            android:contentDescription="@string/cd_advanced_expand"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/space_16"
+            android:paddingRight="@dimen/space_12">
+
+            <TextView
+                style="@style/Text.RowTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/advanced_summary" />
+
+            <ImageView
+                android:id="@+id/advanced_chevron"
+                android:layout_width="@dimen/icon_size"
+                android:layout_height="@dimen/icon_size"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/advanced_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- 后台任务 -->
+            <TextView
+                style="@style/Text.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/group_host" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:background="@drawable/bg_card_small"
+                android:orientation="vertical"
+                android:padding="@dimen/space_16">
+
+                <TextView
+                    android:id="@+id/notif_guide"
+                    style="@style/Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <Button
+                    android:id="@+id/notif_button"
+                    style="@style/Widget.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/space_12"
+                    android:layout_marginBottom="@dimen/space_12"
+                    android:background="@color/divider" />
+
+                <TextView
+                    android:id="@+id/host_status"
+                    style="@style/Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/host_status_default" />
+
+                <Button
+                    android:id="@+id/host_cancel"
+                    style="@style/Widget.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:text="@string/action_host_cancel" />
+
+                <Button
+                    android:id="@+id/host_resume"
+                    style="@style/Widget.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:text="@string/action_host_resume" />
+            </LinearLayout>
+
+            <!-- 迁移包 -->
+            <TextView
+                style="@style/Text.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/group_migration" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:background="@drawable/bg_card_small"
+                android:orientation="vertical"
+                android:padding="@dimen/space_16">
+
+                <Button
+                    android:id="@+id/export_pkg"
+                    style="@style/Widget.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/action_export_pkg" />
+
+                <Button
+                    android:id="@+id/import_pkg"
+                    style="@style/Widget.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:text="@string/action_import_pkg" />
+            </LinearLayout>
+
+            <!-- 调试日志 -->
+            <TextView
+                style="@style/Text.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/group_debug" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_6"
+                android:background="@drawable/bg_card_small"
+                android:orientation="vertical"
+                android:padding="@dimen/space_16">
+
+                <Button
+                    android:id="@+id/btn_checks"
+                    style="@style/Widget.SecondaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/action_run_checks" />
+
+                <TextView
+                    android:id="@+id/output"
+                    style="@style/Text.Log"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_12"
+                    android:background="@drawable/bg_log"
+                    android:lineSpacingMultiplier="1.25"
+                    android:padding="@dimen/space_12"
+                    android:textIsSelectable="true" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

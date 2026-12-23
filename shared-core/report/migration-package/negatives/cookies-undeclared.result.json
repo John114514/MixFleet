@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_forbidden_entry",
+    "message": "迁移包 zip 夹带了禁止导出的条目 cookies/evil.sqlite（cookie_store）",
+    "hint": "迁移包不得包含 cookies、登录态、浏览器配置、二维码或凭据；已拒绝整个迁移包。"
+  }
+}

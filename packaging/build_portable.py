@@ -96,18 +96,45 @@ def stage_package(stage: Path, args: argparse.Namespace, version: str) -> None:
         if source.is_file():
             shutil.copy2(source, runtime / "ffmpeg" / name)
 
-    # Chromium
-    if args.chromium_dir is None:
-        print("WARNING: no Chromium directory found; the package will open the system default browser instead.")
+    # Browser slot for the publish engine (patchright PLAYWRIGHT_BROWSERS_PATH layout).
+    # Issue 08: default portable build bundles the locked Chromium at
+    # chromium-1208; --system-browser-only stages the pwshim slot instead.
+    chromium_root = runtime / "chromium" / "chromium-1208" / "chrome-win64"
+    chromium_root.mkdir(parents=True, exist_ok=True)
+    if args.system_browser_only:
+        shutil.copy2(args.pwshim_exe, chromium_root / "chrome.exe")
+        (runtime / "chromium" / ".mixfleet-shim").write_text(
+            "runtime/chromium/chromium-1208/chrome-win64/chrome.exe is MixFleet's pwshim\n"
+            "forwarding social-auto-upload (patchright) browser launches to system Chrome/Edge.\n",
+            encoding="utf-8",
+        )
+    elif args.chromium_dir is None:
+        shutil.copy2(args.pwshim_exe, chromium_root / "chrome.exe")
+        print("WARNING: no Chromium directory found; the publish engine slot holds the pwshim fallback (system Chrome/Edge).")
     else:
-        destination = runtime / "chromium" / args.chromium_dir.name
-        shutil.copytree(args.chromium_dir, destination, ignore=IGNORE)
-        if not (destination / "chrome.exe").is_file():
+        shutil.copytree(args.chromium_dir, chromium_root, ignore=IGNORE, dirs_exist_ok=True)
+        if not (chromium_root / "chrome.exe").is_file():
             raise SystemExit(f"chrome.exe not found in {args.chromium_dir}")
         # Keep Chromium's own license files next to the binary (copied with the tree).
+    (runtime / "chromium" / "chromium-1208" / "INSTALLATION_COMPLETE").write_text("", encoding="utf-8")
+    shim_runtime = runtime / "pwshim"
+    shim_runtime.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(args.pwshim_exe, shim_runtime / "pwshim.exe")
 
     # Brand sanity: the shipped config must stay valid JSON.
     json.loads((stage / "brand.json").read_text(encoding="utf-8"))
+
+    # Shared core (issue #14): native library the desktop composition root runs on.
+    core_dll = Path(args.shared_core_dll)
+    if not core_dll.is_file():
+        raise SystemExit(f"shared core library missing: {core_dll}")
+    (runtime / "core").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(core_dll, runtime / "core" / core_dll.name)
+
+    # Vendored publish engine (social-auto-upload) + publish-runtime.lock (issue 07).
+    import sau_bundle
+
+    args.sau_stage = sau_bundle.stage_sau(stage, python_exe=runtime / "python" / "python.exe", wheelhouse=args.sau_wheelhouse)
 
 
 def verify_binary(stage: Path, version: str) -> None:
@@ -152,6 +179,8 @@ def verify_binary(stage: Path, version: str) -> None:
             if proc.poll() is not None and proc.stdout is not None:
                 output = proc.stdout.read()
             raise SystemExit(f"health check failed for staged package (exit={proc.poll()}):\n{output[-2000:]}")
+        if (health.get("core") or {}).get("name") != "mixfleet-core":
+            raise SystemExit(f"staged package is not running on the shared core: {health}")
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/overview", timeout=5) as resp:
             overview = json.loads(resp.read().decode("utf-8"))
         tools = overview.get("tools", {})
@@ -159,7 +188,12 @@ def verify_binary(stage: Path, version: str) -> None:
         ffprobe_ok = bool(tools.get("ffprobe", {}).get("ok"))
         if not (ffmpeg_ok and ffprobe_ok):
             raise SystemExit("staged package did not detect its bundled FFmpeg/FFprobe")
-        print(f"verify ok: health={health.get('ok')} ffmpeg={ffmpeg_ok} ffprobe={ffprobe_ok} version={overview.get('version')}")
+        sau_tools = tools.get("sau", {})
+        if not sau_tools.get("ok"):
+            raise SystemExit(f"staged package did not detect the vendored publish engine: {sau_tools}")
+        if not sau_tools.get("lock", {}).get("ok"):
+            raise SystemExit(f"staged package failed the publish-runtime.lock preflight: {sau_tools.get('lock', {}).get('failed')}")
+        print(f"verify ok: health={health.get('ok')} ffmpeg={ffmpeg_ok} ffprobe={ffprobe_ok} sau={sau_tools.get('source')} lock=ok version={overview.get('version')}")
     finally:
         if proc.poll() is None:
             proc.terminate()
@@ -185,6 +219,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--python-embed", default="", help="Directory of the Python embeddable distribution")
     parser.add_argument("--ffmpeg-bin", default="", help="Directory holding ffmpeg.exe and ffprobe.exe")
     parser.add_argument("--chromium-dir", default="", help="Directory holding chrome.exe (Chrome for Testing / Chromium)")
+    parser.add_argument("--system-browser-only", action="store_true",
+                        help="Do not bundle a browser: the chromium-1208 slot holds the pwshim forwarding patchright "
+                             "launches to system Chrome/Edge")
+    parser.add_argument("--pwshim", default="", help="Prebuilt pwshim.exe (default: build/installer/pwshim.exe or build it with Go)")
+    parser.add_argument("--sau-wheelhouse", default="", help="Directory of prebuilt wheels to install the pinned "
+                        "publish-engine dependencies offline (default: pip needs network)")
+    parser.add_argument("--shared-core-dll", default="", help="Path to mixfleet_core.dll "
+                        "(default: shared-core/target/release/mixfleet_core.dll; build with cargo)")
     parser.add_argument("--out-dir", default="", help="Output directory (default: <root>/dist)")
     parser.add_argument("--skip-verify", action="store_true", help="Skip the staged smoke test")
     parser.add_argument("--no-zip", action="store_true", help="Only stage the directory, do not zip")
@@ -199,6 +241,19 @@ def main(argv: list[str] | None = None) -> int:
     if ffmpeg_bin is None:
         raise SystemExit("FFmpeg bin directory not found; pass --ffmpeg-bin")
     license_dir = first_existing(ROOT / "runtime" / "ffmpeg", ffmpeg_bin.parent) or ffmpeg_bin
+    if os.environ.get("MIXFLEET_SYSTEM_BROWSER_ONLY", "").strip().lower() in ("1", "true", "yes", "on"):
+        args.system_browser_only = True
+    pwshim = first_existing(args.pwshim, os.environ.get("MIXFLEET_PWSHIM"), ROOT / "build" / "installer" / "pwshim.exe")
+    if pwshim is None:
+        # Build the shim locally (Go toolchain required) so the browser resolver
+        # can materialize a system-browser fallback slot at runtime.
+        import build_installer as bi
+
+        try:
+            pwshim = bi.build_pwshim(argparse.Namespace(go=""), ROOT / "build" / "portable")
+        except SystemExit as exc:
+            raise SystemExit(f"pwshim.exe not found and could not be built ({exc}); pass --pwshim <pwshim.exe>")
+    args.pwshim_exe = Path(pwshim).resolve()
     out_dir = Path(args.out_dir) if args.out_dir else ROOT / "dist"
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -208,6 +263,18 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
 
+    shared_core_dll = first_existing(
+        args.shared_core_dll,
+        os.environ.get("MIXFLEET_CORE_DLL"),
+        ROOT / "shared-core" / "target" / "release" / "mixfleet_core.dll",
+        ROOT / "shared-core" / "target" / "debug" / "mixfleet_core.dll",
+    )
+    if shared_core_dll is None:
+        raise SystemExit(
+            "shared core library mixfleet_core.dll not found; run `cargo build --offline --release` in shared-core "
+            "or pass --shared-core-dll"
+        )
+    args.shared_core_dll = shared_core_dll.resolve()
     args.python_embed = python_embed.resolve()
     args.ffmpeg_bin = ffmpeg_bin.resolve()
     args.ffmpeg_license_dir = Path(license_dir).resolve()

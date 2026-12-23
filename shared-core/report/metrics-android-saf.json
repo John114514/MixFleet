@@ -1,0 +1,1 @@
+{"ok":false,"error":{"code":"render_cancelled","message":"渲染已被用户取消，未生成成片。","hint":"任务日志已保留取消事件，可重新发起渲染。"}}

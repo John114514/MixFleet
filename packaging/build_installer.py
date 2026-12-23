@@ -2,11 +2,25 @@
 
 What it does (repeatable, no admin rights needed on the build machine):
   1. stages app.py + mixfleet + brand.json + LICENSE/NOTICE/README and the bundled runtime
-     (embedded Python, FFmpeg/FFprobe, Chromium) into build/installer/stage;
-  2. compiles the native Go launcher (packaging/launcher) with icon/manifest/version resources;
+     (embedded Python, FFmpeg/FFprobe, and either the pwshim launcher-bridge or a real
+     Chromium when --bundle-chromium is used) into build/installer/stage;
+  2. compiles the native Go launcher (packaging/launcher, native WebView2 shell) with
+     icon/manifest/version resources, and the Playwright browser shim (packaging/pwshim);
   3. compiles packaging/installer/MixFleet.iss with Inno Setup (ISCC) into dist/;
   4. writes a .sha256 file next to the installer;
   5. smoke-tests the staged launcher (start -> /api/health -> bundled FFmpeg detected -> --quit).
+
+Window/browser defaults (issue 08):
+  - default installer SHIPS the locked Chromium (rev1208) at
+    runtime/chromium/chromium-1208/chrome-win64/ for the publish engine
+    (target size ≤ 250 MiB; pass --allow-oversize to lift the guard);
+  - pass --system-browser-only (or MIXFLEET_SYSTEM_BROWSER_ONLY=1) for the old
+    smaller build: the slot holds the pwshim launcher-bridge forwarding
+    social-auto-upload's patchright launches to system Chrome/Edge; the UI
+    still runs in the system WebView2 runtime in both modes;
+  - runtime/pwshim/pwshim.exe ships in BOTH modes so the in-app browser
+    resolver can materialize a system-browser fallback slot when the bundled
+    browser is removed/renamed or fails its preflight probe.
 
 Usage:
     python packaging/build_installer.py ^
@@ -36,6 +50,7 @@ PACKAGING = Path(__file__).resolve().parent
 ROOT = PACKAGING.parent
 sys.path.insert(0, str(PACKAGING))
 import build_portable as bp  # noqa: E402  (shared version/pth/ignore helpers)
+import sau_bundle  # noqa: E402  (vendored publish runtime staging)
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -89,13 +104,46 @@ def stage_files(stage: Path, args: argparse.Namespace) -> None:
         if source.is_file():
             shutil.copy2(source, runtime / "ffmpeg" / name)
 
-    # Chromium (required: UI shell + social-auto-upload login relies on PLAYWRIGHT_BROWSERS_PATH)
-    if args.chromium_dir is None:
-        raise SystemExit("Chromium directory not found; pass --chromium-dir (sau login depends on it)")
-    destination = runtime / "chromium" / args.chromium_dir.name
-    shutil.copytree(args.chromium_dir, destination, ignore=bp.IGNORE)
-    if not (destination / "chrome.exe").is_file():
-        raise SystemExit(f"chrome.exe not found in {args.chromium_dir}")
+    # Browser layout for social-auto-upload (patchright channel="chromium"), which looks for
+    # PLAYWRIGHT_BROWSERS_PATH/chromium-1208/chrome-win64/chrome.exe.
+    #   default: pwshim forwards Playwright launches to system Chrome / Edge (no bundled browser)
+    #   --bundle-chromium: a real browser is shipped there for offline self-contained installs
+    chromium_dir = runtime / "chromium" / "chromium-1208" / "chrome-win64"
+    chromium_dir.mkdir(parents=True, exist_ok=True)
+    if args.bundle_chromium:
+        if args.chromium_dir is None:
+            raise SystemExit("bundled build needs --chromium-dir (a chrome-win64 directory) or MIXFLEET_CHROMIUM_DIR")
+        shutil.copytree(args.chromium_dir, chromium_dir, ignore=bp.IGNORE, dirs_exist_ok=True)
+        if not (chromium_dir / "chrome.exe").is_file():
+            raise SystemExit(f"chrome.exe not found in {args.chromium_dir}")
+    else:
+        shutil.copy2(args.pwshim_exe, chromium_dir / "chrome.exe")
+        (runtime / "chromium" / ".mixfleet-shim").write_text(
+            "runtime/chromium/chromium-1208/chrome-win64/chrome.exe is MixFleet's pwshim\n"
+            "forwarding social-auto-upload (patchright) browser launches to system Chrome/Edge.\n",
+            encoding="utf-8",
+        )
+    for marker in ("INSTALLATION_COMPLETE", "DEPENDENCIES_VALIDATED"):
+        (runtime / "chromium" / "chromium-1208" / marker).write_text("", encoding="utf-8")
+
+    # Issue 08: ship the shim separately in BOTH modes — the in-app browser
+    # resolver copies it into the chromium-1208 slot when it falls back to a
+    # system browser (bundled browser removed/renamed or failed its probe).
+    shim_runtime = runtime / "pwshim"
+    shim_runtime.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(args.pwshim_exe, shim_runtime / "pwshim.exe")
+
+    # Shared core (issue #14): the native library the desktop composition root runs on.
+    core_dll = Path(args.shared_core_dll)
+    if not core_dll.is_file():
+        raise SystemExit(f"shared core library missing: {core_dll}")
+    core_dir = runtime / "core"
+    core_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(core_dll, core_dir / core_dll.name)
+    print(f"staged shared core: runtime/core/{core_dll.name} ({core_dll.stat().st_size} bytes)")
+
+    # Vendored publish engine (social-auto-upload) + publish-runtime.lock (issue 07).
+    args.sau_stage = sau_bundle.stage_sau(stage, python_exe=runtime / "python" / "python.exe", wheelhouse=args.sau_wheelhouse)
 
 
 def write_versioninfo(version: str, target: Path) -> None:
@@ -112,6 +160,37 @@ def write_versioninfo(version: str, target: Path) -> None:
     )
     json.loads(filled)  # validate before handing to goversioninfo
     target.write_text(filled, encoding="utf-8")
+
+
+def go_env(build_dir: Path) -> dict:
+    env = dict(os.environ)
+    env.setdefault("GOCACHE", str(build_dir / ".go-cache"))
+    # Prefer the prepared offline module cache used on the build machine; fall back to a
+    # private GOPATH so a clean checkout downloads modules through the normal Go proxy.
+    prepared_cache = Path(r"D:\tools\gopath\pkg\mod")
+    if not env.get("GOMODCACHE") and prepared_cache.is_dir():
+        env["GOMODCACHE"] = str(prepared_cache)
+    else:
+        env.setdefault("GOPATH", str(build_dir / ".go-path"))
+    env["CGO_ENABLED"] = "0"
+    env["GOOS"] = "windows"
+    env["GOARCH"] = "amd64"
+    env["GOTOOLCHAIN"] = "local"
+    return env
+
+
+def build_pwshim(args: argparse.Namespace, build_dir: Path) -> Path:
+    """Compile packaging/pwshim into build_dir/pwshim.exe (Playwright -> system browser)."""
+    go = find_tool(args.go, "MIXFLEET_GO", ("go.exe", "go"), (r"D:\tools\go\bin\go.exe",))
+    if not go:
+        raise SystemExit("Go toolchain not found; pass --go <path to go.exe> (Go 1.21+)")
+    shim_dir = PACKAGING / "pwshim"
+    shim_exe = build_dir / "pwshim.exe"
+    cmd = [go, "build", "-trimpath", "-ldflags", "-s -w", "-o", str(shim_exe), "."]
+    print("building pwshim:", " ".join(cmd))
+    subprocess.run(cmd, check=True, cwd=str(shim_dir), env=go_env(build_dir))
+    print(f"pwshim ready: {shim_exe} ({shim_exe.stat().st_size} bytes)")
+    return shim_exe
 
 
 def build_launcher(args: argparse.Namespace, build_dir: Path, version: str) -> Path:
@@ -148,13 +227,7 @@ def build_launcher(args: argparse.Namespace, build_dir: Path, version: str) -> P
         cwd=str(launcher_dir),
     )
     launcher_exe = build_dir / "MixFleet.exe"
-    env = dict(os.environ)
-    env.setdefault("GOCACHE", str(build_dir / ".go-cache"))
-    env.setdefault("GOPATH", str(build_dir / ".go-path"))
-    env["CGO_ENABLED"] = "0"
-    env["GOOS"] = "windows"
-    env["GOARCH"] = "amd64"
-    env["GOTOOLCHAIN"] = "local"
+    env = go_env(build_dir)
     cmd = [
         go, "build", "-trimpath",
         "-ldflags", f"-H=windowsgui -s -w -X main.version={version}",
@@ -177,8 +250,16 @@ def http_json(url: str, timeout: float = 2.0):
         return resp.status, json.loads(resp.read().decode("utf-8"))
 
 
-def verify_stage(stage: Path, verify_root: Path, timeout: float = 60.0) -> dict:
+def verify_stage(stage: Path, verify_root: Path, bundle_chromium: bool = False, timeout: float = 60.0) -> dict:
     """Run the staged launcher headless: health + bundled FFmpeg detection + clean quit."""
+    chromium_exe = stage / "runtime" / "chromium" / "chromium-1208" / "chrome-win64" / "chrome.exe"
+    if not chromium_exe.is_file():
+        raise SystemExit(f"staged browser layout incomplete: missing {chromium_exe}")
+    if bundle_chromium:
+        if not (chromium_exe.parent / "chrome.dll").is_file():
+            raise SystemExit(f"staged chromium is not a real browser directory: {chromium_exe.parent}")
+    elif not (stage / "runtime" / "chromium" / ".mixfleet-shim").is_file() or (chromium_exe.parent / "chrome.dll").is_file():
+        raise SystemExit(f"staged shim layout unexpected: {chromium_exe}")
     data_dir = verify_root / "data"
     shutil.rmtree(data_dir, ignore_errors=True)
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -209,6 +290,13 @@ def verify_stage(stage: Path, verify_root: Path, timeout: float = 60.0) -> dict:
             time.sleep(0.04)
         if ready is None:
             raise SystemExit("staged launcher did not become healthy in time")
+        _, health = http_json(ready["url"] + "api/health", timeout=5)
+        core_info = health.get("core") or {}
+        if core_info.get("name") != "mixfleet-core":
+            raise SystemExit(f"staged build is not running on the shared core: {health}")
+        if not (stage / "runtime" / "core" / "mixfleet_core.dll").is_file():
+            raise SystemExit("staged runtime/core/mixfleet_core.dll missing")
+        result["core"] = f"{core_info.get('name')} {core_info.get('version')}"
         _, overview = http_json(ready["url"] + "api/overview", timeout=5)
         tools = overview.get("tools", {})
         ffmpeg_ok = bool(tools.get("ffmpeg", {}).get("ok"))
@@ -218,7 +306,17 @@ def verify_stage(stage: Path, verify_root: Path, timeout: float = 60.0) -> dict:
             raise SystemExit(f"staged build did not detect bundled FFmpeg/FFprobe: {tools}")
         if not Path(ffmpeg_path).resolve().is_relative_to(stage.resolve()):
             raise SystemExit(f"FFmpeg is not the bundled one: {ffmpeg_path}")
-        result.update({"version": overview.get("version"), "ffmpeg": ffmpeg_path, "ffprobe": tools.get("ffprobe", {}).get("path", "")})
+        sau_tools = tools.get("sau", {})
+        if not sau_tools.get("ok"):
+            raise SystemExit(f"staged build did not detect the vendored publish engine: {sau_tools}")
+        lock = sau_tools.get("lock", {})
+        if not lock.get("ok"):
+            failed = ", ".join(lock.get("failed") or ["unknown"])
+            raise SystemExit(f"staged publish runtime failed the publish-runtime.lock preflight: {failed}")
+        result.update({"version": overview.get("version"), "ffmpeg": ffmpeg_path, "ffprobe": tools.get("ffprobe", {}).get("path", ""), "sau_source": sau_tools.get("source", ""), "runtime_lock": "ok"})
+        if not (stage / "runtime" / "pwshim" / "pwshim.exe").is_file():
+            raise SystemExit("staged runtime/pwshim/pwshim.exe missing (browser resolver fallback shim)")
+        result["browser_layout"] = "bundled-chromium-1208" if bundle_chromium else "system-browser-shim"
         t_quit = time.perf_counter()
         subprocess.run([str(exe), "--quit"], timeout=15, check=False)
         proc.wait(timeout=20)
@@ -252,6 +350,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--python-embed", default="")
     parser.add_argument("--ffmpeg-bin", default="")
     parser.add_argument("--chromium-dir", default="")
+    parser.add_argument("--bundle-chromium", action="store_true",
+                        help="Opt-in: bundle the locked Chromium rev1208 into the installer (offline self-contained "
+                             "browser; pushes the package well past the 250 MiB budget, combine with --allow-oversize)")
+    parser.add_argument("--system-browser-only", action="store_true",
+                        help="Build WITHOUT a bundled browser (the default since issue 14): the chromium-1208 slot "
+                             "holds the pwshim that forwards patchright launches to system Chrome/Edge")
+    parser.add_argument("--allow-oversize", action="store_true",
+                        help="Skip the 250 MiB installer size guard (issue 08 target)")
+    parser.add_argument("--sau-wheelhouse", default="", help="Directory of prebuilt wheels to install the "
+                        "pinned publish-engine dependencies offline (default: pip needs network)")
+    parser.add_argument("--shared-core-dll", default="", help="Path to mixfleet_core.dll "
+                        "(default: shared-core/target/release/mixfleet_core.dll; build with cargo)")
+    parser.add_argument("--pwshim", default="", help="Prebuilt pwshim.exe (skip compiling packaging/pwshim)")
+    parser.add_argument("--work-dir", default="", help="Scratch root for stage/launcher builds "
+                        "(default: build/installer; point it at another drive when the system drive is tight)")
     parser.add_argument("--out-dir", default="")
     parser.add_argument("--go", default="")
     parser.add_argument("--goversioninfo", default="")
@@ -262,6 +375,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     version = bp.read_version()
+    if os.environ.get("MIXFLEET_SYSTEM_BROWSER_ONLY", "").strip().lower() in ("1", "true", "yes", "on"):
+        args.system_browser_only = True
+    if os.environ.get("MIXFLEET_BUNDLE_CHROMIUM", "").strip().lower() in ("1", "true", "yes", "on"):
+        args.bundle_chromium = True
+    # Issue 14 default: system-browser shim (no bundled Chromium). The complete vendored
+    # publish runtime (patchright + opencv + pinned deps ≈ 350 MiB unpacked) plus FFmpeg
+    # already fills the 250 MiB installer budget, so a real Chromium only fits with
+    # --bundle-chromium --allow-oversize (offline self-contained browser machines).
+    # --system-browser-only still forces the shim layout explicitly.
+    if args.system_browser_only:
+        args.bundle_chromium = False
     python_embed = bp.first_existing(args.python_embed, os.environ.get("MIXFLEET_PY_EMBED"), ROOT / "runtime" / "python-embed", "D:/MixFleetDev/py312/embed")
     if python_embed is None:
         raise SystemExit("Python embeddable directory not found; pass --python-embed")
@@ -270,18 +394,40 @@ def main(argv: list[str] | None = None) -> int:
     if ffmpeg_bin is None:
         raise SystemExit("FFmpeg bin directory not found; pass --ffmpeg-bin")
     license_dir = bp.first_existing(ROOT / "runtime" / "ffmpeg", ffmpeg_bin.parent) or ffmpeg_bin
+    shared_core_dll = bp.first_existing(
+        args.shared_core_dll,
+        os.environ.get("MIXFLEET_CORE_DLL"),
+        ROOT / "shared-core" / "target" / "release" / "mixfleet_core.dll",
+        ROOT / "shared-core" / "target" / "debug" / "mixfleet_core.dll",
+    )
+    if shared_core_dll is None:
+        raise SystemExit(
+            "shared core library mixfleet_core.dll not found; run `cargo build --offline --release` in shared-core "
+            "or pass --shared-core-dll"
+        )
 
+    args.shared_core_dll = Path(shared_core_dll).resolve()
     args.python_embed = python_embed.resolve()
     args.ffmpeg_bin = ffmpeg_bin.resolve()
     args.ffmpeg_license_dir = Path(license_dir).resolve()
     args.chromium_dir = chromium_dir.resolve() if chromium_dir else None
+    if args.bundle_chromium and args.chromium_dir is None:
+        raise SystemExit("bundled browser build requires a Chromium directory (--chromium-dir or MIXFLEET_CHROMIUM_DIR)")
 
-    build_dir = ROOT / "build" / "installer"
+    build_dir = Path(args.work_dir).resolve() if args.work_dir else ROOT / "build" / "installer"
     stage = build_dir / "stage"
     out_dir = Path(args.out_dir).resolve() if args.out_dir else ROOT / "dist"
     out_dir.mkdir(parents=True, exist_ok=True)
     build_dir.mkdir(parents=True, exist_ok=True)
-    print(f"version={version}\npython={args.python_embed}\nffmpeg={args.ffmpeg_bin}\nchromium={args.chromium_dir}\nstage={stage}\nout={out_dir}")
+    print(f"version={version}\npython={args.python_embed}\nffmpeg={args.ffmpeg_bin}\nchromium={args.chromium_dir}\ncore={args.shared_core_dll}\nbundle_chromium={args.bundle_chromium}\nstage={stage}\nout={out_dir}")
+
+    if args.pwshim:
+        shim_exe = Path(args.pwshim).resolve()
+        if not shim_exe.is_file():
+            raise SystemExit(f"--pwshim not found: {shim_exe}")
+    else:
+        shim_exe = build_pwshim(args, build_dir)
+    args.pwshim_exe = shim_exe
 
     stage_files(stage, args)
 
@@ -295,7 +441,7 @@ def main(argv: list[str] | None = None) -> int:
 
     verify_result = None
     if not args.skip_verify:
-        verify_result = verify_stage(stage, build_dir / "verify")
+        verify_result = verify_stage(stage, build_dir / "verify", bundle_chromium=args.bundle_chromium)
 
     setup_exe = None
     if not args.no_inno:
@@ -324,6 +470,12 @@ def main(argv: list[str] | None = None) -> int:
         setup_exe = out_dir / f"MixFleet-{version}-win64-setup.exe"
         if not setup_exe.is_file():
             raise SystemExit(f"ISCC finished but {setup_exe} was not produced")
+        size_mib = setup_exe.stat().st_size / (1024 * 1024)
+        if size_mib > 250 and not args.allow_oversize:
+            raise SystemExit(
+                f"installer is {size_mib:.1f} MiB, over the issue-08 target of 250 MiB. "
+                "Drop --bundle-chromium (default is the system-browser shim) or pass --allow-oversize."
+            )
         digest = sha256_file(setup_exe)
         sha_file = setup_exe.with_name(setup_exe.name + ".sha256")
         sha_file.write_text(f"{digest} *{setup_exe.name}\n", encoding="utf-8")

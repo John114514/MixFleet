@@ -27,3 +27,25 @@ Thumbs.db
 
 # WorkBuddy 本地记忆
 .workbuddy/
+
+# 共享核心构建产物与二进制工件（按 shared-core/README.md 与 android/build-apk.ps1 重新生成）
+shared-core/target/
+shared-core/android/build-*/
+shared-core/android/dist/
+shared-core/android/ffmpeg/
+shared-core/report/*.apk
+shared-core/report/*.idsig
+
+# 原型探针的本地构建状态
+prototypes/**/.gradle/
+prototypes/**/.kotlin/
+prototypes/stack-probe-a/work/
+
+# 本地过程工作区：只保留多平台 issue 规格；原型构建、截图与草稿不入库
+.scratch/upstream/
+.scratch/multi-platform-core/prototype-c-rust/
+.scratch/multi-platform-core/ui-spike/
+.scratch/multi-platform-core/desktop23/
+.scratch/multi-platform-core/desktop24/
+.scratch/multi-platform-core/fixtures24/
+.scratch/multi-platform-core/screen_now.png

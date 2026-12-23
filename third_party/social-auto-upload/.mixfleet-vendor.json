@@ -1,0 +1,13 @@
+{
+  "contract": "mixfleet.vendored-social-auto-upload",
+  "version": 1,
+  "upstream": "https://github.com/dreammis/social-auto-upload",
+  "commit": "ea113097bd14956975129f0008ecccd221d02218",
+  "vendored_at": "2026-12-23",
+  "entry": "sau_cli.py",
+  "license": "MIT",
+  "patchright": "1.58.2",
+  "local_additions": [".mixfleet-vendor.json", "VENDOR.md"],
+  "source_modifications": "none",
+  "notes": "Marker written by MixFleet issue 07. publish-runtime.lock at the repo root must reference the same commit."
+}

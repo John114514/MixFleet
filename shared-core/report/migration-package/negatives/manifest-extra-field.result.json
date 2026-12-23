@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_manifest_invalid",
+    "message": "迁移包清单校验失败：manifest 含未声明字段 \"extra_field\"",
+    "hint": "清单可能被篡改、损坏或由不兼容版本生成；已拒绝导入。"
+  }
+}

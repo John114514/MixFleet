@@ -1,0 +1,31 @@
+{
+  "contract": "mixfleet.golden-assets",
+  "version": 1,
+  "notes": "Deterministic synthetic assets generated with FFmpeg lavfi sources. Video: 320x240 @ 25fps libx264 ultrafast yuv420p; audio: 440Hz sine AAC 64k mono-ish; audio-only: 330Hz sine libmp3lame 96k. Golden baselines are rendered from these fixtures on any machine that has FFmpeg.",
+  "video": {
+    "width": 320,
+    "height": 240,
+    "fps": 25,
+    "video_codec": "libx264",
+    "preset": "ultrafast",
+    "pix_fmt": "yuv420p",
+    "audio_codec": "aac",
+    "audio_bitrate": "64k",
+    "audio_sample_rate": 48000,
+    "audio_frequency": 440
+  },
+  "audio": {
+    "codec": "libmp3lame",
+    "bitrate": "96k",
+    "sample_rate": 48000,
+    "frequency": 330
+  },
+  "assets": [
+    { "name": "hook1.mp4", "group": "hooks", "kind": "video", "duration": 1.2, "color": "blue", "audio": true },
+    { "name": "hook2.mp4", "group": "hooks", "kind": "video", "duration": 1.0, "color": "teal", "audio": true },
+    { "name": "body1.mp4", "group": "bodies", "kind": "video", "duration": 2.0, "color": "red", "audio": true },
+    { "name": "body2.mp4", "group": "bodies", "kind": "video", "duration": 1.2, "color": "orange", "audio": false },
+    { "name": "ending1.mp4", "group": "endings", "kind": "video", "duration": 0.8, "color": "green", "audio": true },
+    { "name": "bgm1.mp3", "group": "bgm", "kind": "audio", "duration": 2.0 }
+  ]
+}

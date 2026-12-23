@@ -1,0 +1,360 @@
+{
+  "contract": "mixfleet.golden-render-specs",
+  "version": 1,
+  "notes": "Render spec golden: probes are clean_probe() of the fixture assets; expect is a complete mixfleet.render-spec with token paths only (<FFMPEG>/<ASSETS>/<OUT>/<FONT>).",
+  "fixture": "assets.fixture.json",
+  "cases": [
+    {
+      "id": "complex-xfade-variants-bgm",
+      "description": "Vertical 480p with hook+body+ending, fade transitions, mirror+color+speed variants and BGM.",
+      "config": {
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "fade",
+        "transition_duration": 0.25,
+        "title_mode": "none",
+        "original_volume": 0.8,
+        "bgm_volume": 0.3
+      },
+      "item": {
+        "index": 7,
+        "filename": "gold_fade_007.mp4",
+        "title": "",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook1.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": true,
+          "color": true,
+          "speed": 1.1
+        },
+        "bgm": "bgm1.mp3"
+      },
+      "probes": [
+        {
+          "duration": 1.2,
+          "width": 320,
+          "height": 240,
+          "has_audio": true,
+          "has_video": true,
+          "fps": 25.0
+        },
+        {
+          "duration": 2.0,
+          "width": 320,
+          "height": 240,
+          "has_audio": true,
+          "has_video": true,
+          "fps": 25.0
+        },
+        {
+          "duration": 0.8,
+          "width": 320,
+          "height": 240,
+          "has_audio": true,
+          "has_video": true,
+          "fps": 25.0
+        }
+      ],
+      "expect": {
+        "contract": "mixfleet.render-spec",
+        "version": 1,
+        "width": 480,
+        "height": 854,
+        "fps": 30,
+        "expected_duration": 3.182,
+        "video": {
+          "codec": "libx264",
+          "preset": "veryfast",
+          "crf": 21,
+          "pix_fmt": "yuv420p"
+        },
+        "audio": {
+          "codec": "aac",
+          "bitrate": "160k",
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        "filter_complex": "[0:v:0]scale=480:854:force_original_aspect_ratio=increase:flags=bicubic,crop=480:854,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v0];[0:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=1.200[a0];[1:v:0]scale=480:854:force_original_aspect_ratio=increase:flags=bicubic,crop=480:854,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v1];[1:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=2.000[a1];[2:v:0]scale=480:854:force_original_aspect_ratio=increase:flags=bicubic,crop=480:854,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v2];[2:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=0.800[a2];[v0][v1]xfade=transition=fade:duration=0.250:offset=0.950[vx1];[vx1][v2]xfade=transition=fade:duration=0.250:offset=2.700[vx2];[a0][a1]acrossfade=d=0.250:c1=tri:c2=tri[ax1];[ax1][a2]acrossfade=d=0.250:c1=tri:c2=tri[ax2];[vx2]hflip,eq=contrast=1.06:saturation=1.16:brightness=0.015,setpts=PTS/1.1000[vout];[ax2]atempo=1.1000,volume=0.800[aorig];[3:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,atrim=start=0:end=3.182,volume=0.300,afade=t=out:st=2.386:d=0.795[abgm];[aorig][abgm]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95:level=disabled[aout]",
+        "args": [
+          "<FFMPEG>",
+          "-y",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-nostats",
+          "-progress",
+          "pipe:1",
+          "-i",
+          "<ASSETS>/hook1.mp4",
+          "-i",
+          "<ASSETS>/body1.mp4",
+          "-i",
+          "<ASSETS>/ending1.mp4",
+          "-stream_loop",
+          "-1",
+          "-i",
+          "<ASSETS>/bgm1.mp3",
+          "-filter_complex",
+          "[0:v:0]scale=480:854:force_original_aspect_ratio=increase:flags=bicubic,crop=480:854,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v0];[0:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=1.200[a0];[1:v:0]scale=480:854:force_original_aspect_ratio=increase:flags=bicubic,crop=480:854,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v1];[1:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=2.000[a1];[2:v:0]scale=480:854:force_original_aspect_ratio=increase:flags=bicubic,crop=480:854,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v2];[2:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=0.800[a2];[v0][v1]xfade=transition=fade:duration=0.250:offset=0.950[vx1];[vx1][v2]xfade=transition=fade:duration=0.250:offset=2.700[vx2];[a0][a1]acrossfade=d=0.250:c1=tri:c2=tri[ax1];[ax1][a2]acrossfade=d=0.250:c1=tri:c2=tri[ax2];[vx2]hflip,eq=contrast=1.06:saturation=1.16:brightness=0.015,setpts=PTS/1.1000[vout];[ax2]atempo=1.1000,volume=0.800[aorig];[3:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,atrim=start=0:end=3.182,volume=0.300,afade=t=out:st=2.386:d=0.795[abgm];[aorig][abgm]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95:level=disabled[aout]",
+          "-map",
+          "[vout]",
+          "-map",
+          "[aout]",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "veryfast",
+          "-crf",
+          "21",
+          "-pix_fmt",
+          "yuv420p",
+          "-r",
+          "30",
+          "-c:a",
+          "aac",
+          "-b:a",
+          "160k",
+          "-ar",
+          "48000",
+          "-ac",
+          "2",
+          "-t",
+          "3.182",
+          "-movflags",
+          "+faststart",
+          "-f",
+          "mp4",
+          "<OUT>/gold_fade_007.mp4"
+        ],
+        "title_text": null,
+        "title_file": null
+      }
+    },
+    {
+      "id": "subtitle-title",
+      "description": "Vertical 480p single body with subtitle-style burned title at the bottom.",
+      "config": {
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0,
+        "title_mode": "subtitle",
+        "original_volume": 1.0,
+        "bgm_volume": 0.25
+      },
+      "item": {
+        "index": 2,
+        "filename": "gold_title_002.mp4",
+        "title": "黄金基线标题",
+        "segments": [
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": null
+      },
+      "probes": [
+        {
+          "duration": 2.0,
+          "width": 320,
+          "height": 240,
+          "has_audio": true,
+          "has_video": true,
+          "fps": 25.0
+        }
+      ],
+      "expect": {
+        "contract": "mixfleet.render-spec",
+        "version": 1,
+        "width": 480,
+        "height": 854,
+        "fps": 30,
+        "expected_duration": 2.0,
+        "video": {
+          "codec": "libx264",
+          "preset": "veryfast",
+          "crf": 21,
+          "pix_fmt": "yuv420p"
+        },
+        "audio": {
+          "codec": "aac",
+          "bitrate": "160k",
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        "filter_complex": "[0:v:0]scale=480:854:force_original_aspect_ratio=increase:flags=bicubic,crop=480:854,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v0];[0:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=2.000[a0];[v0]drawtext=fontfile='<FONT>':textfile='title_002.txt':expansion=none:fontsize=19:fontcolor=white:box=1:boxcolor=black@0.58:boxborderw=7:x=(w-text_w)/2:y=h-text_h-h*0.10:line_spacing=6:fix_bounds=1[vout];[a0]volume=1.000[aout]",
+        "args": [
+          "<FFMPEG>",
+          "-y",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-nostats",
+          "-progress",
+          "pipe:1",
+          "-i",
+          "<ASSETS>/body1.mp4",
+          "-filter_complex",
+          "[0:v:0]scale=480:854:force_original_aspect_ratio=increase:flags=bicubic,crop=480:854,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v0];[0:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=2.000[a0];[v0]drawtext=fontfile='<FONT>':textfile='title_002.txt':expansion=none:fontsize=19:fontcolor=white:box=1:boxcolor=black@0.58:boxborderw=7:x=(w-text_w)/2:y=h-text_h-h*0.10:line_spacing=6:fix_bounds=1[vout];[a0]volume=1.000[aout]",
+          "-map",
+          "[vout]",
+          "-map",
+          "[aout]",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "veryfast",
+          "-crf",
+          "21",
+          "-pix_fmt",
+          "yuv420p",
+          "-r",
+          "30",
+          "-c:a",
+          "aac",
+          "-b:a",
+          "160k",
+          "-ar",
+          "48000",
+          "-ac",
+          "2",
+          "-t",
+          "2.000",
+          "-movflags",
+          "+faststart",
+          "-metadata",
+          "title=黄金基线标题",
+          "-f",
+          "mp4",
+          "<OUT>/gold_title_002.mp4"
+        ],
+        "title_text": "黄金基线标题",
+        "title_file": "title_002.txt"
+      }
+    },
+    {
+      "id": "silent-landscape-color",
+      "description": "Horizontal 480p single silent body with color grade variant (anullsrc audio path).",
+      "config": {
+        "aspect": "16:9",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0,
+        "title_mode": "none",
+        "original_volume": 1.0,
+        "bgm_volume": 0.25
+      },
+      "item": {
+        "index": 1,
+        "filename": "gold_land_001.mp4",
+        "title": "",
+        "segments": [
+          {
+            "role": "body",
+            "material": "body2.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": true,
+          "speed": 1.0
+        },
+        "bgm": null
+      },
+      "probes": [
+        {
+          "duration": 1.2,
+          "width": 320,
+          "height": 240,
+          "has_audio": false,
+          "has_video": true,
+          "fps": 25.0
+        }
+      ],
+      "expect": {
+        "contract": "mixfleet.render-spec",
+        "version": 1,
+        "width": 854,
+        "height": 480,
+        "fps": 30,
+        "expected_duration": 1.2,
+        "video": {
+          "codec": "libx264",
+          "preset": "veryfast",
+          "crf": 21,
+          "pix_fmt": "yuv420p"
+        },
+        "audio": {
+          "codec": "aac",
+          "bitrate": "160k",
+          "sample_rate": 48000,
+          "channels": 2
+        },
+        "filter_complex": "[0:v:0]scale=854:480:force_original_aspect_ratio=increase:flags=bicubic,crop=854:480,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v0];anullsrc=r=48000:cl=stereo,atrim=start=0:end=1.200,asetpts=PTS-STARTPTS[a0];[v0]eq=contrast=1.06:saturation=1.16:brightness=0.015[vout];[a0]volume=1.000[aout]",
+        "args": [
+          "<FFMPEG>",
+          "-y",
+          "-hide_banner",
+          "-loglevel",
+          "info",
+          "-nostats",
+          "-progress",
+          "pipe:1",
+          "-i",
+          "<ASSETS>/body2.mp4",
+          "-filter_complex",
+          "[0:v:0]scale=854:480:force_original_aspect_ratio=increase:flags=bicubic,crop=854:480,fps=30,setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v0];anullsrc=r=48000:cl=stereo,atrim=start=0:end=1.200,asetpts=PTS-STARTPTS[a0];[v0]eq=contrast=1.06:saturation=1.16:brightness=0.015[vout];[a0]volume=1.000[aout]",
+          "-map",
+          "[vout]",
+          "-map",
+          "[aout]",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "veryfast",
+          "-crf",
+          "21",
+          "-pix_fmt",
+          "yuv420p",
+          "-r",
+          "30",
+          "-c:a",
+          "aac",
+          "-b:a",
+          "160k",
+          "-ar",
+          "48000",
+          "-ac",
+          "2",
+          "-t",
+          "1.200",
+          "-movflags",
+          "+faststart",
+          "-f",
+          "mp4",
+          "<OUT>/gold_land_001.mp4"
+        ],
+        "title_text": null,
+        "title_file": null
+      }
+    }
+  ]
+}

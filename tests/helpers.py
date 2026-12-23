@@ -111,7 +111,11 @@ class FakeSau:
         self.set_rules([])
 
     def start(self) -> "FakeSau":
+        # Since issue 07 the publish engine is not user-configurable any more:
+        # tests inject the recording fake via the dev/test env overrides.
         values = {
+            "MIXFLEET_SAU": '"%s" "%s"' % (sys.executable, ROOT / "tests" / "fake_sau.py"),
+            "MIXFLEET_SAU_COOKIES_DIR": str(self.cookies),
             "FAKE_SAU_RULES": str(self.rules_path),
             "FAKE_SAU_LOG": str(self.log),
             "FAKE_SAU_COOKIES_DIR": str(self.cookies),

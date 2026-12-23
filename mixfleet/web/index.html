@@ -278,6 +278,11 @@
       </div>
     </section>
 
+    <section class="card" id="publishBookingsCard" hidden>
+      <div class="cardhead"><h2>到点自动发预约</h2><span class="muted small">到点自动提交；可取消；应用未运行时下次启动会提示「立即发送 / 丢弃」</span></div>
+      <div id="publishBookings"></div>
+    </section>
+
     <section class="card">
       <div class="cardhead"><h2>发布记录</h2><span class="muted small">失败可重试；重试前请先确认平台后台是否已经发出</span></div>
       <div id="publishTasks" class="tasks"><p class="muted">还没有发布任务。去「成片库」勾选成片并点击「发布所选」。</p></div>
@@ -339,8 +344,16 @@
       </div>
     </div>
     <section class="card">
-      <div class="cardhead"><h2>工具状态</h2><button class="btn small" type="button" id="btnRecheckTools">重新检测</button></div>
+      <div class="cardhead">
+        <h2>工具状态</h2>
+        <div>
+          <button class="btn small" type="button" id="btnRecheckTools">重新检测</button>
+          <button class="btn small" type="button" id="btnCanaryTools">五平台 canary</button>
+          <button class="btn small" type="button" id="btnMatrixTools">兼容性矩阵</button>
+        </div>
+      </div>
       <div id="toolsStatus" class="tools-status"></div>
+      <p class="muted" id="compatHint" hidden></p>
     </section>
     <section class="card">
       <div class="cardhead"><h2>混剪与发布参数</h2></div>
@@ -358,22 +371,6 @@
         <div class="field">
           <label for="s-font_path">标题字体文件（ttf / ttc）</label>
           <input id="s-font_path" type="text" placeholder="留空＝自动使用微软雅黑等系统中文字体" autocomplete="off">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label for="s-sau_command">发布底座 sau 启动命令</label>
-          <input id="s-sau_command" type="text" placeholder="留空＝自动查找；例：C:\sau\sau.exe 或 &quot;C:\Python\python.exe&quot; &quot;C:\sau\sau_cli.py&quot;" autocomplete="off">
-        </div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label for="s-sau_dir">social-auto-upload 目录（可选）</label>
-          <input id="s-sau_dir" type="text" placeholder="用于定位其 cookies 子目录与运行环境" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="s-sau_cookies_dir">Cookie 存放目录（可选）</label>
-          <input id="s-sau_cookies_dir" type="text" placeholder="留空＝使用 sau 默认的 cookies 目录" autocomplete="off">
         </div>
       </div>
       <div class="row">

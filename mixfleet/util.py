@@ -146,7 +146,11 @@ def unique_preserve(items: list[str]) -> list[str]:
 
 
 def hidden_process_kwargs() -> dict:
-    """Keep child processes (ffmpeg, sau) from flashing console windows on Windows."""
-    if os.name == "nt":
-        return {"creationflags": getattr(__import__("subprocess"), "CREATE_NO_WINDOW", 0)}
-    return {}
+    """Keep child processes (ffmpeg, sau) from flashing console windows on Windows.
+
+    Implementation lives in the desktop adapter (mixfleet.adapters.desktop);
+    kept as a re-export here for legacy call sites.
+    """
+    from .adapters.desktop import hidden_process_kwargs as _desktop_impl
+
+    return _desktop_impl()

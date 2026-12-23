@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_schema_too_new",
+    "message": "迁移包的 schema_version=2 高于当前支持的 1，无法导入。",
+    "hint": "请先升级 MixFleet 到较新版本后再导入该迁移包。"
+  }
+}

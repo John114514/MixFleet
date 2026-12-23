@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_invalid_zip",
+    "message": "迁移包不是有效的 zip 归档：未找到 zip 结束记录（文件可能损坏或被截断）",
+    "hint": "请确认选择的是 MixFleet 导出的迁移包（.zip）且文件完整。"
+  }
+}

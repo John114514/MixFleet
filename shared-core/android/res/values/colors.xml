@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light colour tokens. Dark counterparts live in values-night/colors.xml. -->
+<resources>
+    <color name="bg">#FFF4F6F9</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_alt">#FFEEF1F5</color>
+
+    <color name="text_primary">#FF17181C</color>
+    <color name="text_secondary">#FF5B606B</color>
+    <color name="text_muted">#FF7A808C</color>
+
+    <!-- Brand (科技蓝 #1668E3) -->
+    <color name="brand">#FF1668E3</color>
+    <color name="on_brand">#FFFFFFFF</color>
+    <color name="brand_soft">#FFE0EAFF</color>
+    <color name="pill_run_text">#FF1257C4</color>
+    <color name="ripple_on_brand">#33FFFFFF</color>
+    <color name="ripple_brand">#291668E3</color>
+    <color name="ripple_neutral">#14000000</color>
+
+    <!-- Status: ok -->
+    <color name="ok">#FF15803D</color>
+    <color name="ok_dot">#FF1FA463</color>
+    <color name="ok_soft">#FFDCFCE7</color>
+
+    <!-- Status: warning / pending confirmation -->
+    <color name="warn_text">#FF9A3412</color>
+    <color name="warn_sub">#FFB45309</color>
+    <color name="warn_bg">#FFFFF4E5</color>
+    <color name="warn_border">#FFFED7AA</color>
+    <color name="warn_icon_bg">#FFB44A06</color>
+    <color name="on_warn_icon">#FFFFFFFF</color>
+
+    <!-- Danger / cancel -->
+    <color name="danger">#FFB3261E</color>
+    <color name="ripple_danger">#1FB3261E</color>
+
+    <color name="outline">#FFD5DAE3</color>
+    <color name="divider">#FFE7EAEF</color>
+    <color name="track">#FFE3E7EE</color>
+</resources>

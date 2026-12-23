@@ -1,0 +1,584 @@
+{
+  "contract": "mixfleet.contract-cases.migration-exclusion",
+  "version": 1,
+  "kind": "migration_exclusion",
+  "notes": "Login state, cookies, browser profiles, QR codes and credentials are never exported. Paths are package-relative tokens using '/' separators; reason codes are stable across desktop and Android.",
+  "path_cases": [
+    { "path": "manifest.json", "reason": null },
+    { "path": "data/state.json", "reason": null },
+    { "path": "data/settings.json", "reason": null },
+    { "path": "data/task_log.v1.jsonl", "reason": null },
+    { "path": "output/mix_001.mp4", "reason": null },
+    { "path": "output/task_1/sub/mix_002.mp4", "reason": null },
+    { "path": "./data/state.json", "reason": null },
+    { "path": "data/settings_extra.json", "reason": null },
+    { "path": "output/my-profile-pic.png", "reason": null },
+    { "path": "", "reason": "empty_path" },
+    { "path": "   ", "reason": "empty_path" },
+    { "path": "/etc/passwd", "reason": "absolute_path" },
+    { "path": "D:/MixFleet/data/state.json", "reason": "absolute_path" },
+    { "path": "../state.json", "reason": "unsafe_path" },
+    { "path": "data/../state.json", "reason": "unsafe_path" },
+    { "path": "cookies/douyin_主号-ab12.json", "reason": "cookie_store" },
+    { "path": "data/sau_cookies/douyin_主号-ab12.json", "reason": "cookie_store" },
+    { "path": "data/Cookies", "reason": "cookie_store" },
+    { "path": "data/cookie_store/index.sqlite", "reason": "cookie_store" },
+    { "path": "data/session_cookie.txt", "reason": "cookie_store" },
+    { "path": "login_state/douyin.json", "reason": "login_state" },
+    { "path": "data/login_state/acc_1.json", "reason": "login_state" },
+    { "path": "data/storage_state.json", "reason": "login_state" },
+    { "path": "data/session.json", "reason": "login_state" },
+    { "path": "session_abc.json", "reason": "login_state" },
+    { "path": "data/douyin_主号-ab12_login_qrcode_20261222.png", "reason": "login_qr" },
+    { "path": "data/login_qr/qr.png", "reason": "login_qr" },
+    { "path": "output/qrcode_notes.txt", "reason": "login_qr" },
+    { "path": "webview2-profile/Default/Cookies", "reason": "browser_profile" },
+    { "path": "chromium-profile/Default/Preferences", "reason": "browser_profile" },
+    { "path": "data/edge-profile/Local State", "reason": "browser_profile" },
+    { "path": "data/browser-profile/x", "reason": "browser_profile" },
+    { "path": "data/profile/x", "reason": "browser_profile" },
+    { "path": "data/credentials.json", "reason": "credential_file" },
+    { "path": "data/auth.json", "reason": "credential_file" },
+    { "path": "data/token.json", "reason": "credential_file" },
+    { "path": "data/tokens.json", "reason": "credential_file" },
+    { "path": "data/credential_backup.txt", "reason": "credential_file" },
+    { "path": "data/token_cache.bin", "reason": "credential_file" },
+    { "path": "secrets/api.txt", "reason": "credential_store" },
+    { "path": "data/credentials/deep.json", "reason": "credential_store" }
+  ],
+  "manifest_cases": [
+    {
+      "id": "valid-desktop-package",
+      "expect_valid": true,
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-20261222-001",
+        "created_at": "2026-12-22T21:00:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/state.json", "kind": "state", "size": 100, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+          { "path": "data/settings.json", "kind": "settings", "size": 10, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+          { "path": "data/task_log.v1.jsonl", "kind": "task_log", "size": 50, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" },
+          { "path": "output/mix_001.mp4", "kind": "media", "size": 4096, "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }
+        ],
+        "totals": { "entries": 4, "bytes": 4256 }
+      }
+    },
+    {
+      "id": "valid-android-package-without-task-log",
+      "expect_valid": true,
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-20261222-002",
+        "created_at": "2026-12-22T21:05:00+08:00",
+        "source": "android",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/state.json", "kind": "state", "size": 100, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+        ],
+        "totals": { "entries": 1, "bytes": 100 }
+      }
+    },
+    {
+      "id": "rejects-cookie-entry",
+      "expect_valid": false,
+      "expect_error_contains": ["cookies/douyin_主号-ab12.json", "cookie_store"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-cookie",
+        "created_at": "2026-12-22T21:10:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/state.json", "kind": "state", "size": 100, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+          { "path": "cookies/douyin_主号-ab12.json", "kind": "other", "size": 12, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+        ],
+        "totals": { "entries": 2, "bytes": 112 }
+      }
+    },
+    {
+      "id": "rejects-login-qr-entry",
+      "expect_valid": false,
+      "expect_error_contains": ["login_qr"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-qr",
+        "created_at": "2026-12-22T21:11:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "output/douyin_login_qrcode_1.png", "kind": "other", "size": 12, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+        ],
+        "totals": { "entries": 1, "bytes": 12 }
+      }
+    },
+    {
+      "id": "rejects-browser-profile-entry",
+      "expect_valid": false,
+      "expect_error_contains": ["browser_profile"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-profile",
+        "created_at": "2026-12-22T21:12:00+08:00",
+        "source": "android",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/chromium-profile/Default/Preferences", "kind": "other", "size": 12, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+        ],
+        "totals": { "entries": 1, "bytes": 12 }
+      }
+    },
+    {
+      "id": "rejects-credential-entry",
+      "expect_valid": false,
+      "expect_error_contains": ["credential_file"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-credential",
+        "created_at": "2026-12-22T21:13:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/credentials.json", "kind": "other", "size": 12, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+        ],
+        "totals": { "entries": 1, "bytes": 12 }
+      }
+    },
+    {
+      "id": "rejects-absolute-path",
+      "expect_valid": false,
+      "expect_error_contains": ["absolute_path"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-absolute",
+        "created_at": "2026-12-22T21:14:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "/data/state.json", "kind": "state", "size": 12, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+        ],
+        "totals": { "entries": 1, "bytes": 12 }
+      }
+    },
+    {
+      "id": "rejects-parent-traversal",
+      "expect_valid": false,
+      "expect_error_contains": ["unsafe_path"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-traversal",
+        "created_at": "2026-12-22T21:15:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/../state.json", "kind": "state", "size": 12, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+        ],
+        "totals": { "entries": 1, "bytes": 12 }
+      }
+    },
+    {
+      "id": "rejects-duplicated-paths",
+      "expect_valid": false,
+      "expect_error_contains": ["duplicated"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-duplicate",
+        "created_at": "2026-12-22T21:16:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/state.json", "kind": "state", "size": 10, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+          { "path": "data/state.json", "kind": "state", "size": 10, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+        ],
+        "totals": { "entries": 2, "bytes": 20 }
+      }
+    },
+    {
+      "id": "rejects-wrong-totals",
+      "expect_valid": false,
+      "expect_error_contains": ["totals"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-totals",
+        "created_at": "2026-12-22T21:17:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/state.json", "kind": "state", "size": 10, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+        ],
+        "totals": { "entries": 2, "bytes": 999 }
+      }
+    },
+    {
+      "id": "rejects-malformed-sha256",
+      "expect_valid": false,
+      "expect_error_contains": ["sha256"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-sha",
+        "created_at": "2026-12-22T21:18:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "data/state.json", "kind": "state", "size": 10, "sha256": "not-a-sha" }
+        ],
+        "totals": { "entries": 1, "bytes": 10 }
+      }
+    },
+    {
+      "id": "rejects-wrong-excluded-list",
+      "expect_valid": false,
+      "expect_error_contains": ["excluded"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-excluded",
+        "created_at": "2026-12-22T21:19:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes"],
+        "entries": [],
+        "totals": { "entries": 0, "bytes": 0 }
+      }
+    },
+    {
+      "id": "rejects-unknown-kind",
+      "expect_valid": false,
+      "expect_error_contains": ["kind"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-kind",
+        "created_at": "2026-12-22T21:20:00+08:00",
+        "source": "desktop",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [
+          { "path": "output/mix_001.mp4", "kind": "video", "size": 10, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+        ],
+        "totals": { "entries": 1, "bytes": 10 }
+      }
+    },
+    {
+      "id": "rejects-unknown-source",
+      "expect_valid": false,
+      "expect_error_contains": ["source"],
+      "manifest": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "package_id": "pkg-bad-source",
+        "created_at": "2026-12-22T21:21:00+08:00",
+        "source": "web",
+        "schema_version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "entries": [],
+        "totals": { "entries": 0, "bytes": 0 }
+      }
+    }
+  ],
+  "build_cases": [
+    {
+      "id": "build-rejects-cookie-entry",
+      "package_id": "pkg-build-bad",
+      "created_at": "2026-12-22T21:30:00+08:00",
+      "source": "desktop",
+      "entries": [
+        { "path": "data/state.json", "kind": "state", "size": 10, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+        { "path": "data/sau_cookies/douyin.json", "kind": "other", "size": 10, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+      ],
+      "expect_error_contains": "cookie_store"
+    },
+    {
+      "id": "build-accepts-clean-entries-and-fills-manifest",
+      "package_id": "pkg-build-good",
+      "created_at": "2026-12-22T21:31:00+08:00",
+      "source": "android",
+      "entries": [
+        { "path": "data/state.json", "kind": "state", "size": 10, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+        { "path": "data/settings.json", "kind": "settings", "size": 20, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+      ],
+      "expect": {
+        "contract": "mixfleet.migration-manifest",
+        "version": 1,
+        "excluded": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"],
+        "totals": { "entries": 2, "bytes": 30 }
+      }
+    }
+  ],
+  "projection": {
+    "forbidden_state_keys": [
+      "login",
+      "cookie",
+      "cookies",
+      "cookie_file",
+      "cookie_present",
+      "qr_path",
+      "qr_found",
+      "sau_account",
+      "sau_cookies_dir",
+      "storage_state",
+      "log_tail",
+      "password",
+      "token",
+      "tokens",
+      "access_token",
+      "refresh_token"
+    ],
+    "forbidden_substrings_in_keys": ["cookie", "login_"],
+    "allowed_login_prefix_key": "login_timeout_seconds",
+    "expect_account_fields": ["id", "platform", "alias", "status", "status_message", "last_checked", "created_at"],
+    "expect_settings_keys": [
+      "ffmpeg_path",
+      "ffprobe_path",
+      "font_path",
+      "login_timeout_seconds",
+      "min_interval_minutes",
+      "max_per_account_per_day"
+    ],
+    "legacy_state_sample": {
+      "version": 1,
+      "mix_tasks": [
+        {
+          "id": "mix_seed",
+          "name": "种子任务",
+          "created_at": "2026-01-01T10:00:00+08:00",
+          "started_at": "2026-01-01T10:00:01+08:00",
+          "finished_at": "2026-01-01T10:00:05+08:00",
+          "status": "completed",
+          "progress": 1.0,
+          "output_dir": "<OUT>/mix_seed",
+          "config": {
+            "hooks_dir": "<ASSETS>/hooks",
+            "bodies_dir": "<ASSETS>/bodies",
+            "endings_dir": "",
+            "bgm_dir": "",
+            "count": 1,
+            "aspect": "9:16",
+            "resolution": "1080p",
+            "transition": "none",
+            "transition_duration": 0.0,
+            "title_mode": "none",
+            "titles": [],
+            "bgm_volume": 0.25,
+            "original_volume": 1.0,
+            "variant_mirror": false,
+            "variant_color": false,
+            "variant_speed": false,
+            "speed_factor": 1.08,
+            "name_prefix": "mix"
+          },
+          "summary": {
+            "count": 1,
+            "distinct_max": 1,
+            "combinations_total": 1,
+            "variant_patterns": 1,
+            "variants_enabled": [],
+            "hook_count": 0,
+            "body_count": 1,
+            "ending_count": 0,
+            "bgm_count": 0,
+            "title_count": 0,
+            "aspect": "9:16",
+            "resolution": "1080p",
+            "transition": "none",
+            "transition_duration": 0.0,
+            "title_mode": "none",
+            "warnings": []
+          },
+          "items": [
+            {
+              "index": 1,
+              "filename": "mix_001.mp4",
+              "title": "种子标题",
+              "segments": [{ "role": "body", "file": "<ASSETS>/bodies/body1.mp4" }],
+              "variant": { "mirror": false, "color": false, "speed": 1.0 },
+              "bgm": null,
+              "combo_index": 0,
+              "cycle": 0,
+              "status": "success",
+              "progress": 1.0,
+              "error": "",
+              "hint": "",
+              "output_path": "<OUT>/mix_seed/mix_001.mp4",
+              "duration": 1.2,
+              "width": 480,
+              "height": 854,
+              "has_audio": true,
+              "size": 1234,
+              "started_at": "2026-01-01T10:00:01+08:00",
+              "finished_at": "2026-01-01T10:00:03+08:00",
+              "attempts": 1,
+              "log_tail": ["cookie=secret", "line"]
+            }
+          ]
+        }
+      ],
+      "publish_tasks": [
+        {
+          "id": "pub_seed",
+          "kind": "publish",
+          "created_at": "2026-01-01T10:01:00+08:00",
+          "started_at": "2026-01-01T10:01:01+08:00",
+          "finished_at": "2026-01-01T10:01:09+08:00",
+          "status": "failed",
+          "video_task_id": "mix_seed",
+          "video_index": 1,
+          "video_path": "<OUT>/mix_seed/mix_001.mp4",
+          "video_name": "mix_001.mp4",
+          "video_url": "",
+          "title": "种子标题",
+          "desc": "描述",
+          "tags": ["测试"],
+          "schedule": "",
+          "items": [
+            {
+              "id": "rc_seed",
+              "platform": "douyin",
+              "platform_name": "抖音",
+              "account_id": "acc_seed",
+              "alias": "主号",
+              "status": "failed",
+              "message": "发布超时，结果未知",
+              "hint": "请到平台后台确认是否已发出。",
+              "schedule": "",
+              "returncode": null,
+              "sau_account": "主号-ab12",
+              "cookie_file": "cookies/douyin_主号-ab12.json",
+              "started_at": "2026-01-01T10:01:01+08:00",
+              "finished_at": "2026-01-01T10:01:09+08:00",
+              "attempts": [
+                {
+                  "started_at": "2026-01-01T10:01:01+08:00",
+                  "finished_at": "2026-01-01T10:01:09+08:00",
+                  "status": "failed",
+                  "returncode": null,
+                  "message": "timeout"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "accounts": [
+        {
+          "id": "acc_seed",
+          "platform": "douyin",
+          "alias": "主号",
+          "status": "valid",
+          "status_message": "",
+          "last_checked": "2026-01-01T10:00:00+08:00",
+          "created_at": "2026-01-01T09:59:00+08:00",
+          "sau_account": "主号-ab12",
+          "cookie_present": true,
+          "cookie_file": "cookies/douyin_主号-ab12.json",
+          "checking": false,
+          "login": {
+            "status": "succeeded",
+            "qr_path": "cookies/douyin_主号-ab12_login_qrcode_1.png",
+            "qr_found": true,
+            "log_tail": ["login ok"]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "id": "tpl_seed",
+          "name": "模板",
+          "created_at": "2026-01-01T09:00:00+08:00",
+          "config": {
+            "hooks_dir": "<ASSETS>/hooks",
+            "bodies_dir": "<ASSETS>/bodies",
+            "endings_dir": "",
+            "bgm_dir": "",
+            "count": 1,
+            "aspect": "9:16",
+            "resolution": "1080p",
+            "transition": "none",
+            "transition_duration": 0.0,
+            "title_mode": "none",
+            "titles": [],
+            "bgm_volume": 0.25,
+            "original_volume": 1.0,
+            "variant_mirror": false,
+            "variant_color": false,
+            "variant_speed": false,
+            "speed_factor": 1.08,
+            "name_prefix": "mix"
+          },
+          "summary": {
+            "count": 1,
+            "distinct_max": 1,
+            "combinations_total": 1,
+            "variant_patterns": 1,
+            "variants_enabled": [],
+            "hook_count": 0,
+            "body_count": 1,
+            "ending_count": 0,
+            "bgm_count": 0,
+            "title_count": 0,
+            "aspect": "9:16",
+            "resolution": "1080p",
+            "transition": "none",
+            "transition_duration": 0.0,
+            "title_mode": "none",
+            "warnings": []
+          },
+          "cookie": "secret"
+        }
+      ],
+      "previews": [
+        {
+          "id": "pv_seed",
+          "status": "ready",
+          "created_at": "2026-01-01T09:30:00+08:00",
+          "filename": "pv.mp4",
+          "output_path": "<OUT>/previews/pv.mp4",
+          "storage_state": "secret",
+          "qr_path": "cookies/pv.png"
+        }
+      ],
+      "login": {
+        "acc_seed": {
+          "status": "succeeded",
+          "qr_path": "cookies/douyin_主号-ab12_login_qrcode_1.png",
+          "qr_found": true,
+          "log_tail": ["login ok"]
+        }
+      }
+    },
+    "legacy_settings_sample": {
+      "ffmpeg_path": "<FFMPEG>",
+      "ffprobe_path": "<FFPROBE>",
+      "font_path": "<FONT>",
+      "sau_command": "<SAU>",
+      "sau_dir": "<SAU_DIR>",
+      "sau_cookies_dir": "<COOKIES_DIR>",
+      "login_timeout_seconds": 180,
+      "min_interval_minutes": 10,
+      "max_per_account_per_day": 5
+    }
+  }
+}

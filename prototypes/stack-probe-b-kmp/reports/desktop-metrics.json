@@ -1,0 +1,20 @@
+{
+    "contract": "mixfleet.probe-b.desktop-metrics",
+    "version": 1,
+    "timestamp": "2026-12-22T16:45:09.895008Z",
+    "source_duration_seconds": 60,
+    "cold_start_to_slice_ready_ms": 70,
+    "material_setup_ms": 4604,
+    "jvm_uptime_ms": 10114,
+    "render_elapsed_ms": 2412,
+    "slice_elapsed_ms": 5304,
+    "output_size_bytes": 6663654,
+    "output_file": "C:/Users/84052/AppData/Local/Temp/mixfleet-probe-b-out/probe_b_001.mp4",
+    "receipt_status": "success",
+    "receipt_outcome_unknown": false,
+    "log_events": 7,
+    "jvm": "17.0.21.1",
+    "os": "Windows 11 10.0 amd64",
+    "cpu": 16,
+    "ffmpeg": "ffmpeg.exe"
+}

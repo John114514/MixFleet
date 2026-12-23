@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_unexpected_entry",
+    "message": "迁移包 zip 含有清单未声明的条目：data/extra.txt",
+    "hint": "清单与包内容不一致，可能被篡改；已拒绝导入。"
+  }
+}

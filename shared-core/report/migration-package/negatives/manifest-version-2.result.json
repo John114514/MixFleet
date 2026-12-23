@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_version_too_new",
+    "message": "迁移包的清单版本 version=2 高于当前支持的 1。",
+    "hint": "请先升级 MixFleet 到较新版本后再导入该迁移包。"
+  }
+}

@@ -1,0 +1,723 @@
+{
+  "contract": "mixfleet.contract-cases.task-state",
+  "version": 1,
+  "kind": "task_state",
+  "notes": "State vocabularies, transition tables, recovery rules, idempotent step policies and outcome_unknown mapping shared by the desktop legacy seam and the Android core. Pure data: no platform APIs.",
+  "vocabularies": {
+    "mix_task": [
+      "queued",
+      "running",
+      "paused",
+      "cancelled",
+      "completed",
+      "partial",
+      "failed",
+      "interrupted",
+      "needs_decision"
+    ],
+    "publish_task": [
+      "queued",
+      "running",
+      "paused",
+      "cancelled",
+      "completed",
+      "partial",
+      "failed",
+      "interrupted",
+      "needs_decision"
+    ],
+    "mix_item": [
+      "pending",
+      "running",
+      "success",
+      "failed",
+      "cancelled"
+    ],
+    "receipt": [
+      "pending",
+      "running",
+      "success",
+      "failed",
+      "blocked",
+      "cancelled",
+      "needs_decision"
+    ],
+    "preview": [
+      "queued",
+      "running",
+      "ready",
+      "failed"
+    ],
+    "login": [
+      "running",
+      "succeeded",
+      "failed",
+      "cancelled"
+    ],
+    "account": [
+      "unknown",
+      "valid",
+      "expired",
+      "error"
+    ]
+  },
+  "transition_cases": [
+    {
+      "kind": "mix_task",
+      "from": "queued",
+      "to": "running",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "queued",
+      "to": "paused",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "queued",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "queued",
+      "to": "completed",
+      "allowed": false
+    },
+    {
+      "kind": "mix_task",
+      "from": "running",
+      "to": "completed",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "running",
+      "to": "partial",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "running",
+      "to": "failed",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "running",
+      "to": "interrupted",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "running",
+      "to": "paused",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "running",
+      "to": "queued",
+      "allowed": false
+    },
+    {
+      "kind": "mix_task",
+      "from": "paused",
+      "to": "queued",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "paused",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "paused",
+      "to": "running",
+      "allowed": false
+    },
+    {
+      "kind": "mix_task",
+      "from": "interrupted",
+      "to": "queued",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "failed",
+      "to": "queued",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "partial",
+      "to": "queued",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "cancelled",
+      "to": "queued",
+      "allowed": true
+    },
+    {
+      "kind": "mix_task",
+      "from": "completed",
+      "to": "queued",
+      "allowed": false
+    },
+    {
+      "kind": "mix_task",
+      "from": "completed",
+      "to": "running",
+      "allowed": false
+    },
+    {
+      "kind": "publish_task",
+      "from": "running",
+      "to": "interrupted",
+      "allowed": true
+    },
+    {
+      "kind": "publish_task",
+      "from": "completed",
+      "to": "queued",
+      "allowed": false
+    },
+    {
+      "kind": "publish_task",
+      "from": "running",
+      "to": "needs_decision",
+      "allowed": true
+    },
+    {
+      "kind": "publish_task",
+      "from": "needs_decision",
+      "to": "queued",
+      "allowed": true
+    },
+    {
+      "kind": "publish_task",
+      "from": "needs_decision",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "publish_task",
+      "from": "needs_decision",
+      "to": "running",
+      "allowed": false
+    },
+    {
+      "kind": "mix_item",
+      "from": "pending",
+      "to": "running",
+      "allowed": true
+    },
+    {
+      "kind": "mix_item",
+      "from": "pending",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "mix_item",
+      "from": "running",
+      "to": "success",
+      "allowed": true
+    },
+    {
+      "kind": "mix_item",
+      "from": "running",
+      "to": "failed",
+      "allowed": true
+    },
+    {
+      "kind": "mix_item",
+      "from": "running",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "mix_item",
+      "from": "failed",
+      "to": "pending",
+      "allowed": true
+    },
+    {
+      "kind": "mix_item",
+      "from": "cancelled",
+      "to": "pending",
+      "allowed": true
+    },
+    {
+      "kind": "mix_item",
+      "from": "success",
+      "to": "pending",
+      "allowed": false
+    },
+    {
+      "kind": "mix_item",
+      "from": "success",
+      "to": "running",
+      "allowed": false
+    },
+    {
+      "kind": "receipt",
+      "from": "pending",
+      "to": "running",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "pending",
+      "to": "blocked",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "pending",
+      "to": "failed",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "pending",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "pending",
+      "to": "needs_decision",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "needs_decision",
+      "to": "pending",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "needs_decision",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "needs_decision",
+      "to": "running",
+      "allowed": false
+    },
+    {
+      "kind": "receipt",
+      "from": "running",
+      "to": "success",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "running",
+      "to": "failed",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "running",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "failed",
+      "to": "pending",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "blocked",
+      "to": "pending",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "cancelled",
+      "to": "pending",
+      "allowed": true
+    },
+    {
+      "kind": "receipt",
+      "from": "success",
+      "to": "pending",
+      "allowed": false
+    },
+    {
+      "kind": "receipt",
+      "from": "success",
+      "to": "running",
+      "allowed": false
+    },
+    {
+      "kind": "preview",
+      "from": "queued",
+      "to": "running",
+      "allowed": true
+    },
+    {
+      "kind": "preview",
+      "from": "queued",
+      "to": "failed",
+      "allowed": true
+    },
+    {
+      "kind": "preview",
+      "from": "running",
+      "to": "ready",
+      "allowed": true
+    },
+    {
+      "kind": "preview",
+      "from": "running",
+      "to": "failed",
+      "allowed": true
+    },
+    {
+      "kind": "preview",
+      "from": "ready",
+      "to": "running",
+      "allowed": false
+    },
+    {
+      "kind": "login",
+      "from": "running",
+      "to": "succeeded",
+      "allowed": true
+    },
+    {
+      "kind": "login",
+      "from": "running",
+      "to": "failed",
+      "allowed": true
+    },
+    {
+      "kind": "login",
+      "from": "running",
+      "to": "cancelled",
+      "allowed": true
+    },
+    {
+      "kind": "login",
+      "from": "failed",
+      "to": "running",
+      "allowed": false
+    },
+    {
+      "kind": "account",
+      "from": "unknown",
+      "to": "valid",
+      "allowed": true
+    },
+    {
+      "kind": "account",
+      "from": "valid",
+      "to": "expired",
+      "allowed": true
+    },
+    {
+      "kind": "account",
+      "from": "expired",
+      "to": "valid",
+      "allowed": true
+    },
+    {
+      "kind": "account",
+      "from": "error",
+      "to": "valid",
+      "allowed": true
+    },
+    {
+      "kind": "account",
+      "from": "valid",
+      "to": "unknown",
+      "allowed": false
+    }
+  ],
+  "terminal_cases": [
+    {
+      "kind": "mix_task",
+      "status": "completed",
+      "terminal": true
+    },
+    {
+      "kind": "mix_task",
+      "status": "interrupted",
+      "terminal": false
+    },
+    {
+      "kind": "mix_task",
+      "status": "cancelled",
+      "terminal": false
+    },
+    {
+      "kind": "mix_item",
+      "status": "success",
+      "terminal": true
+    },
+    {
+      "kind": "mix_item",
+      "status": "failed",
+      "terminal": false
+    },
+    {
+      "kind": "receipt",
+      "status": "success",
+      "terminal": true
+    },
+    {
+      "kind": "receipt",
+      "status": "failed",
+      "terminal": false
+    },
+    {
+      "kind": "receipt",
+      "status": "blocked",
+      "terminal": false
+    },
+    {
+      "kind": "preview",
+      "status": "ready",
+      "terminal": true
+    },
+    {
+      "kind": "preview",
+      "status": "failed",
+      "terminal": true
+    },
+    {
+      "kind": "login",
+      "status": "succeeded",
+      "terminal": true
+    },
+    {
+      "kind": "login",
+      "status": "failed",
+      "terminal": true
+    },
+    {
+      "kind": "login",
+      "status": "cancelled",
+      "terminal": true
+    }
+  ],
+  "recovery_cases": [
+    {
+      "kind": "mix_task",
+      "status": "queued",
+      "expect": {
+        "action": "requeue",
+        "new_status": "queued",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "mix_task",
+      "status": "running",
+      "expect": {
+        "action": "interrupt",
+        "new_status": "interrupted",
+        "step_action": "fail_retryable"
+      }
+    },
+    {
+      "kind": "mix_task",
+      "status": "paused",
+      "expect": {
+        "action": "keep_paused",
+        "new_status": "paused",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "mix_task",
+      "status": "completed",
+      "expect": {
+        "action": "keep",
+        "new_status": "completed",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "mix_task",
+      "status": "interrupted",
+      "expect": {
+        "action": "keep",
+        "new_status": "interrupted",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "publish_task",
+      "status": "queued",
+      "expect": {
+        "action": "requeue",
+        "new_status": "queued",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "publish_task",
+      "status": "running",
+      "expect": {
+        "action": "interrupt",
+        "new_status": "interrupted",
+        "step_action": "fail_outcome_unknown"
+      }
+    },
+    {
+      "kind": "publish_task",
+      "status": "paused",
+      "expect": {
+        "action": "keep_paused",
+        "new_status": "paused",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "publish_task",
+      "status": "failed",
+      "expect": {
+        "action": "keep",
+        "new_status": "failed",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "preview",
+      "status": "queued",
+      "expect": {
+        "action": "fail",
+        "new_status": "failed",
+        "step_action": "fail_retryable"
+      }
+    },
+    {
+      "kind": "preview",
+      "status": "running",
+      "expect": {
+        "action": "fail",
+        "new_status": "failed",
+        "step_action": "fail_retryable"
+      }
+    },
+    {
+      "kind": "preview",
+      "status": "ready",
+      "expect": {
+        "action": "keep",
+        "new_status": "ready",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "login",
+      "status": "running",
+      "expect": {
+        "action": "fail",
+        "new_status": "failed",
+        "step_action": "fail_retryable"
+      }
+    },
+    {
+      "kind": "login",
+      "status": "succeeded",
+      "expect": {
+        "action": "keep",
+        "new_status": "succeeded",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "account_check",
+      "status": "checking",
+      "expect": {
+        "action": "clear_flag",
+        "new_status": "idle",
+        "step_action": "none"
+      }
+    },
+    {
+      "kind": "account_check",
+      "status": "idle",
+      "expect": {
+        "action": "keep",
+        "new_status": "idle",
+        "step_action": "none"
+      }
+    }
+  ],
+  "step_policy_cases": [
+    {
+      "step_type": "render",
+      "args": [
+        "mix_a1b2c3d4e5",
+        3
+      ],
+      "expect_key": "mix:mix_a1b2c3d4e5:item:3",
+      "expect_execution": "at_least_once",
+      "expect_crash_outcome": "retryable"
+    },
+    {
+      "step_type": "publish",
+      "args": [
+        "pub_9f8e7d6c5b",
+        "rcpt_0011223344"
+      ],
+      "expect_key": "publish:pub_9f8e7d6c5b:receipt:rcpt_0011223344",
+      "expect_execution": "at_most_once_after_submit",
+      "expect_crash_outcome": "manual_confirm"
+    }
+  ],
+  "outcome_unknown_cases": [
+    {
+      "status": "failed",
+      "message": "程序上次退出导致发布中断，结果未知。",
+      "hint": "请先到平台后台确认是否已发出；确认未发出后再点击「重试失败」。",
+      "expect": true
+    },
+    {
+      "status": "failed",
+      "message": "提交超时，平台是否受理未知。",
+      "hint": "请先到平台后台确认是否已发出；确认未发出后再点击「重试失败」。",
+      "expect": true
+    },
+    {
+      "status": "cancelled",
+      "message": "已手动停止发布。",
+      "hint": "如平台已收到提交，请到平台后台确认是否已发出，避免重复发布。",
+      "expect": true
+    },
+    {
+      "status": "failed",
+      "message": "发布失败：cookie is expired",
+      "hint": "请到「账号」页重新扫码登录后再重试。",
+      "expect": false
+    },
+    {
+      "status": "blocked",
+      "message": "频率保护：账号「主号」距上次发布不足 10 分钟。",
+      "hint": "请稍后再试。",
+      "expect": false
+    },
+    {
+      "status": "success",
+      "message": "发布成功，平台已受理。",
+      "hint": "",
+      "expect": false
+    }
+  ]
+}

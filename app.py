@@ -39,15 +39,22 @@ def find_free_port(preferred: int, host: str = HOST) -> int:
 
 
 def bundled_chromium(root: Path) -> Path | None:
-    """Locate the Chromium shipped with the portable package, if present."""
+    """Locate a real Chromium shipped with the portable package, if present.
+
+    runtime/chromium/.mixfleet-shim marks the installer's external-browser shim
+    layout (pwshim forwarding to system Chrome/Edge), which is not a UI browser.
+    """
     override = os.environ.get("MIXFLEET_BROWSER", "").strip()
     candidates: list[Path] = []
     if override:
         candidates.append(Path(override))
+    chromium_root = root / "runtime" / "chromium"
+    if not (chromium_root / ".mixfleet-shim").is_file():
+        candidates.append(chromium_root / "chromium-1208" / "chrome-win64" / "chrome.exe")
     candidates.extend(
         [
-            root / "runtime" / "chromium" / "chrome-win64" / "chrome.exe",
-            root / "runtime" / "chromium" / "chrome-win" / "chrome.exe",
+            chromium_root / "chrome-win64" / "chrome.exe",
+            chromium_root / "chrome-win" / "chrome.exe",
         ]
     )
     for candidate in candidates:

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mixfleet.local/schema/settings.v1.schema.json",
+  "title": "MixFleet Settings v1 (shared core)",
+  "description": "平台无关设置。桌面遗留字段 sau_command/sau_dir/sau_cookies_dir 不属于共享设置，见 issue 07 迁移与移除。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ffmpeg_path",
+    "ffprobe_path",
+    "font_path",
+    "login_timeout_seconds",
+    "min_interval_minutes",
+    "max_per_account_per_day"
+  ],
+  "properties": {
+    "ffmpeg_path": { "type": "string" },
+    "ffprobe_path": { "type": "string" },
+    "font_path": { "type": "string" },
+    "login_timeout_seconds": { "type": "integer", "minimum": 30, "maximum": 1800 },
+    "min_interval_minutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+    "max_per_account_per_day": { "type": "integer", "minimum": 1, "maximum": 100 }
+  }
+}

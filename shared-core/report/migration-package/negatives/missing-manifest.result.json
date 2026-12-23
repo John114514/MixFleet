@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "package_manifest_missing",
+    "message": "迁移包缺少 manifest.json，无法校验。",
+    "hint": "请使用 MixFleet 导出的完整迁移包。"
+  }
+}

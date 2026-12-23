@@ -1,0 +1,1 @@
+{"ok":false,"error":{"code":"package_forbidden_content","message":"迁移包条目 data/state.json 夹带了被禁止的登录态 / Cookie / 凭据内容：发现字段 accounts[0].sessionid（cookie_field）","hint":"迁移包不允许携带 cookies、登录态、浏览器配置、二维码或账号凭据；已拒绝整个迁移包。"}}

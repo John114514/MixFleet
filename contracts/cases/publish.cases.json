@@ -1,0 +1,300 @@
+{
+  "contract": "mixfleet.contract-cases.publish",
+  "version": 1,
+  "kind": "publish",
+  "notes": "Field/schedule/alias validation, tag parsing and failure-hint classification. End-to-end receipt flow is exercised through LegacyPublishFlowSeam in tests/test_contract_cases.py using the same receipt schema.",
+  "platforms": [
+    {
+      "key": "douyin",
+      "name": "抖音",
+      "role": "primary",
+      "supports_schedule": true,
+      "title_max": null,
+      "tags_max": null
+    },
+    {
+      "key": "xiaohongshu",
+      "name": "小红书",
+      "role": "primary",
+      "supports_schedule": true,
+      "title_max": 20,
+      "tags_max": 10
+    },
+    {
+      "key": "tencent",
+      "name": "视频号",
+      "role": "primary",
+      "supports_schedule": true,
+      "title_max": null,
+      "tags_max": null
+    },
+    {
+      "key": "kuaishou",
+      "name": "快手",
+      "role": "fallback",
+      "supports_schedule": true,
+      "title_max": null,
+      "tags_max": null
+    },
+    {
+      "key": "baijiahao",
+      "name": "百家号",
+      "role": "fallback",
+      "supports_schedule": false,
+      "title_max": null,
+      "tags_max": null
+    }
+  ],
+  "field_cases": [
+    {
+      "id": "douyin-accepts-basic-fields-and-parses-tags",
+      "platform": "douyin",
+      "title": "发布标题",
+      "desc": "描述文案",
+      "tags": "#测试, demo 生活",
+      "expect": {
+        "title": "发布标题",
+        "desc": "描述文案",
+        "tags": [
+          "测试",
+          "demo",
+          "生活"
+        ]
+      }
+    },
+    {
+      "id": "title-is-required",
+      "platform": "douyin",
+      "title": "   ",
+      "expect_error": {
+        "message_contains": "标题",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "xiaohongshu-title-max-20",
+      "platform": "xiaohongshu",
+      "title": "一二三四五六七八九十一二三四五六七八九十一",
+      "expect_error": {
+        "message_contains": "20",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "xiaohongshu-title-20-allowed",
+      "platform": "xiaohongshu",
+      "title": "一二三四五六七八九十一二三四五六七八九十",
+      "expect": {
+        "title": "一二三四五六七八九十一二三四五六七八九十",
+        "desc": "",
+        "tags": []
+      }
+    },
+    {
+      "id": "xiaohongshu-tags-max-10",
+      "platform": "xiaohongshu",
+      "title": "标签上限",
+      "tags": "#a #b #c #d #e #f #g #h #i #j #k",
+      "expect_error": {
+        "message_contains": "10",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "tags-are-unique-and-preserve-order",
+      "platform": "douyin",
+      "title": "去重",
+      "tags": [
+        "#甲",
+        "乙",
+        "甲",
+        " 丙  ",
+        "",
+        "##丁"
+      ],
+      "expect": {
+        "title": "去重",
+        "desc": "",
+        "tags": [
+          "甲",
+          "乙",
+          "丙",
+          "丁"
+        ]
+      }
+    },
+    {
+      "id": "unknown-platform-rejected",
+      "platform": "youtube",
+      "title": "标题",
+      "expect_error": {
+        "message_contains": "不支持的平台",
+        "hint_required": true
+      }
+    }
+  ],
+  "schedule_cases": [
+    {
+      "id": "immediate-when-empty",
+      "platform": "douyin",
+      "now": "2026-12-22T20:00:00+08:00",
+      "value": "   ",
+      "expect": ""
+    },
+    {
+      "id": "douyin-valid-schedule",
+      "platform": "douyin",
+      "now": "2026-12-22T20:00:00+08:00",
+      "value": "2026-12-23 09:30",
+      "expect": "2026-12-23 09:30"
+    },
+    {
+      "id": "normalize-iso-t-and-seconds",
+      "platform": "douyin",
+      "now": "2026-12-22T20:00:00+08:00",
+      "value": "2026-12-23T09:30:00",
+      "expect": "2026-12-23 09:30"
+    },
+    {
+      "id": "exactly-two-hours-ahead-allowed",
+      "platform": "tencent",
+      "now": "2026-12-22T20:00:00+08:00",
+      "value": "2026-12-22 22:00",
+      "expect": "2026-12-22 22:00"
+    },
+    {
+      "id": "baijiahao-schedule-unsupported",
+      "platform": "baijiahao",
+      "now": "2026-12-22T20:00:00+08:00",
+      "value": "2026-12-23 09:30",
+      "expect_error": {
+        "message_contains": "不支持定时",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "too-soon-rejected",
+      "platform": "douyin",
+      "now": "2026-12-22T20:00:00+08:00",
+      "value": "2026-12-22 21:00",
+      "expect_error": {
+        "message_contains": "太近",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "too-far-rejected",
+      "platform": "kuaishou",
+      "now": "2026-12-22T20:00:00+08:00",
+      "value": "2027-01-10 09:00",
+      "expect_error": {
+        "message_contains": "太远",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "bad-format-rejected",
+      "platform": "douyin",
+      "now": "2026-12-22T20:00:00+08:00",
+      "value": "明天上午九点",
+      "expect_error": {
+        "message_contains": "格式"
+      }
+    }
+  ],
+  "alias_cases": [
+    {
+      "id": "valid-chinese-alias",
+      "platform": "douyin",
+      "alias": "主号-穿搭",
+      "expect": "主号-穿搭"
+    },
+    {
+      "id": "trimmed",
+      "platform": "douyin",
+      "alias": "  小号 A  ",
+      "expect": "小号 A"
+    },
+    {
+      "id": "empty-rejected",
+      "platform": "douyin",
+      "alias": "   ",
+      "expect_error": {
+        "message_contains": "别名",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "path-separator-rejected",
+      "platform": "douyin",
+      "alias": "a/b",
+      "expect_error": {
+        "message_contains": "特殊字符",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "leading-dot-rejected",
+      "platform": "douyin",
+      "alias": ".hidden",
+      "expect_error": {
+        "message_contains": "点",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "too-long-rejected",
+      "platform": "douyin",
+      "alias": "这是一个超过三十个字符的账号别名用来测试长度上限是否生效需要被拒绝掉",
+      "expect_error": {
+        "message_contains": "30"
+      }
+    }
+  ],
+  "hint_cases": [
+    {
+      "id": "login-expired-classification",
+      "output": "upload failed: cookie is expired\n",
+      "schedule": "",
+      "expect_contains": [
+        "登录",
+        "重新扫码"
+      ]
+    },
+    {
+      "id": "timeout-outcome-unknown",
+      "output": "TimeoutError: net::ERR_CONNECTION_RESET",
+      "schedule": "",
+      "expect_contains": [
+        "结果未知",
+        "平台后台确认"
+      ]
+    },
+    {
+      "id": "schedule-rejected",
+      "output": "平台定时 设置未通过",
+      "schedule": "2026-12-23 09:00",
+      "expect_contains": [
+        "定时"
+      ]
+    },
+    {
+      "id": "video-format-rejected",
+      "output": "video format or duration not accepted",
+      "schedule": "",
+      "expect_contains": [
+        "视频文件",
+        "格式"
+      ]
+    },
+    {
+      "id": "generic-failure",
+      "output": "unknown error occurred",
+      "schedule": "",
+      "expect_contains": [
+        "发布失败",
+        "日志"
+      ]
+    }
+  ]
+}

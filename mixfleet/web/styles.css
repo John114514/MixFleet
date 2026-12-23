@@ -370,7 +370,9 @@ input[type="range"] { flex: 1; accent-color: var(--brand); }
 .chip.running, .chip.queued { background: var(--info-soft); color: var(--info); }
 .chip.success, .chip.completed, .chip.ready { background: var(--ok-soft); color: var(--ok); }
 .chip.failed, .chip.error, .chip.blocked { background: var(--bad-soft); color: var(--bad); }
-.chip.partial, .chip.paused, .chip.cancelled, .chip.interrupted, .chip.expired, .chip.warning { background: var(--warn-soft); color: var(--warn); }
+.chip.partial, .chip.paused, .chip.cancelled, .chip.interrupted, .chip.expired, .chip.warning, .chip.needs_decision { background: var(--warn-soft); color: var(--warn); }
+.chip.needs_decision { box-shadow: inset 0 0 0 1px #f0c98a; font-weight: 600; }
+.rate-alert { margin: 6px 0 8px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: #7a4300; border: 1px solid #f2d1a0; font-size: 14px; font-weight: 600; line-height: 1.6; }
 .chip.valid { background: var(--ok-soft); color: var(--ok); }
 
 .statusline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 2px; font-size: 12.5px; color: var(--muted); }

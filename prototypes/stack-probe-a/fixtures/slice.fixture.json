@@ -1,0 +1,62 @@
+{
+  "contract": "mixfleet.stack-probe.slice",
+  "version": 1,
+  "id": "import-1-mix-1-publish-receipt",
+  "notes": "技术栈竖切原型 A（Python + Chaquopy）两端共用的契约夹具：导入 1 段本地素材 → 混剪 1 条 → 经发布端口产出回执。所有值均为逻辑值，真实路径由各端适配器映射。",
+  "material": {
+    "name": "body_probe_9x16_6s.mp4",
+    "role": "body",
+    "expected": {
+      "duration": 6.0,
+      "duration_tolerance": 0.05,
+      "width": 480,
+      "height": 854,
+      "has_audio": true
+    }
+  },
+  "mix": {
+    "options": {
+      "count": 1,
+      "aspect": "9:16",
+      "resolution": "480p",
+      "transition": "none",
+      "transition_duration": 0,
+      "title_mode": "none",
+      "titles": [],
+      "variant_mirror": false,
+      "variant_color": false,
+      "variant_speed": false,
+      "bgm_volume": 0.25,
+      "original_volume": 1.0,
+      "name_prefix": "probe"
+    },
+    "expect": {
+      "filename": "probe_001.mp4",
+      "width": 480,
+      "height": 854,
+      "expected_duration": 6.0,
+      "duration_tolerance": 0.15,
+      "segment_roles": ["body"]
+    }
+  },
+  "publish": {
+    "platform": "douyin",
+    "account_id": "acc_probe",
+    "alias": "探针号",
+    "title": "竖切原型标题",
+    "desc": "导入 1 条 → 混剪 1 条 → 发布回执",
+    "tags": "#探针, 竖切",
+    "schedule": "",
+    "fake_engine": {
+      "status": "success",
+      "returncode": 0,
+      "output": "upload submitted"
+    },
+    "expect": {
+      "status": "success",
+      "outcome_unknown": false,
+      "tags": ["探针", "竖切"],
+      "title": "竖切原型标题"
+    }
+  }
+}

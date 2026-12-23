@@ -51,13 +51,22 @@ ROUTES: list[tuple[str, re.Pattern[str], str]] = [
     ("GET", re.compile(r"^/api/mix/tasks/(?P<id>[\w-]+)/items/(?P<index>\d+)/video$"), "get_mix_video"),
     ("GET", re.compile(r"^/api/previews/(?P<id>[\w-]+)$"), "get_preview"),
     ("GET", re.compile(r"^/api/previews/(?P<id>[\w-]+)/video$"), "get_preview_video"),
+    ("POST", re.compile(r"^/api/publish/preflight$"), "post_publish_preflight"),
+    ("GET", re.compile(r"^/api/publish/bookings$"), "get_publish_bookings"),
     ("POST", re.compile(r"^/api/publish/tasks$"), "post_publish_tasks"),
     ("GET", re.compile(r"^/api/publish/tasks$"), "get_publish_tasks"),
     ("GET", re.compile(r"^/api/publish/tasks/(?P<id>[\w-]+)$"), "get_publish_task"),
+    ("POST", re.compile(r"^/api/publish/tasks/(?P<id>[\w-]+)/decision$"), "post_publish_decision"),
     ("POST", re.compile(r"^/api/publish/tasks/(?P<id>[\w-]+)/(?P<action>pause|resume|cancel|retry)$"), "post_publish_action"),
     ("GET", re.compile(r"^/api/settings$"), "get_settings"),
     ("PUT", re.compile(r"^/api/settings$"), "put_settings"),
+    ("POST", re.compile(r"^/api/migration/export$"), "post_migration_export"),
+    ("POST", re.compile(r"^/api/migration/import$"), "post_migration_import"),
+    ("POST", re.compile(r"^/api/migration/inspect$"), "post_migration_inspect"),
     ("GET", re.compile(r"^/api/fs/dirs$"), "get_fs_dirs"),
+    ("POST", re.compile(r"^/api/tools/recheck$"), "post_tools_recheck"),
+    ("POST", re.compile(r"^/api/tools/canary$"), "post_tools_canary"),
+    ("POST", re.compile(r"^/api/tools/compat-matrix$"), "post_tools_compat_matrix"),
     ("POST", re.compile(r"^/api/shutdown$"), "post_shutdown"),
 ]
 
@@ -336,7 +345,7 @@ class AppHandler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------------ basic API
 
     def get_health(self, match: re.Match[str]) -> None:
-        self._send_json({"ok": True, "version": __version__})
+        self._send_json({"ok": True, "version": __version__, "core": self.core.core_info()})
 
     def get_overview(self, match: re.Match[str]) -> None:
         self._send_json(self.core.overview())
@@ -377,6 +386,37 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def put_settings(self, match: re.Match[str]) -> None:
         self._send_json(self.core.update_settings(self._json_body()))
+
+    # ------------------------------------------------------------------ migration package
+
+    def post_migration_export(self, match: re.Match[str]) -> None:
+        body = self._json_body()
+        body = body if isinstance(body, dict) else {}
+        package_path = body.get("package_path")
+        include_media = body.get("include_media", True)
+        self._send_json(
+            {
+                "package": self.core.export_migration_package(
+                    package_path if isinstance(package_path, str) and package_path.strip() else None,
+                    include_media=bool(include_media) if isinstance(include_media, bool) else True,
+                )
+            }
+        )
+
+    def post_migration_import(self, match: re.Match[str]) -> None:
+        body = self._json_body()
+        package_path = body.get("package_path") if isinstance(body, dict) else None
+        if not isinstance(package_path, str) or not package_path.strip():
+            raise ApiError("请提供要导入的迁移包路径（package_path）。")
+        dry_run = bool(body.get("dry_run")) if isinstance(body.get("dry_run"), bool) else False
+        self._send_json({"import": self.core.import_migration_package(package_path, dry_run=dry_run)})
+
+    def post_migration_inspect(self, match: re.Match[str]) -> None:
+        body = self._json_body()
+        package_path = body.get("package_path") if isinstance(body, dict) else None
+        if not isinstance(package_path, str) or not package_path.strip():
+            raise ApiError("请提供要检查的迁移包路径（package_path）。")
+        self._send_json({"inspect": self.core.inspect_migration_package(package_path)})
 
     def _fs_shortcuts(self) -> list[dict[str, str]]:
         shortcuts: list[dict[str, str]] = []
@@ -459,6 +499,15 @@ class AppHandler(BaseHTTPRequestHandler):
         accounts = self.core.start_check([match.group("id")])
         self._send_json({"accounts": accounts})
 
+    def post_tools_recheck(self, match: re.Match[str]) -> None:
+        self._send_json(self.core.post_tools_recheck())
+
+    def post_tools_canary(self, match: re.Match[str]) -> None:
+        self._send_json(self.core.post_tools_canary())
+
+    def post_tools_compat_matrix(self, match: re.Match[str]) -> None:
+        self._send_json(self.core.post_tools_compat_matrix())
+
     def post_login(self, match: re.Match[str]) -> None:
         self._send_json(self.core.start_login(match.group("id")))
 
@@ -521,6 +570,12 @@ class AppHandler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------------ publish
 
+    def post_publish_preflight(self, match: re.Match[str]) -> None:
+        self._send_json(self.core.preflight_publish_targets(self._json_body()))
+
+    def get_publish_bookings(self, match: re.Match[str]) -> None:
+        self._send_json({"bookings": self.core.list_publish_bookings()})
+
     def post_publish_tasks(self, match: re.Match[str]) -> None:
         self._send_json({"tasks": self.core.create_publish_tasks(self._json_body())}, status=201)
 
@@ -529,6 +584,9 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def get_publish_task(self, match: re.Match[str]) -> None:
         self._send_json({"task": self.core.get_publish_task(match.group("id"))})
+
+    def post_publish_decision(self, match: re.Match[str]) -> None:
+        self._send_json({"task": self.core.decide_publish_rate_limit(match.group("id"), self._json_body())})
 
     def post_publish_action(self, match: re.Match[str]) -> None:
         action = match.group("action")

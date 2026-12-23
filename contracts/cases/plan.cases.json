@@ -1,0 +1,688 @@
+{
+  "contract": "mixfleet.contract-cases.plan",
+  "version": 1,
+  "kind": "mix_plan",
+  "notes": "input materials are logical filenames; the runner materializes them as files (and empty dirs) and drives the legacy seam. Android runners implement the same algorithm over their own material refs.",
+  "cases": [
+    {
+      "id": "natural-sort-pairing-variants-titles-bgm",
+      "materials": {
+        "hooks": [
+          "hook10.mp4",
+          "hook2.mp4"
+        ],
+        "bodies": [
+          "body1.mp4"
+        ],
+        "bgm": [
+          "b1.mp3",
+          "b2.mp3"
+        ]
+      },
+      "options": {
+        "count": 6,
+        "aspect": "16:9",
+        "resolution": "480p",
+        "transition": "fade",
+        "transition_duration": 0.25,
+        "title_mode": "burn",
+        "titles": [
+          "标题甲",
+          "标题乙"
+        ],
+        "variant_mirror": true,
+        "variant_color": true,
+        "bgm_volume": 0.3,
+        "original_volume": 0.8,
+        "name_prefix": "t"
+      },
+      "expect": {
+        "options": {
+          "count": 6,
+          "aspect": "16:9",
+          "resolution": "480p",
+          "transition": "fade",
+          "transition_duration": 0.25,
+          "title_mode": "burn",
+          "titles": [
+            "标题甲",
+            "标题乙"
+          ],
+          "bgm": true,
+          "bgm_volume": 0.3,
+          "original_volume": 0.8,
+          "variant_mirror": true,
+          "variant_color": true,
+          "variant_speed": false,
+          "speed_factor": 1.08,
+          "name_prefix": "t"
+        },
+        "items": [
+          {
+            "index": 1,
+            "filename": "t_001.mp4",
+            "title": "标题甲",
+            "segments": [
+              {
+                "role": "hook",
+                "material": "hook2.mp4"
+              },
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": "b1.mp3",
+            "combo_index": 0,
+            "cycle": 0
+          },
+          {
+            "index": 2,
+            "filename": "t_002.mp4",
+            "title": "标题乙",
+            "segments": [
+              {
+                "role": "hook",
+                "material": "hook10.mp4"
+              },
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": "b2.mp3",
+            "combo_index": 1,
+            "cycle": 0
+          },
+          {
+            "index": 3,
+            "filename": "t_003.mp4",
+            "title": "标题甲",
+            "segments": [
+              {
+                "role": "hook",
+                "material": "hook2.mp4"
+              },
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": true,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": "b1.mp3",
+            "combo_index": 0,
+            "cycle": 1
+          },
+          {
+            "index": 4,
+            "filename": "t_004.mp4",
+            "title": "标题乙",
+            "segments": [
+              {
+                "role": "hook",
+                "material": "hook10.mp4"
+              },
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": true,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": "b2.mp3",
+            "combo_index": 1,
+            "cycle": 1
+          },
+          {
+            "index": 5,
+            "filename": "t_005.mp4",
+            "title": "标题甲",
+            "segments": [
+              {
+                "role": "hook",
+                "material": "hook2.mp4"
+              },
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": true,
+              "speed": 1.0
+            },
+            "bgm": "b1.mp3",
+            "combo_index": 0,
+            "cycle": 2
+          },
+          {
+            "index": 6,
+            "filename": "t_006.mp4",
+            "title": "标题乙",
+            "segments": [
+              {
+                "role": "hook",
+                "material": "hook10.mp4"
+              },
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": true,
+              "speed": 1.0
+            },
+            "bgm": "b2.mp3",
+            "combo_index": 1,
+            "cycle": 2
+          }
+        ],
+        "summary": {
+          "count": 6,
+          "distinct_max": 8,
+          "combinations_total": 2,
+          "variant_patterns": 4,
+          "variants_enabled": [
+            "mirror",
+            "color"
+          ],
+          "hook_count": 2,
+          "body_count": 1,
+          "ending_count": 0,
+          "bgm_count": 2,
+          "title_count": 2,
+          "aspect": "16:9",
+          "resolution": "480p",
+          "transition": "fade",
+          "transition_duration": 0.25,
+          "title_mode": "burn",
+          "warnings": [
+            "标题表只有 2 条，超出的成片会循环使用前面的标题。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "speed-variant-empty-hooks-and-warnings",
+      "materials": {
+        "bodies": [
+          "body1.mp4",
+          "body2.mp4"
+        ]
+      },
+      "empty_dirs": [
+        "hooks"
+      ],
+      "options": {
+        "count": 5,
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "fade",
+        "transition_duration": 1.6,
+        "variant_speed": true,
+        "speed_factor": 1.1,
+        "name_prefix": "sp"
+      },
+      "expect": {
+        "options": {
+          "count": 5,
+          "aspect": "9:16",
+          "resolution": "480p",
+          "transition": "fade",
+          "transition_duration": 1.6,
+          "title_mode": "none",
+          "titles": [],
+          "bgm": false,
+          "bgm_volume": 0.25,
+          "original_volume": 1.0,
+          "variant_mirror": false,
+          "variant_color": false,
+          "variant_speed": true,
+          "speed_factor": 1.1,
+          "name_prefix": "sp"
+        },
+        "items": [
+          {
+            "index": 1,
+            "filename": "sp_001.mp4",
+            "title": "",
+            "segments": [
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": null,
+            "combo_index": 0,
+            "cycle": 0
+          },
+          {
+            "index": 2,
+            "filename": "sp_002.mp4",
+            "title": "",
+            "segments": [
+              {
+                "role": "body",
+                "material": "body2.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": null,
+            "combo_index": 1,
+            "cycle": 0
+          },
+          {
+            "index": 3,
+            "filename": "sp_003.mp4",
+            "title": "",
+            "segments": [
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.1
+            },
+            "bgm": null,
+            "combo_index": 0,
+            "cycle": 1
+          },
+          {
+            "index": 4,
+            "filename": "sp_004.mp4",
+            "title": "",
+            "segments": [
+              {
+                "role": "body",
+                "material": "body2.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.1
+            },
+            "bgm": null,
+            "combo_index": 1,
+            "cycle": 1
+          },
+          {
+            "index": 5,
+            "filename": "sp_005.mp4",
+            "title": "",
+            "segments": [
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.1
+            },
+            "bgm": null,
+            "combo_index": 0,
+            "cycle": 2
+          }
+        ],
+        "summary": {
+          "count": 5,
+          "distinct_max": 4,
+          "combinations_total": 2,
+          "variant_patterns": 2,
+          "variants_enabled": [
+            "speed"
+          ],
+          "hook_count": 0,
+          "body_count": 2,
+          "ending_count": 0,
+          "bgm_count": 0,
+          "title_count": 0,
+          "aspect": "9:16",
+          "resolution": "480p",
+          "transition": "fade",
+          "transition_duration": 1.6,
+          "title_mode": "none",
+          "warnings": [
+            "「钩子」文件夹里没有视频文件，已忽略该文件夹。",
+            "素材组合与变体合计只能产生 4 条不同成片，当前 5 条中会有重复。建议增加素材，或开启更多变体开关。",
+            "转场时长较长，单条成片节奏会明显变慢。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "single-body-bgm-cycle-and-silent-original-warning",
+      "materials": {
+        "bodies": [
+          "only.mp4"
+        ],
+        "bgm": [
+          "track1.mp3",
+          "track2.mp3"
+        ]
+      },
+      "options": {
+        "count": 2,
+        "aspect": "source",
+        "resolution": "480p",
+        "original_volume": 0.0,
+        "bgm_volume": 0.2,
+        "name_prefix": "solo"
+      },
+      "expect": {
+        "options": {
+          "count": 2,
+          "aspect": "source",
+          "resolution": "480p",
+          "transition": "fade",
+          "transition_duration": 0.5,
+          "title_mode": "none",
+          "titles": [],
+          "bgm": true,
+          "bgm_volume": 0.2,
+          "original_volume": 0.0,
+          "variant_mirror": false,
+          "variant_color": false,
+          "variant_speed": false,
+          "speed_factor": 1.08,
+          "name_prefix": "solo"
+        },
+        "items": [
+          {
+            "index": 1,
+            "filename": "solo_001.mp4",
+            "title": "",
+            "segments": [
+              {
+                "role": "body",
+                "material": "only.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": "track1.mp3",
+            "combo_index": 0,
+            "cycle": 0
+          },
+          {
+            "index": 2,
+            "filename": "solo_002.mp4",
+            "title": "",
+            "segments": [
+              {
+                "role": "body",
+                "material": "only.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": "track2.mp3",
+            "combo_index": 0,
+            "cycle": 1
+          }
+        ],
+        "summary": {
+          "count": 2,
+          "distinct_max": 1,
+          "combinations_total": 1,
+          "variant_patterns": 1,
+          "variants_enabled": [],
+          "hook_count": 0,
+          "body_count": 1,
+          "ending_count": 0,
+          "bgm_count": 2,
+          "title_count": 0,
+          "aspect": "source",
+          "resolution": "480p",
+          "transition": "fade",
+          "transition_duration": 0.5,
+          "title_mode": "none",
+          "warnings": [
+            "素材组合与变体合计只能产生 1 条不同成片，当前 2 条中会有重复。建议增加素材，或开启更多变体开关。",
+            "原声音量为 0，成片只保留配乐。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "titles-cleaned-from-bom-and-blank-lines",
+      "materials": {
+        "bodies": [
+          "body1.mp4"
+        ]
+      },
+      "options": {
+        "count": 2,
+        "title_mode": "subtitle",
+        "titles": [
+          " 标题甲 ",
+          "",
+          "﻿标题乙",
+          "   "
+        ],
+        "name_prefix": "tt"
+      },
+      "expect": {
+        "options": {
+          "count": 2,
+          "aspect": "9:16",
+          "resolution": "1080p",
+          "transition": "fade",
+          "transition_duration": 0.5,
+          "title_mode": "subtitle",
+          "titles": [
+            "标题甲",
+            "标题乙"
+          ],
+          "bgm": false,
+          "bgm_volume": 0.25,
+          "original_volume": 1.0,
+          "variant_mirror": false,
+          "variant_color": false,
+          "variant_speed": false,
+          "speed_factor": 1.08,
+          "name_prefix": "tt"
+        },
+        "items": [
+          {
+            "index": 1,
+            "filename": "tt_001.mp4",
+            "title": "标题甲",
+            "segments": [
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": null,
+            "combo_index": 0,
+            "cycle": 0
+          },
+          {
+            "index": 2,
+            "filename": "tt_002.mp4",
+            "title": "标题乙",
+            "segments": [
+              {
+                "role": "body",
+                "material": "body1.mp4"
+              }
+            ],
+            "variant": {
+              "mirror": false,
+              "color": false,
+              "speed": 1.0
+            },
+            "bgm": null,
+            "combo_index": 0,
+            "cycle": 1
+          }
+        ],
+        "summary": {
+          "count": 2,
+          "distinct_max": 1,
+          "combinations_total": 1,
+          "variant_patterns": 1,
+          "variants_enabled": [],
+          "hook_count": 0,
+          "body_count": 1,
+          "ending_count": 0,
+          "bgm_count": 0,
+          "title_count": 2,
+          "aspect": "9:16",
+          "resolution": "1080p",
+          "transition": "fade",
+          "transition_duration": 0.5,
+          "title_mode": "subtitle",
+          "warnings": [
+            "素材组合与变体合计只能产生 1 条不同成片，当前 2 条中会有重复。建议增加素材，或开启更多变体开关。"
+          ]
+        }
+      }
+    },
+    {
+      "id": "error-empty-title-table",
+      "materials": {
+        "bodies": [
+          "body1.mp4"
+        ]
+      },
+      "options": {
+        "title_mode": "burn",
+        "titles": [
+          "  ",
+          ""
+        ]
+      },
+      "error": {
+        "message_contains": "标题表是空的",
+        "hint_required": true
+      },
+      "expect_error": {
+        "message_contains": "标题表是空的",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "error-speed-factor-one",
+      "materials": {
+        "bodies": [
+          "body1.mp4"
+        ]
+      },
+      "options": {
+        "variant_speed": true,
+        "speed_factor": 1.0
+      },
+      "error": {
+        "message_contains": "变速倍率",
+        "hint_required": true
+      },
+      "expect_error": {
+        "message_contains": "变速倍率",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "error-count-out-of-range",
+      "materials": {
+        "bodies": [
+          "body1.mp4"
+        ]
+      },
+      "options": {
+        "count": 0
+      },
+      "error": {
+        "message_contains": "生成条数",
+        "hint_required": true
+      },
+      "expect_error": {
+        "message_contains": "生成条数",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "error-missing-body-folder",
+      "materials": {
+        "hooks": [
+          "hook1.mp4"
+        ]
+      },
+      "options": {},
+      "error": {
+        "message_contains": "文件夹不存在",
+        "hint_required": true
+      },
+      "expect_error": {
+        "message_contains": "文件夹不存在",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "error-transition-duration-without-transition",
+      "materials": {
+        "bodies": [
+          "body1.mp4"
+        ]
+      },
+      "options": {
+        "transition": "fade",
+        "transition_duration": 0
+      },
+      "error": {
+        "message_contains": "转场时长",
+        "hint_required": true
+      },
+      "expect_error": {
+        "message_contains": "转场时长",
+        "hint_required": true
+      }
+    }
+  ]
+}

@@ -1,11 +1,19 @@
 // MixFleet desktop launcher for Windows.
 //
 // Responsibilities:
-//   - single instance per user session (named mutex; second launch re-opens the UI)
-//   - start the bundled Python app and the bundled Chromium UI window inside one Job Object
+//   - single instance per user session (named mutex; second launch activates the existing UI)
+//   - start the bundled Python app inside one Job Object
+//   - show the local Web UI in a native WebView2 window (default), or fall back to a
+//     system Edge / bundled Chromium `--app` window / default browser (switchable via env)
 //   - data lives in %LOCALAPPDATA%\MixFleet (per-user, works when installed read-only under Program Files)
 //   - import a legacy portable "<install dir>\data" folder on first run without touching the original files
 //   - close everything cleanly when the UI window is closed, or when asked via `--quit`
+//
+// Window / browser policy (all overridable, documented in README):
+//   MIXFLEET_UI_SHELL=webview2|edge|chromium|browser   (default: webview2)
+//   MIXFLEET_WEBVIEW2_MISSING=fallback|prompt          (default: fallback)
+//   MIXFLEET_WINDOW_TITLE / MIXFLEET_APP_USER_MODEL_ID (defaults from brand.json / MixFleet.Desktop.1)
+//   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS / MIXFLEET_WEBVIEW2_BROWSER_ARGS
 package main
 
 import (
@@ -19,48 +27,94 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 	"unsafe"
+
+	webview2 "github.com/jchv/go-webview2"
+	"github.com/jchv/go-webview2/webviewloader"
+	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 )
 
 const (
-	appDisplayName  = "MixFleet"
-	mutexName       = `Local\MixFleet.App.SingleInstance`
-	quitEventName   = `Local\MixFleet.App.Quit`
-	processAccess   = 0x001F0FFF // PROCESS_ALL_ACCESS (AssignProcessToJobObject needs SET_QUOTA + TERMINATE)
-	createNoWindow  = 0x08000000
-	jobKillOnClose  = 0x00002000
-	mbOK            = 0x00000000
-	mbIconError     = 0x00000010
-	mbIconWarning   = 0x00000030
-	mbIconInfo      = 0x00000040
-	logLimitBytes   = 5 * 1024 * 1024
-	maxLogTailLines = 14
+	appDisplayName    = "MixFleet"
+	mutexName         = `Local\MixFleet.App.SingleInstance`
+	quitEventName     = `Local\MixFleet.App.Quit`
+	activateEventName = `Local\MixFleet.App.Activate`
+	defaultWindowName = "MixFleet — 批量混剪 × 多平台多账号发布"
+	defaultAUMID      = "MixFleet.Desktop.1"
+	uiWindowWidth     = 1360
+	uiWindowHeight    = 920
+	processAccess     = 0x001F0FFF // PROCESS_ALL_ACCESS (AssignProcessToJobObject needs SET_QUOTA + TERMINATE)
+	createNoWindow    = 0x08000000
+	jobKillOnClose    = 0x00002000
+	mbOK              = 0x00000000
+	mbIconError       = 0x00000010
+	mbIconWarning     = 0x00000030
+	mbIconInfo        = 0x00000040
+	logLimitBytes     = 5 * 1024 * 1024
+	maxLogTailLines   = 14
+	wmClose           = 0x0010
+	wmSetIcon         = 0x0080
+	iconSmall         = 0
+	iconBig           = 1
+	swShow            = 5
+	swRestore         = 9
+	swpNoZOrder       = 0x0004
+	spiGetWorkArea    = 0x0030
 )
 
 // version is injected with -ldflags "-X main.version=<semver>".
 var version = "0.0.0"
 
 var (
-	kernel32                    = syscall.NewLazyDLL("kernel32.dll")
-	user32                      = syscall.NewLazyDLL("user32.dll")
-	procCreateMutexW            = kernel32.NewProc("CreateMutexW")
-	procReleaseMutex            = kernel32.NewProc("ReleaseMutex")
-	procCreateEventW            = kernel32.NewProc("CreateEventW")
-	procOpenEventW              = kernel32.NewProc("OpenEventW")
-	procSetEvent                = kernel32.NewProc("SetEvent")
-	procCreateJobObjectW        = kernel32.NewProc("CreateJobObjectW")
-	procSetInformationJobObject = kernel32.NewProc("SetInformationJobObject")
-	procAssignProcessToJob      = kernel32.NewProc("AssignProcessToJobObject")
-	procTerminateJobObject      = kernel32.NewProc("TerminateJobObject")
-	procOpenProcess             = kernel32.NewProc("OpenProcess")
-	procWaitForMultipleObjects  = kernel32.NewProc("WaitForMultipleObjects")
-	procMessageBoxW             = user32.NewProc("MessageBoxW")
+	kernel32                         = syscall.NewLazyDLL("kernel32.dll")
+	user32                           = syscall.NewLazyDLL("user32.dll")
+	shell32                          = syscall.NewLazyDLL("shell32.dll")
+	procCreateMutexW                 = kernel32.NewProc("CreateMutexW")
+	procReleaseMutex                 = kernel32.NewProc("ReleaseMutex")
+	procCreateEventW                 = kernel32.NewProc("CreateEventW")
+	procOpenEventW                   = kernel32.NewProc("OpenEventW")
+	procSetEvent                     = kernel32.NewProc("SetEvent")
+	procCreateJobObjectW             = kernel32.NewProc("CreateJobObjectW")
+	procSetInformationJobObject      = kernel32.NewProc("SetInformationJobObject")
+	procAssignProcessToJob           = kernel32.NewProc("AssignProcessToJobObject")
+	procTerminateJobObject           = kernel32.NewProc("TerminateJobObject")
+	procOpenProcess                  = kernel32.NewProc("OpenProcess")
+	procWaitForMultipleObjects       = kernel32.NewProc("WaitForMultipleObjects")
+	procMessageBoxW                  = user32.NewProc("MessageBoxW")
+	procPostMessageW                 = user32.NewProc("PostMessageW")
+	procShowWindow                   = user32.NewProc("ShowWindow")
+	procSetForegroundWindow          = user32.NewProc("SetForegroundWindow")
+	procIsIconic                     = user32.NewProc("IsIconic")
+	procSetWindowPos                 = user32.NewProc("SetWindowPos")
+	procSystemParametersInfoW        = user32.NewProc("SystemParametersInfoW")
+	procSendMessageW                 = user32.NewProc("SendMessageW")
+	procSetClassLongPtrW             = user32.NewProc("SetClassLongPtrW")
+	procDestroyWindow                = user32.NewProc("DestroyWindow")
+	procFindWindowW                  = user32.NewProc("FindWindowW")
+	procExtractIconExW               = shell32.NewProc("ExtractIconExW")
+	procSetCurrentProcessExplicitAUMID = shell32.NewProc("SetCurrentProcessExplicitAppUserModelID")
+	procSetProcessDpiAwarenessContext = user32.NewProc("SetProcessDpiAwarenessContext")
+	// negative-selector constants converted through variables (constant -> uintptr overflow otherwise)
+	gclpHIcon      uintptr
+	gclpHIconSm    uintptr
+	dpiAwareV2Ctx  uintptr
 )
+
+func init() {
+	h := int32(-14) // GCLP_HICON
+	hs := int32(-34) // GCLP_HICONSM
+	ctx := int32(-4) // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+	gclpHIcon = uintptr(h)
+	gclpHIconSm = uintptr(hs)
+	dpiAwareV2Ctx = uintptr(ctx)
+}
 
 // ---------------------------------------------------------------------------- Win32 helpers
 
@@ -96,6 +150,10 @@ type jobExtendedLimitInformation struct {
 
 type jobObject struct {
 	handle syscall.Handle
+}
+
+type rect32 struct {
+	Left, Top, Right, Bottom int32
 }
 
 func newJobObject() (*jobObject, error) {
@@ -175,17 +233,25 @@ func releaseMutex(h syscall.Handle) {
 	}
 }
 
-func createQuitEvent() syscall.Handle {
-	ptr, err := syscall.UTF16PtrFromString(quitEventName)
+func createEvent(name string, manualReset bool) syscall.Handle {
+	ptr, err := syscall.UTF16PtrFromString(name)
 	if err != nil {
 		return 0
 	}
-	r1, _, _ := procCreateEventW.Call(0, 1, 0, uintptr(unsafe.Pointer(ptr)))
+	manual := uintptr(0)
+	if manualReset {
+		manual = 1
+	}
+	r1, _, _ := procCreateEventW.Call(0, manual, 0, uintptr(unsafe.Pointer(ptr)))
 	return syscall.Handle(r1)
 }
 
-func signalQuit() bool {
-	ptr, err := syscall.UTF16PtrFromString(quitEventName)
+func createQuitEvent() syscall.Handle {
+	return createEvent(quitEventName, true)
+}
+
+func signalEvent(name string) bool {
+	ptr, err := syscall.UTF16PtrFromString(name)
 	if err != nil {
 		return false
 	}
@@ -197,6 +263,12 @@ func signalQuit() bool {
 	ok, _, _ := procSetEvent.Call(r1)
 	return ok != 0
 }
+
+func signalQuit() bool { return signalEvent(quitEventName) }
+
+// signalActivate wakes an existing WebView2 launcher so it restores its window.
+// It returns false when the running instance is not a WebView2 shell.
+func signalActivate() bool { return signalEvent(activateEventName) }
 
 // waitAny waits up to ms milliseconds; returns the signaled index (or -1 on timeout/failure).
 func waitAny(handles []syscall.Handle, ms uint32) int {
@@ -218,6 +290,92 @@ func messageBox(title, text string, flags uintptr) {
 		return
 	}
 	procMessageBoxW.Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), flags)
+}
+
+func setProcessIdentity(aumid string) {
+	procSetProcessDpiAwarenessContext.Call(dpiAwareV2Ctx)
+	if ptr, err := syscall.UTF16PtrFromString(aumid); err == nil {
+		procSetCurrentProcessExplicitAUMID.Call(uintptr(unsafe.Pointer(ptr)))
+	}
+}
+
+func postWindowClose(hwnd uintptr) {
+	if hwnd != 0 {
+		procPostMessageW.Call(hwnd, wmClose, 0, 0)
+	}
+}
+
+func showAndForeground(hwnd uintptr) {
+	if hwnd == 0 {
+		return
+	}
+	iconic, _, _ := procIsIconic.Call(hwnd)
+	if iconic != 0 {
+		procShowWindow.Call(hwnd, swRestore)
+	} else {
+		procShowWindow.Call(hwnd, swShow)
+	}
+	procSetForegroundWindow.Call(hwnd)
+}
+
+// setWindowIcons extracts the MixFleet icon from our own exe and applies it as
+// both the window icons (WM_SETICON) and the class icons (taskbar / Alt+Tab).
+func setWindowIcons(hwnd uintptr, exe string) bool {
+	exePtr, err := syscall.UTF16PtrFromString(exe)
+	if err != nil {
+		return false
+	}
+	var big, small uintptr
+	n, _, _ := procExtractIconExW.Call(uintptr(unsafe.Pointer(exePtr)), 0, uintptr(unsafe.Pointer(&big)), uintptr(unsafe.Pointer(&small)), 1)
+	if n == 0 {
+		return false
+	}
+	ok := false
+	if small != 0 {
+		procSendMessageW.Call(hwnd, wmSetIcon, iconSmall, small)
+		procSetClassLongPtrW.Call(hwnd, gclpHIconSm, small)
+		ok = true
+	}
+	if big != 0 {
+		procSendMessageW.Call(hwnd, wmSetIcon, iconBig, big)
+		procSetClassLongPtrW.Call(hwnd, gclpHIcon, big)
+		ok = true
+	}
+	return ok
+}
+
+// styleWindow sizes the window to 1360x920 (clamped to the work area) and centers it.
+func styleWindow(hwnd uintptr, width, height int) {
+	if hwnd == 0 {
+		return
+	}
+	var work rect32
+	ok, _, _ := procSystemParametersInfoW.Call(spiGetWorkArea, 0, uintptr(unsafe.Pointer(&work)), 0)
+	w, h := width, height
+	x, y := 120, 80
+	if ok != 0 && work.Right > work.Left && work.Bottom > work.Top {
+		aw := int(work.Right - work.Left)
+		ah := int(work.Bottom - work.Top)
+		if w > aw-24 {
+			w = aw - 24
+		}
+		if h > ah-24 {
+			h = ah - 24
+		}
+		x = int(work.Left) + (aw-w)/2
+		y = int(work.Top) + (ah-h)/2
+	}
+	procSetWindowPos.Call(hwnd, 0, uintptr(x), uintptr(y), uintptr(w), uintptr(h), swpNoZOrder)
+}
+
+func findWindowByTitle(class, title string) uintptr {
+	c, err1 := syscall.UTF16PtrFromString(class)
+	t, err2 := syscall.UTF16PtrFromString(title)
+	if err1 != nil || err2 != nil {
+		return 0
+	}
+	r1, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(c)), uintptr(unsafe.Pointer(t)))
+	return r1
 }
 
 // ---------------------------------------------------------------------------- logging
@@ -283,15 +441,18 @@ type readyInfo struct {
 }
 
 type runtimeInfo struct {
-	URL         string `json:"url"`
-	Port        int    `json:"port"`
-	PythonPID   int    `json:"python_pid"`
-	UIPID       int    `json:"ui_pid,omitempty"`
-	LauncherPID int    `json:"launcher_pid"`
-	Version     string `json:"version"`
-	DataDir     string `json:"data_dir"`
-	StartedAt   string `json:"started_at"`
-	Launcher    string `json:"launcher"`
+	URL            string `json:"url"`
+	Port           int    `json:"port"`
+	PythonPID      int    `json:"python_pid"`
+	UIPID          int    `json:"ui_pid,omitempty"`
+	LauncherPID    int    `json:"launcher_pid"`
+	Version        string `json:"version"`
+	DataDir        string `json:"data_dir"`
+	StartedAt      string `json:"started_at"`
+	Launcher       string `json:"launcher"`
+	UIShell        string `json:"ui_shell,omitempty"`
+	WindowTitle    string `json:"window_title,omitempty"`
+	AppUserModelID string `json:"app_user_model_id,omitempty"`
 }
 
 func parseArgs(args []string) options {
@@ -412,8 +573,19 @@ func fileExists(path string) bool {
 	return err == nil && !st.IsDir()
 }
 
-func findChromium(appDir string) string {
+// shimMarkerPath marks runtime/chromium as an external-shim layout instead of a
+// real bundled browser (so it is never launched as a UI window).
+func shimMarkerPath(appDir string) string {
+	return filepath.Join(appDir, "runtime", "chromium", ".mixfleet-shim")
+}
+
+// findBundledChromium returns a real Chromium/Chrome-for-Testing shipped with the app.
+func findBundledChromium(appDir string) string {
+	if fileExists(shimMarkerPath(appDir)) {
+		return ""
+	}
 	for _, rel := range []string{
+		filepath.Join("runtime", "chromium", "chromium-1208", "chrome-win64", "chrome.exe"),
 		filepath.Join("runtime", "chromium", "chrome-win64", "chrome.exe"),
 		filepath.Join("runtime", "chromium", "chrome-win", "chrome.exe"),
 	} {
@@ -425,7 +597,98 @@ func findChromium(appDir string) string {
 	return ""
 }
 
-func chromiumArgs(url, profile string) []string {
+// findEdge locates the system Microsoft Edge (present on Windows 10/11).
+func findEdge() string {
+	if v := strings.Trim(strings.TrimSpace(os.Getenv("MIXFLEET_EDGE")), `"`); v != "" && fileExists(v) {
+		return v
+	}
+	for _, root := range []registry.Key{registry.LOCAL_MACHINE, registry.CURRENT_USER} {
+		k, err := registry.OpenKey(root, `Software\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe`, registry.QUERY_VALUE)
+		if err != nil {
+			continue
+		}
+		val, _, verr := k.GetStringValue("")
+		_ = k.Close()
+		if verr == nil {
+			val = strings.Trim(strings.TrimSpace(val), `"`)
+			if fileExists(val) {
+				return val
+			}
+		}
+	}
+	for _, base := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles"), os.Getenv("LOCALAPPDATA")} {
+		if base == "" {
+			continue
+		}
+		candidate := filepath.Join(base, "Microsoft", "Edge", "Application", "msedge.exe")
+		if fileExists(candidate) {
+			return candidate
+		}
+	}
+	if p, err := exec.LookPath("msedge.exe"); err == nil {
+		return p
+	}
+	return ""
+}
+
+func webview2Version() string {
+	v, err := webviewloader.GetInstalledVersion()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(v)
+}
+
+// prepareWebView2Env forwards optional extra browser flags to WebView2. In the
+// non-interactive automation sandbox the runtime needs --no-sandbox to render;
+// normal desktop launches keep the default sandbox.
+func prepareWebView2Env() {
+	if strings.TrimSpace(os.Getenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS")) != "" {
+		return
+	}
+	args := strings.TrimSpace(os.Getenv("MIXFLEET_WEBVIEW2_BROWSER_ARGS"))
+	if args == "" && os.Getenv("SANDBOX_CENTER_IPC_ADDRESS") != "" {
+		args = "--no-sandbox"
+	}
+	if args != "" {
+		_ = os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", args)
+	}
+}
+
+type brandFile struct {
+	ProjectName string `json:"project_name"`
+	Tagline     string `json:"tagline"`
+}
+
+// windowTitleFor resolves the UI window title: env override > brand.json > built-in default.
+func windowTitleFor(appDir string) string {
+	if v := strings.TrimSpace(os.Getenv("MIXFLEET_WINDOW_TITLE")); v != "" {
+		return v
+	}
+	if data, err := os.ReadFile(filepath.Join(appDir, "brand.json")); err == nil {
+		var b brandFile
+		if json.Unmarshal(data, &b) == nil {
+			name := strings.TrimSpace(b.ProjectName)
+			tag := strings.TrimSpace(b.Tagline)
+			if name != "" && tag != "" {
+				return name + " — " + tag
+			}
+			if name != "" {
+				return name
+			}
+		}
+	}
+	return defaultWindowName
+}
+
+func appUserModelID() string {
+	if v := strings.TrimSpace(os.Getenv("MIXFLEET_APP_USER_MODEL_ID")); v != "" {
+		return v
+	}
+	return defaultAUMID
+}
+
+func browserArgs(url, profile string) []string {
 	return []string{
 		"--app=" + url,
 		"--user-data-dir=" + profile,
@@ -437,15 +700,65 @@ func chromiumArgs(url, profile string) []string {
 	}
 }
 
-func openWindowDetached(chromium, url, profile string) {
-	_ = os.MkdirAll(profile, 0o755)
-	if chromium != "" {
-		cmd := exec.Command(chromium, chromiumArgs(url, profile)...)
-		_ = cmd.Start()
-		go func() { _ = cmd.Wait() }()
-		return
+// decideUIShell resolves which window shell to use and applies the documented
+// fallback policy for missing WebView2 / Edge / bundled Chromium.
+func decideUIShell(appDir string, log *logger) (string, string) {
+	requested := strings.ToLower(strings.TrimSpace(os.Getenv("MIXFLEET_UI_SHELL")))
+	if requested == "" {
+		requested = "webview2"
 	}
-	_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+	switch requested {
+	case "webview2", "edge", "chromium", "browser":
+	default:
+		log.printf("unknown MIXFLEET_UI_SHELL=%q; using webview2", requested)
+		requested = "webview2"
+	}
+	switch requested {
+	case "webview2":
+		if v := webview2Version(); v != "" {
+			return "webview2", "version=" + v
+		}
+		policy := strings.ToLower(strings.TrimSpace(os.Getenv("MIXFLEET_WEBVIEW2_MISSING")))
+		log.printf("webview2 runtime not detected (MIXFLEET_WEBVIEW2_MISSING=%s)", policy)
+		if policy == "prompt" {
+			messageBox(appDisplayName,
+				"未检测到 Microsoft Edge WebView2 运行时。\n\n将先用系统 Microsoft Edge 应用窗口打开 MixFleet 界面；\n如需原生窗口，请安装 WebView2 Evergreen Runtime：\nhttps://go.microsoft.com/fwlink/p/?LinkId=2124703",
+				mbIconWarning|mbOK)
+		}
+		if edge := findEdge(); edge != "" {
+			return "edge", "webview2-missing fallback=edge"
+		}
+		if c := findBundledChromium(appDir); c != "" {
+			return "chromium", "webview2-missing fallback=chromium"
+		}
+		return "browser", "webview2-missing fallback=browser"
+	case "edge":
+		if edge := findEdge(); edge != "" {
+			return "edge", edge
+		}
+		log.printf("edge requested but not found; trying webview2/chromium/browser")
+		if v := webview2Version(); v != "" {
+			return "webview2", "edge-missing fallback=webview2 " + v
+		}
+		if c := findBundledChromium(appDir); c != "" {
+			return "chromium", "edge-missing fallback=chromium"
+		}
+		return "browser", "edge-missing fallback=browser"
+	case "chromium":
+		if c := findBundledChromium(appDir); c != "" {
+			return "chromium", c
+		}
+		log.printf("chromium requested but not bundled; trying webview2/edge/browser")
+		if v := webview2Version(); v != "" {
+			return "webview2", "chromium-missing fallback=webview2 " + v
+		}
+		if edge := findEdge(); edge != "" {
+			return "edge", "chromium-missing fallback=edge"
+		}
+		return "browser", "chromium-missing fallback=browser"
+	default:
+		return "browser", "requested"
+	}
 }
 
 func resolveDataDir(flagValue string) string {
@@ -491,7 +804,7 @@ func migrateLegacyData(appDir, dataDir string, log *logger) {
 	if !fileExists(filepath.Join(legacy, "state.json")) && !fileExists(filepath.Join(legacy, "settings.json")) {
 		return
 	}
-	skipDirs := map[string]bool{"work": true, "chromium-profile": true, "logs": true, "run": true}
+	skipDirs := map[string]bool{"work": true, "chromium-profile": true, "logs": true, "run": true, "webview2-profile": true, "edge-profile": true}
 	var files int
 	var total int64
 	_ = filepath.Walk(legacy, func(path string, info os.FileInfo, err error) error {
@@ -530,10 +843,10 @@ func migrateLegacyData(appDir, dataDir string, log *logger) {
 	if files > 0 {
 		log.printf("migrated legacy data from %s: files=%d bytes=%d", legacy, files, total)
 		_ = writeJSONAtomic(filepath.Join(dataDir, "migration.json"), map[string]interface{}{
-			"source":     legacy,
+			"source":      legacy,
 			"migrated_at": time.Now().Format(time.RFC3339),
-			"files":      files,
-			"bytes":      total,
+			"files":       files,
+			"bytes":       total,
 		})
 	}
 }
@@ -563,6 +876,235 @@ func killTreeFallback(pid int) {
 	cmd := exec.Command("taskkill", "/F", "/T", "/PID", strconv.Itoa(pid))
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWindow}
 	_ = cmd.Run()
+}
+
+// webview2ChildPIDs lists direct msedgewebview2.exe children of this launcher
+// (the root WebView2 browser process; helpers are its descendants).
+func webview2ChildPIDs() []int {
+	snap, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return nil
+	}
+	defer windows.CloseHandle(snap)
+	var pids []int
+	var entry windows.ProcessEntry32
+	entry.Size = uint32(unsafe.Sizeof(entry))
+	for err := windows.Process32First(snap, &entry); err == nil; err = windows.Process32Next(snap, &entry) {
+		name := windows.UTF16ToString(entry.ExeFile[:])
+		if entry.ParentProcessID == uint32(os.Getpid()) && strings.EqualFold(name, "msedgewebview2.exe") {
+			pids = append(pids, int(entry.ProcessID))
+		}
+	}
+	return pids
+}
+
+// reapWebView2Children gives the WebView2 runtime a short moment to shut its
+// browser process tree down after the window closes, then terminates it so the
+// launcher never leaves msedgewebview2.exe behind.
+func reapWebView2Children(log *logger) {
+	pids := webview2ChildPIDs()
+	if len(pids) == 0 {
+		return
+	}
+	deadline := time.Now().Add(1200 * time.Millisecond)
+	for time.Now().Before(deadline) {
+		time.Sleep(80 * time.Millisecond)
+		pids = webview2ChildPIDs()
+		if len(pids) == 0 {
+			return
+		}
+	}
+	for _, pid := range pids {
+		log.printf("webview2 child still running after window close; terminating pid=%d", pid)
+		killTreeFallback(pid)
+	}
+	for i := 0; i < 15; i++ {
+		if len(webview2ChildPIDs()) == 0 {
+			break
+		}
+		time.Sleep(80 * time.Millisecond)
+	}
+}
+
+// ---------------------------------------------------------------------------- WebView2 shell
+
+type webviewUI struct {
+	exe    string
+	url    string
+	title  string
+	log    *logger
+	hwnd   uintptr
+	exited chan struct{}
+}
+
+// startWebView2UI creates the native window on a dedicated locked OS thread and
+// runs its message loop there. It returns (nil, false) when WebView2 could not
+// be initialized so the caller can fall back to another shell.
+func startWebView2UI(exe, url, dataDir, title string, log *logger) (*webviewUI, bool) {
+	ui := &webviewUI{exe: exe, url: url, title: title, log: log, exited: make(chan struct{})}
+	created := make(chan bool, 1)
+	go func() {
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+		profile := filepath.Join(dataDir, "webview2-profile")
+		_ = os.MkdirAll(profile, 0o755)
+		w := webview2.NewWithOptions(webview2.WebViewOptions{
+			Debug:    false,
+			DataPath: profile,
+			WindowOptions: webview2.WindowOptions{
+				Title:  title,
+				Width:  uiWindowWidth,
+				Height: uiWindowHeight,
+				Center: true,
+				IconId: 1,
+			},
+		})
+		if w == nil {
+			// The library may have created and shown the window before Embed failed;
+			// destroy it on this (owning) thread so nothing blank is left behind.
+			if hw := findWindowByTitle("webview", title); hw != 0 {
+				procDestroyWindow.Call(hw)
+			}
+			log.printf("webview2 init failed (profile=%s)", profile)
+			created <- false
+			close(ui.exited)
+			return
+		}
+		hwnd := uintptr(w.Window())
+		ui.hwnd = hwnd
+		if !setWindowIcons(hwnd, exe) {
+			log.printf("webview2: icon resource not applied")
+		}
+		styleWindow(hwnd, uiWindowWidth, uiWindowHeight)
+		w.Navigate(url)
+		log.printf("webview2 window created hwnd=0x%x profile=%s url=%s", hwnd, profile, url)
+		created <- true
+		w.Run()
+		log.printf("webview2 window closed")
+		close(ui.exited)
+	}()
+	if !<-created {
+		return nil, false
+	}
+	return ui, true
+}
+
+func waitExited(ch <-chan struct{}, timeout time.Duration) bool {
+	select {
+	case <-ch:
+		return true
+	case <-time.After(timeout):
+		return false
+	}
+}
+
+// waitForWebView2 waits for user close, --quit, python exit or an activation request.
+func waitForWebView2(w *webviewUI, quitEvent, pyHandle, activateEvent syscall.Handle, log *logger) string {
+	handles := make([]syscall.Handle, 0, 3)
+	names := make([]string, 0, 3)
+	if quitEvent != 0 {
+		handles = append(handles, quitEvent)
+		names = append(names, "quit")
+	}
+	if pyHandle != 0 {
+		handles = append(handles, pyHandle)
+		names = append(names, "python")
+	}
+	if activateEvent != 0 {
+		handles = append(handles, activateEvent)
+		names = append(names, "activate")
+	}
+	for {
+		select {
+		case <-w.exited:
+			return "ui-closed"
+		default:
+		}
+		idx := waitAny(handles, 80)
+		if idx < 0 {
+			continue
+		}
+		switch names[idx] {
+		case "activate":
+			log.printf("activate request: restoring webview2 window")
+			showAndForeground(w.hwnd)
+		case "quit":
+			log.printf("quit signal received while webview2 ui open; closing window")
+			postWindowClose(w.hwnd)
+			if !waitExited(w.exited, 4*time.Second) {
+				log.printf("webview2 window did not close within 4s after quit")
+			}
+			return "quit-signal"
+		case "python":
+			log.printf("python exited while webview2 ui open; closing window")
+			postWindowClose(w.hwnd)
+			if !waitExited(w.exited, 4*time.Second) {
+				log.printf("webview2 window did not close within 4s after python exit")
+			}
+			return "python-exited"
+		}
+	}
+}
+
+// launchExternalUI opens the app window using a system Edge / bundled Chromium
+// `--app` window, falling back to the default browser. Returns the child handle
+// (0 when the shell ran in-process via the default browser) and the shell used.
+func launchExternalUI(shell, appDir, dataDir, url string, log *logger) (syscall.Handle, int, string) {
+	var exe, profile, label string
+	switch shell {
+	case "chromium":
+		exe = findBundledChromium(appDir)
+		profile = filepath.Join(dataDir, "chromium-profile")
+		label = "chromium"
+	case "edge":
+		exe = findEdge()
+		profile = filepath.Join(dataDir, "edge-profile")
+		label = "edge"
+	}
+	if exe != "" {
+		_ = os.MkdirAll(profile, 0o755)
+		cmd := exec.Command(exe, browserArgs(url, profile)...)
+		cmd.Dir = appDir
+		tUI := time.Now()
+		if err := cmd.Start(); err == nil {
+			h, oerr := openOwnedProcess(cmd.Process.Pid)
+			if oerr != nil {
+				log.printf("warning: cannot open ui process handle: %v", oerr)
+				h = 0
+			}
+			go func() { _ = cmd.Wait() }()
+			log.printf("ui started shell=%s pid=%d exe=%s launch_ms=%d", label, cmd.Process.Pid, exe, time.Since(tUI).Milliseconds())
+			return h, cmd.Process.Pid, label
+		} else {
+			log.printf("ui shell=%s start failed: %v", label, err)
+		}
+	}
+	_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+	log.printf("ui fallback: default browser")
+	return 0, 0, "browser"
+}
+
+// reopenWindow is used by a second launch to re-open the UI when the running
+// instance has no WebView2 activation event (edge/chromium/browser shell).
+func reopenWindow(appDir, dataDir, url string) {
+	shell := strings.ToLower(strings.TrimSpace(os.Getenv("MIXFLEET_UI_SHELL")))
+	if shell == "" {
+		shell = "edge"
+	}
+	if shell == "chromium" || shell == "browser" {
+		launchExternalUI(shell, appDir, dataDir, url, &logger{})
+		return
+	}
+	// default / edge / webview2 fallback: prefer edge, then chromium, else default browser
+	if edge := findEdge(); edge != "" {
+		launchExternalUI("edge", appDir, dataDir, url, &logger{})
+		return
+	}
+	if c := findBundledChromium(appDir); c != "" {
+		launchExternalUI("chromium", appDir, dataDir, url, &logger{})
+		return
+	}
+	launchExternalUI("browser", appDir, dataDir, url, &logger{})
 }
 
 // ---------------------------------------------------------------------------- main flow
@@ -600,6 +1142,9 @@ func run() int {
 	runtimePath := filepath.Join(dataDir, "runtime.json")
 	readyPath := filepath.Join(runDir, "app-ready.json")
 
+	aumid := appUserModelID()
+	setProcessIdentity(aumid)
+
 	mutex, alreadyRunning, err := createMutex(mutexName)
 	if err != nil {
 		messageBox(appDisplayName, "无法创建单实例锁："+err.Error(), mbIconError)
@@ -609,7 +1154,10 @@ func run() int {
 		rt := readRuntimeInfo(runtimePath)
 		if rt != nil && healthOK(rt.URL) {
 			if !opts.noWindow {
-				openWindowDetached(findChromium(appDir), rt.URL, filepath.Join(dataDir, "chromium-profile"))
+				if signalActivate() {
+					return 0
+				}
+				reopenWindow(appDir, dataDir, rt.URL)
 			}
 			return 0
 		}
@@ -763,83 +1311,101 @@ waitReady:
 	}
 	_ = writeJSONAtomic(runtimePath, rt)
 
-	// UI window (owned by this launcher, part of the same job).
-	profile := filepath.Join(dataDir, "chromium-profile")
+	// ------------------------------------------------------------------ UI window
+	uiTitle := windowTitleFor(appDir)
 	var uiHandle syscall.Handle
-	uiLaunched := false
+	var wv *webviewUI
+	var reason string
+
 	if !opts.noWindow {
-		chromium := findChromium(appDir)
-		if chromium != "" {
-			_ = os.MkdirAll(profile, 0o755)
-			uiCmd := exec.Command(chromium, chromiumArgs(ready.URL, profile)...)
-			uiCmd.Dir = appDir
-			tUI := time.Now()
-			if uiCmd.Start() == nil {
-				uiLaunched = true
-				if h, oerr := openOwnedProcess(uiCmd.Process.Pid); oerr == nil {
-					uiHandle = h
-					if jobAssigned {
-						if aerr := job.add(h); aerr != nil {
-							log.printf("warning: cannot assign chromium to job: %v", aerr)
-						}
-					}
-				} else {
-					log.printf("warning: cannot open chromium process handle: %v", oerr)
-				}
-				rt.UIPID = uiCmd.Process.Pid
+		prepareWebView2Env()
+		shell, detail := decideUIShell(appDir, log)
+		log.printf("ui shell=%s (%s) title=%q aumid=%s", shell, detail, uiTitle, aumid)
+
+		if shell == "webview2" {
+			activateEvent := createEvent(activateEventName, false)
+			if activateEvent != 0 {
+				defer syscall.CloseHandle(activateEvent)
+			}
+			if w, ok := startWebView2UI(exePath, ready.URL, dataDir, uiTitle, log); ok {
+				wv = w
+				rt.UIPID = os.Getpid()
+				rt.UIShell = "webview2"
+				rt.WindowTitle = uiTitle
+				rt.AppUserModelID = aumid
 				_ = writeJSONAtomic(runtimePath, rt)
-				go func() { _ = uiCmd.Wait() }()
-				log.printf("ui started pid=%d chromium=%s launch_ms=%d", uiCmd.Process.Pid, chromium, time.Since(tUI).Milliseconds())
+				reason = waitForWebView2(wv, quitEvent, pyHandle, activateEvent, log)
 			} else {
-				log.printf("chromium start failed: %v; falling back to default browser", uiCmd.Err)
+				log.printf("webview2 creation failed; falling back to edge/chromium/browser shell")
+				if findEdge() != "" {
+					shell = "edge"
+				} else if findBundledChromium(appDir) != "" {
+					shell = "chromium"
+				} else {
+					shell = "browser"
+				}
 			}
 		}
-		if !uiLaunched {
-			_ = exec.Command("rundll32", "url.dll,FileProtocolHandler", ready.URL).Start()
-			log.printf("ui fallback: default browser")
+
+		if wv == nil {
+			h, uiPID, used := launchExternalUI(shell, appDir, dataDir, ready.URL, log)
+			uiHandle = h
+			if uiHandle != 0 && jobAssigned {
+				if aerr := job.add(uiHandle); aerr != nil {
+					log.printf("warning: cannot assign ui to job: %v", aerr)
+				}
+			}
+			rt.UIPID = uiPID
+			rt.UIShell = used
+			if used != "browser" {
+				rt.WindowTitle = uiTitle
+			}
+			_ = writeJSONAtomic(runtimePath, rt)
 		}
 	}
 
-	// Wait for: quit signal / python exit / UI window closed.
-	handles := make([]syscall.Handle, 0, 3)
-	indexOf := map[string]int{}
-	if quitEvent != 0 {
-		indexOf["quit"] = len(handles)
-		handles = append(handles, quitEvent)
-	}
-	if pyHandle != 0 {
-		indexOf["python"] = len(handles)
-		handles = append(handles, pyHandle)
-	}
-	if uiHandle != 0 {
-		indexOf["ui"] = len(handles)
-		handles = append(handles, uiHandle)
-	}
-	reason := "unknown"
-	for {
-		idx := waitAny(handles, 500)
-		if idx < 0 {
-			continue
+	// Wait for: quit signal / python exit / UI window closed (external shells + --no-window).
+	if wv == nil {
+		handles := make([]syscall.Handle, 0, 3)
+		indexOf := map[string]int{}
+		if quitEvent != 0 {
+			indexOf["quit"] = len(handles)
+			handles = append(handles, quitEvent)
 		}
-		matched := ""
-		for name, i := range indexOf {
-			if i == idx {
-				matched = name
+		if pyHandle != 0 {
+			indexOf["python"] = len(handles)
+			handles = append(handles, pyHandle)
+		}
+		if uiHandle != 0 {
+			indexOf["ui"] = len(handles)
+			handles = append(handles, uiHandle)
+		}
+		reason = "unknown"
+		for {
+			idx := waitAny(handles, 500)
+			if idx < 0 {
+				continue
 			}
+			matched := ""
+			for name, i := range indexOf {
+				if i == idx {
+					matched = name
+				}
+			}
+			switch matched {
+			case "quit":
+				reason = "quit-signal"
+			case "python":
+				reason = "python-exited"
+			case "ui":
+				reason = "ui-closed"
+			default:
+				continue
+			}
+			break
 		}
-		switch matched {
-		case "quit":
-			reason = "quit-signal"
-		case "python":
-			reason = "python-exited"
-		case "ui":
-			reason = "ui-closed"
-		default:
-			continue
-		}
-		break
 	}
-	log.printf("shutdown reason=%s uptime_ms=%d", reason, time.Since(started).Milliseconds())
+	log.printf("shutdown reason=%s uptime_ms=%d ui_shell=%s", reason, time.Since(started).Milliseconds(), rt.UIShell)
 
 	exitCode := 0
 	if reason == "python-exited" {
@@ -886,6 +1452,7 @@ waitReady:
 	if pyHandle != 0 {
 		syscall.CloseHandle(pyHandle)
 	}
+	reapWebView2Children(log)
 	_ = os.Remove(runtimePath)
 	_ = os.Remove(readyPath)
 	log.printf("launcher exit code=%d total_ms=%d logs=%s", exitCode, time.Since(started).Milliseconds(), filepath.Join(logsDir, "launcher.log"))

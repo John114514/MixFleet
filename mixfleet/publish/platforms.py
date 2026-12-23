@@ -1,12 +1,20 @@
-"""Platform adapters: thin capability declarations + command/argument mapping for `sau`."""
+"""Platform adapters: thin capability declarations + command/argument mapping for `sau`.
+
+Issue #14: platform metadata, alias/field/schedule validation and tag parsing are
+owned by the Rust shared core (``publish.platforms`` / ``publish.platform`` /
+``publish.validate_alias`` / ``publish.validate_fields`` /
+``publish.validate_schedule`` / ``publish.parse_tags``). This module keeps the
+desktop-facing ``PlatformSpec`` dataclass, the ``PublishValidationError`` domain
+error, and the ``sau`` CLI argument mapping (the desktop publish engine adapter).
+"""
 from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any
 
-from ..util import unique_preserve
+from ..adapters.core_ffi import CoreCallError, call_core
 
 
 class PublishValidationError(ValueError):
@@ -30,53 +38,31 @@ class PlatformSpec:
     description: str = ""
 
 
-PLATFORM_LIST: list[PlatformSpec] = [
-    PlatformSpec(
-        key="douyin",
-        name="抖音",
-        sau="douyin",
-        role="primary",
-        supports_schedule=True,
-        description="抖音创作者中心，支持视频定时发布。",
-    ),
-    PlatformSpec(
-        key="xiaohongshu",
-        name="小红书",
-        sau="xiaohongshu",
-        role="primary",
-        supports_schedule=True,
-        title_max=20,
-        tags_max=10,
-        description="小红书创作服务平台，标题最多 20 字、话题最多 10 个。",
-    ),
-    PlatformSpec(
-        key="tencent",
-        name="视频号",
-        sau="tencent",
-        role="primary",
-        supports_schedule=True,
-        description="微信视频号，支持定时发布；若入口异常可改用快手 / 百家号。",
-    ),
-    PlatformSpec(
-        key="kuaishou",
-        name="快手",
-        sau="kuaishou",
-        role="fallback",
-        supports_schedule=True,
-        description="快手创作者平台（备用平台），支持定时发布。",
-    ),
-    PlatformSpec(
-        key="baijiahao",
-        name="百家号",
-        sau="baijiahao",
-        role="fallback",
-        supports_schedule=False,
-        description="百家号（备用平台），暂不支持定时发布。",
-    ),
-]
+def _raise_publish_error(error: CoreCallError) -> None:
+    if error.code in ("publish_validation_error", "validation_error"):
+        raise PublishValidationError(error.message, error.hint) from error
+    raise error
+
+
+def _spec_from_json(data: dict[str, Any]) -> PlatformSpec:
+    return PlatformSpec(
+        key=str(data.get("key", "")),
+        name=str(data.get("name", "")),
+        sau=str(data.get("sau", "")),
+        role=str(data.get("role", "")),
+        supports_schedule=bool(data.get("supports_schedule", False)),
+        title_max=data.get("title_max"),
+        tags_max=data.get("tags_max"),
+        schedule_min_hours=float(data.get("schedule_min_hours", 2.0)),
+        schedule_max_days=float(data.get("schedule_max_days", 14.0)),
+        description=str(data.get("description", "")),
+    )
+
+
+# Platform capability table is served by the shared core (`publish.platforms`).
+PLATFORM_LIST: list[PlatformSpec] = [_spec_from_json(item) for item in call_core("publish.platforms")]
 
 PLATFORMS: dict[str, PlatformSpec] = {p.key: p for p in PLATFORM_LIST}
-_ALIAS_BAD_RE = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 
 
 def get_platform(key: str) -> PlatformSpec:
@@ -91,18 +77,11 @@ def platforms_public() -> list[dict[str, Any]]:
 
 
 def validate_alias(platform: str, alias: str) -> str:
-    platform_name = get_platform(platform).name
-    alias = (alias or "").strip()
-    if not alias:
-        raise PublishValidationError("请填写账号别名。", "别名只保存在本机，用来区分同一平台的不同账号，例如「主号」「小号 A」。")
-    if len(alias) > 30:
-        raise PublishValidationError("账号别名最多 30 个字符。")
-    if _ALIAS_BAD_RE.search(alias) or alias in (".", "..") or alias.startswith("."):
-        raise PublishValidationError(
-            "账号别名不能包含 \\ / : * ? \" < > | 等特殊字符，也不能以点开头。",
-            "建议使用中文、字母、数字和短横线，例如「主号-穿搭」。",
-        )
-    return alias
+    try:
+        return str(call_core("publish.validate_alias", {"platform": str(platform), "alias": alias or ""}))
+    except CoreCallError as error:
+        _raise_publish_error(error)
+        raise  # pragma: no cover
 
 
 def sau_account_name(platform: str, alias: str) -> str:
@@ -111,37 +90,28 @@ def sau_account_name(platform: str, alias: str) -> str:
 
 
 def parse_tags(raw: Any) -> list[str]:
-    if raw is None:
-        return []
-    if isinstance(raw, (list, tuple)):
-        items = [str(x) for x in raw]
-    else:
-        items = re.split(r"[,，\s]+", str(raw))
-    cleaned: list[str] = []
-    for item in items:
-        tag = item.strip().lstrip("#").strip()
-        if tag:
-            cleaned.append(tag)
-    return unique_preserve(cleaned)
+    if isinstance(raw, tuple):
+        raw = list(raw)
+    try:
+        result = call_core("publish.parse_tags", {"raw": raw})
+    except CoreCallError as error:
+        _raise_publish_error(error)
+        raise  # pragma: no cover
+    return [str(tag) for tag in (result or [])]
 
 
 def validate_publish_fields(spec: PlatformSpec, title: Any, desc: Any, tags: Any) -> tuple[str, str, list[str]]:
-    title_s = str(title or "").strip()
-    desc_s = str(desc or "").strip()
-    tag_list = parse_tags(tags)
-    if not title_s:
-        raise PublishValidationError(f"请填写发布到「{spec.name}」的标题。", "标题必填；可以先在混剪任务里配置标题表，成片会自动带上标题。")
-    if spec.title_max and len(title_s) > spec.title_max:
-        raise PublishValidationError(
-            f"「{spec.name}」标题最多 {spec.title_max} 个字符，当前 {len(title_s)} 个。",
-            "请精简标题后重试（平台会截断超长标题，这里直接拦截以免发布后不一致）。",
+    if isinstance(tags, tuple):
+        tags = list(tags)
+    try:
+        result = call_core(
+            "publish.validate_fields",
+            {"platform": spec.key, "title": title, "desc": desc, "tags": tags},
         )
-    if spec.tags_max and len(tag_list) > spec.tags_max:
-        raise PublishValidationError(
-            f"「{spec.name}」话题标签最多 {spec.tags_max} 个，当前 {len(tag_list)} 个。",
-            "请删减部分话题标签后重试。",
-        )
-    return title_s, desc_s, tag_list
+    except CoreCallError as error:
+        _raise_publish_error(error)
+        raise  # pragma: no cover
+    return str(result.get("title", "")), str(result.get("desc", "")), [str(t) for t in result.get("tags", [])]
 
 
 def normalize_schedule_text(value: Any) -> str:
@@ -155,33 +125,17 @@ def normalize_schedule_text(value: Any) -> str:
 
 
 def validate_schedule(spec: PlatformSpec, value: Any, now: datetime) -> str:
-    """Returns normalized 'YYYY-MM-DD HH:MM' or '' for immediate publish."""
-    text = normalize_schedule_text(value)
-    if not text:
-        return ""
-    if not spec.supports_schedule:
-        raise PublishValidationError(
-            f"「{spec.name}」暂不支持定时发布。",
-            "请清空定时时间改为立即发布，或改选抖音 / 小红书 / 视频号 / 快手。",
-        )
+    """Returns normalized 'YYYY-MM-DD HH:MM' or '' for immediate publish (``publish.validate_schedule``)."""
+    wall_now = now.replace(tzinfo=None) if now.tzinfo is not None else now
     try:
-        when = datetime.strptime(text, "%Y-%m-%d %H:%M")
-    except ValueError as exc:
-        raise PublishValidationError("定时时间格式不正确，应为 2026-12-22 21:30。") from exc
-    if now.tzinfo is not None:
-        now = now.replace(tzinfo=None)
-    if when < now + timedelta(hours=spec.schedule_min_hours):
-        earliest = (now + timedelta(hours=spec.schedule_min_hours)).strftime("%Y-%m-%d %H:%M")
-        raise PublishValidationError(
-            f"「{spec.name}」定时时间太近，至少需晚于当前时间 {spec.schedule_min_hours:g} 小时。",
-            f"最早可设为 {earliest}；也可以清空定时时间改为立即发布。",
+        result = call_core(
+            "publish.validate_schedule",
+            {"platform": spec.key, "value": value, "now": wall_now.strftime("%Y-%m-%d %H:%M:%S")},
         )
-    if when > now + timedelta(days=spec.schedule_max_days):
-        raise PublishValidationError(
-            f"「{spec.name}」定时时间太远，最多提前 {spec.schedule_max_days:g} 天。",
-            "请把时间调整到两周以内。",
-        )
-    return when.strftime("%Y-%m-%d %H:%M")
+    except CoreCallError as error:
+        _raise_publish_error(error)
+        raise  # pragma: no cover
+    return str(result or "")
 
 
 def login_args(spec: PlatformSpec, account: str) -> list[str]:

@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mixfleet.local/schema/golden-artifact.v1.schema.json",
+  "title": "MixFleet Golden Artifact Baseline v1",
+  "description": "成片黄金基线：记录每个基准渲染用例的容器/编码参数与两帧 16x16 灰度采样（用于跨实现近似比对）。ffprobe 参数必须精确一致（容差表内字段除外），画面以灰度平均绝对差与离群像素比例判定。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "version", "notes", "tolerance", "artifacts"],
+  "properties": {
+    "contract": { "const": "mixfleet.golden-artifacts" },
+    "version": { "const": 1 },
+    "notes": { "type": "string" },
+    "tolerance": { "$ref": "#/$defs/tolerance" },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/artifact" }
+    }
+  },
+  "$defs": {
+    "tolerance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duration_seconds",
+        "frame_grid",
+        "frame_mad_max",
+        "frame_outlier_pixel_delta",
+        "frame_outlier_ratio_max"
+      ],
+      "properties": {
+        "duration_seconds": { "type": "number", "minimum": 0 },
+        "frame_grid": { "const": 16 },
+        "frame_mad_max": { "type": "number", "minimum": 0 },
+        "frame_outlier_pixel_delta": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "frame_outlier_ratio_max": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "t_seconds", "grid", "sha256", "gray"],
+      "properties": {
+        "at": { "type": "string", "pattern": "^0\\.[0-9]{2}T$" },
+        "t_seconds": { "type": "number", "minimum": 0 },
+        "grid": { "const": "16x16" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "gray": {
+          "type": "array",
+          "minItems": 256,
+          "maxItems": 256,
+          "items": { "type": "integer", "minimum": 0, "maximum": 255 }
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source_case",
+        "filename",
+        "width",
+        "height",
+        "fps",
+        "duration",
+        "video_codec",
+        "pix_fmt",
+        "has_audio",
+        "audio_codec",
+        "audio_sample_rate",
+        "audio_channels",
+        "frames"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "source_case": { "type": "string", "minLength": 1 },
+        "filename": { "type": "string", "minLength": 1 },
+        "width": { "type": "integer", "minimum": 2 },
+        "height": { "type": "integer", "minimum": 2 },
+        "fps": { "type": "number", "minimum": 1 },
+        "duration": { "type": "number", "minimum": 0.1 },
+        "video_codec": { "type": "string", "minLength": 1 },
+        "pix_fmt": { "type": "string", "minLength": 1 },
+        "has_audio": { "type": "boolean" },
+        "audio_codec": { "type": ["string", "null"] },
+        "audio_sample_rate": { "type": ["integer", "null"] },
+        "audio_channels": { "type": ["integer", "null"] },
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/frame" }
+        }
+      }
+    }
+  }
+}

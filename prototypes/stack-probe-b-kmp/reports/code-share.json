@@ -1,0 +1,17 @@
+{
+  "contract": "mixfleet.probe-b.code-share",
+  "version": 1,
+  "method": "non-blank/non-comment-free line count of Kotlin/C++ sources under prototypes/stack-probe-b-kmp",
+  "lines": {
+    "shared_commonMain": 1483,
+    "shared_commonTest": 297,
+    "shared_jvmMain": 29,
+    "shared_androidMain": 17,
+    "desktopApp": 270,
+    "androidApp_kotlin": 219,
+    "androidApp_cpp": 41
+  },
+  "shared_ratio_kotlin_only": 0.735,
+  "shared_ratio_including_cpp": 0.720,
+  "note": "commonMain holds the entire task state machine, plan/render contract, publish port, storage schema and vertical-slice orchestration; platform modules only contain Clock/Probe/Render/Storage/UI adapters."
+}

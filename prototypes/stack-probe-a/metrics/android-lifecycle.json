@@ -1,0 +1,49 @@
+{
+  "device": "Android 15 (API 35) x86_64 WHPX emulator, 2 vCPU / 1536 MB RAM, swiftshader_indirect",
+  "cold_start_ms": {
+    "am_start_W_TotalTime_runs": [11729, 5246, 5061],
+    "python_start_ms_runs": [978, 595, 693],
+    "python_start_ms_render_runs": [958, 1925, 1184],
+    "note": "after force-stop; first run includes cold page/cache, later ~5.0-5.3s TotalTime and ~0.6-1.0s Chaquopy Python.start()"
+  },
+  "permissions": {
+    "requested": [
+      "com.mixfleet.stackprobe.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (AndroidX auto-generated)"
+    ],
+    "dangerous_runtime_permissions": [],
+    "storage_model": "app-private internal filesDir + getExternalFilesDir; SAF OpenDocument for user-picked material"
+  },
+  "force_stop_recovery": {
+    "experiment": "autorun=long_render (60s fixture) -> force-stop mid-render -> relaunch",
+    "persisted_state_before_kill": {
+      "kind": "mix_task",
+      "status": "running",
+      "action": "long_render",
+      "fixture": "slice.fixture.60s.json"
+    },
+    "recovered": {
+      "task_id": "probe_task_60s",
+      "kind": "mix_task",
+      "status": "interrupted",
+      "action": "long_render",
+      "fixture": "slice.fixture.60s.json",
+      "started_at": "2026-12-23T00:58:59.176987+08:00",
+      "previous_status": "running",
+      "recovery": {
+        "action": "interrupt",
+        "new_status": "interrupted",
+        "step_action": "fail_retryable"
+      },
+      "terminal": false
+    },
+    "result": "running -> interrupted, step_action=fail_retryable; no publish receipt was emitted"
+  },
+  "background_behavior": {
+    "experiment": "autorun=long_render -> HOME at t+8s -> observe 150s -> bring to foreground",
+    "background_cpu": "0.0% across 6 consecutive 1s top samples; process CPU time frozen at 0:22.55 for minutes",
+    "completed_only_after_foreground": true,
+    "render_ms_including_freeze": 345108.03,
+    "active_foreground_finish_s": 72,
+    "conclusion": "Plain Activity executor + FFmpegKit is frozen by Android background process limits; production needs foreground service + PartialWakeLock."
+  }
+}

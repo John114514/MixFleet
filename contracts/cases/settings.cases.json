@@ -1,0 +1,83 @@
+{
+  "contract": "mixfleet.contract-cases.settings",
+  "version": 1,
+  "kind": "settings",
+  "notes": "Shared SettingsV1 only (6 keys). Desktop-only legacy sau_* fields are outside this contract and removed in issue 07.",
+  "cases": [
+    {
+      "id": "defaults",
+      "expect": {
+        "ffmpeg_path": "",
+        "ffprobe_path": "",
+        "font_path": "",
+        "login_timeout_seconds": 180,
+        "min_interval_minutes": 10,
+        "max_per_account_per_day": 5
+      }
+    },
+    {
+      "id": "partial-update-preserves-other-keys",
+      "initial": { "min_interval_minutes": 30, "max_per_account_per_day": 8 },
+      "updates": [{ "font_path": "<BUNDLED>/fonts/cjk.ttf", "ffmpeg_path": "<FFMPEG>" }],
+      "expect": {
+        "ffmpeg_path": "<FFMPEG>",
+        "ffprobe_path": "",
+        "font_path": "<BUNDLED>/fonts/cjk.ttf",
+        "login_timeout_seconds": 180,
+        "min_interval_minutes": 30,
+        "max_per_account_per_day": 8
+      }
+    },
+    {
+      "id": "clamps-numeric-ranges",
+      "updates": [
+        { "min_interval_minutes": 99999, "max_per_account_per_day": 0, "login_timeout_seconds": 1 }
+      ],
+      "expect": {
+        "ffmpeg_path": "",
+        "ffprobe_path": "",
+        "font_path": "",
+        "login_timeout_seconds": 30,
+        "min_interval_minutes": 1440,
+        "max_per_account_per_day": 1
+      }
+    },
+    {
+      "id": "coerces-string-numbers-and-ignores-unknown-keys",
+      "updates": [{ "min_interval_minutes": "15", "max_per_account_per_day": "not-a-number", "unknown_key": "ignored" }],
+      "expect": {
+        "ffmpeg_path": "",
+        "ffprobe_path": "",
+        "font_path": "",
+        "login_timeout_seconds": 180,
+        "min_interval_minutes": 15,
+        "max_per_account_per_day": 5
+      },
+      "forbidden_raw_keys": ["unknown_key"]
+    },
+    {
+      "id": "corrupt-settings-file-falls-back-to-defaults",
+      "raw_text": "{not valid json",
+      "expect": {
+        "ffmpeg_path": "",
+        "ffprobe_path": "",
+        "font_path": "",
+        "login_timeout_seconds": 180,
+        "min_interval_minutes": 10,
+        "max_per_account_per_day": 5
+      }
+    },
+    {
+      "id": "initial-corrupt-types-fall-back",
+      "initial": { "login_timeout_seconds": "oops", "min_interval_minutes": null, "max_per_account_per_day": [] },
+      "expect": {
+        "ffmpeg_path": "",
+        "ffprobe_path": "",
+        "font_path": "",
+        "login_timeout_seconds": 180,
+        "min_interval_minutes": 10,
+        "max_per_account_per_day": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+[package]
+name = "mixfleet-core"
+version = "1.0.0"
+edition = "2021"
+description = "MixFleet shared core v1: task state machine, mix plan/render contracts, publish port, storage schema v1, v0 migration (cdylib/staticlib + JNI/FFI)"
+license = "MIT"
+
+[lib]
+name = "mixfleet_core"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "mixfleet-cli"
+path = "src/bin/mixfleet-cli.rs"
+
+[features]
+default = ["cli-tools"]
+# `cli-tools` bundles the FFmpeg/FFprobe subprocess adapter used by the desktop
+# cdylib and the Android JNI shell. The core itself never spawns processes:
+# hosts either enable this feature or inject their own `MediaTools` port impl.
+cli-tools = []
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["preserve_order"] }
+jni = "=0.21.1"
+# Migration package (issue #13): pure-Rust hashing + inflate/deflate + CRC-32,
+# all resolved from the local cargo cache so `--offline` builds keep working.
+sha2 = "=0.10.9"
+crc32fast = "=1.5.6"
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = "debuginfo"

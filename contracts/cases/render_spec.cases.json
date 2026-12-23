@@ -1,0 +1,370 @@
+{
+  "contract": "mixfleet.contract-cases.render-spec",
+  "version": 1,
+  "kind": "render_spec",
+  "notes": "Paths are tokens only (<FFMPEG>/<ASSETS>/<OUT>/<FONT>). Android must implement equivalent FFmpeg filters/codec parameters from the same input; full exact specs are locked in contracts/golden/render_spec.golden.json.",
+  "cases": [
+    {
+      "id": "single-silent-body-landscape-no-title",
+      "config": {
+        "aspect": "16:9",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0,
+        "title_mode": "none",
+        "original_volume": 1.0,
+        "bgm_volume": 0.25
+      },
+      "item": {
+        "index": 1,
+        "filename": "land_001.mp4",
+        "title": "",
+        "segments": [
+          {
+            "role": "body",
+            "material": "body2.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": null
+      },
+      "probes": [
+        {
+          "duration": 1.0,
+          "width": 320,
+          "height": 240,
+          "has_audio": false
+        }
+      ],
+      "expect": {
+        "width": 854,
+        "height": 480,
+        "expected_duration": 1.0,
+        "title_file": null,
+        "title_text": null,
+        "args_contains": [
+          "<FFMPEG>",
+          "<ASSETS>/body2.mp4",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "veryfast",
+          "-crf",
+          "21",
+          "-pix_fmt",
+          "yuv420p",
+          "-r",
+          "30",
+          "-c:a",
+          "aac",
+          "-b:a",
+          "160k",
+          "-ar",
+          "48000",
+          "-ac",
+          "2",
+          "-t",
+          "1.000",
+          "-movflags",
+          "+faststart",
+          "<OUT>/land_001.mp4"
+        ],
+        "filter_contains": [
+          "scale=854:480:force_original_aspect_ratio=increase:flags=bicubic",
+          "crop=854:480,fps=30,setsar=1,format=yuv420p",
+          "anullsrc=r=48000:cl=stereo,atrim=start=0:end=1.000,asetpts=PTS-STARTPTS[a0]",
+          "[v0]null[vout]",
+          "[a0]volume=1.000[aout]"
+        ]
+      }
+    },
+    {
+      "id": "complex-all-filters-xfade-bgm-burn-title",
+      "config": {
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "fade",
+        "transition_duration": 0.25,
+        "title_mode": "burn",
+        "original_volume": 0.8,
+        "bgm_volume": 0.3
+      },
+      "item": {
+        "index": 7,
+        "filename": "t_007.mp4",
+        "title": "这是一条用于黄金基线的标题文字",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook1.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          },
+          {
+            "role": "ending",
+            "material": "ending1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": true,
+          "color": true,
+          "speed": 1.08
+        },
+        "bgm": "track1.mp3"
+      },
+      "probes": [
+        {
+          "duration": 1.0,
+          "width": 320,
+          "height": 240,
+          "has_audio": true
+        },
+        {
+          "duration": 1.2,
+          "width": 320,
+          "height": 240,
+          "has_audio": true
+        },
+        {
+          "duration": 0.8,
+          "width": 320,
+          "height": 240,
+          "has_audio": true
+        }
+      ],
+      "expect": {
+        "width": 480,
+        "height": 854,
+        "expected_duration": 2.315,
+        "title_file": "title_007.txt",
+        "title_text": "这是一条用于黄金基线的标\n题文字",
+        "args_contains": [
+          "<FFMPEG>",
+          "-stream_loop",
+          "-1",
+          "<ASSETS>/track1.mp3",
+          "-t",
+          "2.315",
+          "-metadata",
+          "title=这是一条用于黄金基线的标题文字",
+          "<OUT>/t_007.mp4"
+        ],
+        "filter_contains": [
+          "xfade=transition=fade:duration=0.250:offset=0.750",
+          "xfade=transition=fade:duration=0.250:offset=1.700",
+          "acrossfade=d=0.250:c1=tri:c2=tri",
+          "hflip,eq=contrast=1.06:saturation=1.16:brightness=0.015,setpts=PTS/1.0800,drawtext=fontfile='<FONT>':textfile='title_007.txt'",
+          "y=h*0.10",
+          "afade=t=out:st=1.736:d=0.579",
+          "[aorig][abgm]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95:level=disabled[aout]"
+        ]
+      }
+    },
+    {
+      "id": "source-aspect-rounds-even",
+      "config": {
+        "aspect": "source",
+        "resolution": "1080p",
+        "transition": "none",
+        "transition_duration": 0,
+        "title_mode": "none",
+        "original_volume": 1.0,
+        "bgm_volume": 0.25
+      },
+      "item": {
+        "index": 1,
+        "filename": "src_001.mp4",
+        "title": "",
+        "segments": [
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": null
+      },
+      "probes": [
+        {
+          "duration": 0.75,
+          "width": 321,
+          "height": 241,
+          "has_audio": true
+        }
+      ],
+      "expect": {
+        "width": 320,
+        "height": 240,
+        "expected_duration": 0.75,
+        "title_file": null,
+        "title_text": null,
+        "args_contains": [
+          "-t",
+          "0.750",
+          "<OUT>/src_001.mp4"
+        ],
+        "filter_contains": [
+          "scale=320:240:force_original_aspect_ratio=increase:flags=bicubic",
+          "crop=320:240,fps=30",
+          "aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS,apad,atrim=start=0:end=0.750[a0]"
+        ]
+      }
+    },
+    {
+      "id": "subtitle-bottom-style",
+      "config": {
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0,
+        "title_mode": "subtitle",
+        "original_volume": 1.0,
+        "bgm_volume": 0.25
+      },
+      "item": {
+        "index": 2,
+        "filename": "sub_002.mp4",
+        "title": "副标题文字也被烧录到底部区域里以便观察",
+        "segments": [
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": null
+      },
+      "probes": [
+        {
+          "duration": 1.2,
+          "width": 320,
+          "height": 240,
+          "has_audio": true
+        }
+      ],
+      "expect": {
+        "width": 480,
+        "height": 854,
+        "expected_duration": 1.2,
+        "title_file": "title_002.txt",
+        "title_text": "副标题文字也被烧录到底部区域里以便观察",
+        "args_contains": [
+          "-metadata",
+          "title=副标题文字也被烧录到底部区域里以便观察",
+          "<OUT>/sub_002.mp4"
+        ],
+        "filter_contains": [
+          "drawtext=fontfile='<FONT>':textfile='title_002.txt':expansion=none:fontsize=19",
+          "y=h-text_h-h*0.10:line_spacing=6:fix_bounds=1[vout]"
+        ]
+      }
+    },
+    {
+      "id": "error-transition-too-long",
+      "config": {
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "fade",
+        "transition_duration": 1.0,
+        "title_mode": "none",
+        "original_volume": 1.0,
+        "bgm_volume": 0.25
+      },
+      "item": {
+        "index": 1,
+        "filename": "bad_001.mp4",
+        "title": "",
+        "segments": [
+          {
+            "role": "hook",
+            "material": "hook1.mp4"
+          },
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": null
+      },
+      "probes": [
+        {
+          "duration": 0.5,
+          "width": 320,
+          "height": 240,
+          "has_audio": true
+        },
+        {
+          "duration": 0.5,
+          "width": 320,
+          "height": 240,
+          "has_audio": true
+        }
+      ],
+      "expect_error": {
+        "message_contains": "素材时长过短",
+        "hint_required": true
+      }
+    },
+    {
+      "id": "error-title-without-font",
+      "config": {
+        "aspect": "9:16",
+        "resolution": "480p",
+        "transition": "none",
+        "transition_duration": 0,
+        "title_mode": "burn",
+        "original_volume": 1.0,
+        "bgm_volume": 0.25
+      },
+      "item": {
+        "index": 1,
+        "filename": "nofont_001.mp4",
+        "title": "没有字体的标题",
+        "segments": [
+          {
+            "role": "body",
+            "material": "body1.mp4"
+          }
+        ],
+        "variant": {
+          "mirror": false,
+          "color": false,
+          "speed": 1.0
+        },
+        "bgm": null
+      },
+      "probes": [
+        {
+          "duration": 1.0,
+          "width": 320,
+          "height": 240,
+          "has_audio": true
+        }
+      ],
+      "font": null,
+      "expect_error": {
+        "message_contains": "找不到可用的中文字体",
+        "hint_required": true
+      }
+    }
+  ]
+}

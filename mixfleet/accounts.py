@@ -54,7 +54,7 @@ class AccountsMixin:
 
     def _account_public(self, acc: dict[str, Any], runtime: SauRuntime | None = None) -> dict[str, Any]:
         if runtime is None:
-            runtime = resolve_sau(self.settings, self.root)
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
         spec = platforms.PLATFORMS.get(acc.get("platform", ""))
         cookie = None
         if spec is not None:
@@ -84,7 +84,7 @@ class AccountsMixin:
 
     def list_accounts(self) -> list[dict[str, Any]]:
         with self._lock:
-            runtime = resolve_sau(self.settings, self.root)
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
             return [self._account_public(acc, runtime) for acc in self.state["accounts"]]
 
     def add_account(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -143,7 +143,7 @@ class AccountsMixin:
     def delete_account(self, account_id: str, delete_cookie: bool = False) -> dict[str, Any]:
         with self._lock:
             acc = self._account_locked(account_id)
-            runtime = resolve_sau(self.settings, self.root)
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
             spec = platforms.PLATFORMS.get(acc["platform"])
             cookie = runtime.find_cookie_file(spec.sau, acc["sau_account"]) if spec else None
             removed_cookie = False
@@ -168,13 +168,48 @@ class AccountsMixin:
 
     # ------------------------------------------------------------------ login / check entry points
 
+    def _preflight_publish_browser(self, runtime: Any) -> Any:
+        """Issue 08: probe the publish browser once (cached afterwards) before
+        the first real browser launch, so a broken candidate falls back with a
+        recorded reason and total failure becomes an actionable error.
+        Issue 09: a runtime/lock mismatch (e.g. patchright upgraded while the
+        staged browser revision was not, or vice versa) is intercepted here,
+        before the login window opens."""
+        from .publish import browser_resolver
+        from .publish.sau import engine_python, resolve_browser, runtime_lock_report
+        from .publish.runtime_lock import preflight_lock_mismatches
+
+        browser = runtime.browser or {}
+        if browser.get("selected") and not browser.get("pending"):
+            return runtime
+        resolution = resolve_browser(self.root, self.data_dir, engine_python(runtime))
+        browser_resolver.apply_resolution(runtime.env, self.root, resolution, self.data_dir)
+        runtime.browser = browser_resolver.resolution_summary(resolution)
+        if not resolution.ok:
+            raise ApiError(
+                "浏览器预检失败：内置 Chromium / 系统 Chrome / 系统 Edge 都没有通过预检。",
+                resolution.hint,
+            )
+        lock_report = runtime_lock_report(runtime, self.root)
+        mismatches = preflight_lock_mismatches(lock_report)
+        if mismatches:
+            detail = "；".join(
+                f"{check.get('name')}：期望 {check.get('expected')}，实际 {check.get('actual')}" for check in mismatches
+            )
+            raise ApiError(
+                "发布运行时与锁文件不一致，已在登录前拦截（避免引擎与浏览器 revision 失配导致登录中途失败）。",
+                f"{detail}。请恢复与 publish-runtime.lock 匹配的 patchright / 内置浏览器（重新安装 MixFleet，"
+                "或按 third_party/social-auto-upload/VENDOR.md 的升级流程同时更新两者后重试）。",
+            )
+        return runtime
+
     def start_login(self, account_id: str) -> dict[str, Any]:
         with self._lock:
             acc = self._account_locked(account_id)
             existing = self.state["login"].get(account_id)
             if isinstance(existing, dict) and existing.get("status") == "running":
                 raise ApiError("该账号正在等待扫码登录。", "请先完成扫码，或点击「取消登录」后再重试。")
-            runtime = resolve_sau(self.settings, self.root)
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
             if not runtime.available:
                 message, hint = runtime.missing_message()
                 raise ApiError(message, hint)
@@ -193,6 +228,9 @@ class AccountsMixin:
             self._save_locked()
             account_public = self._account_public(acc, runtime)
             login_copy = copy.deepcopy(login_state)
+        # Issue 08: run the browser preflight probe before the login window
+        # opens (cached after the first run; the queued worker re-reads it).
+        runtime = self._preflight_publish_browser(runtime)
         self._queue.put(("login", account_id))
         return {"account": account_public, "login": login_copy}
 
@@ -217,7 +255,7 @@ class AccountsMixin:
         with self._lock:
             acc = self._account_locked(account_id)
             spec = platforms.PLATFORMS[acc["platform"]]
-            runtime = resolve_sau(self.settings, self.root)
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
             found = runtime.find_qr(spec.sau, acc["sau_account"])
             if found is None or not found.is_file():
                 raise ApiError(
@@ -230,7 +268,7 @@ class AccountsMixin:
 
     def start_check(self, account_ids: list[str] | None = None) -> list[dict[str, Any]]:
         with self._lock:
-            runtime = resolve_sau(self.settings, self.root)
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
             if not runtime.available:
                 message, hint = runtime.missing_message()
                 raise ApiError(message, hint)
@@ -263,7 +301,7 @@ class AccountsMixin:
             login = self.state["login"].get(account_id)
             if acc is None or not isinstance(login, dict) or login.get("status") != "running":
                 return
-            runtime = resolve_sau(self.settings, self.root)
+            runtime = resolve_sau(self.settings, self.root, self.data_dir)
             spec = platforms.PLATFORMS.get(acc["platform"])
             sau_account = acc["sau_account"]
             if spec is None or not runtime.available:
@@ -365,7 +403,7 @@ class AccountsMixin:
             self._save_locked()
 
     def _run_check_job(self, account_ids: list[str]) -> None:
-        runtime = resolve_sau(self.settings, self.root)
+        runtime = resolve_sau(self.settings, self.root, self.data_dir)
         key = f"check:{'__all__' if len(account_ids) > 1 else account_ids[0]}"
         control = RunControl()
         with self._lock:

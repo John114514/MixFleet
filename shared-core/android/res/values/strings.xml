@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI copy. 拍板文案语气：直白精简；IA：草案 B 三步流水线（可跳步，发布可直接进）。
+     动态数字/文件名由 MainActivity 用这些模板格式化。 -->
+<resources>
+    <string name="app_title">MixFleet</string>
+    <string name="cd_advanced_expand">展开高级与调试</string>
+    <string name="cd_advanced_collapse">收起高级与调试</string>
+    <string name="cd_step_select">第 1 步：选素材</string>
+    <string name="cd_step_mix">第 2 步：混剪</string>
+    <string name="cd_step_publish">第 3 步：发布</string>
+
+    <!-- 顶部状态胶囊 -->
+    <string name="pill_idle">空闲</string>
+    <string name="pill_slicing">混剪中</string>
+    <string name="pill_host_mix">后台混剪中</string>
+    <string name="pill_host_publish">后台发布中</string>
+    <string name="pill_host_resume">恢复任务中</string>
+    <string name="pill_pending">待人工确认</string>
+
+    <!-- 步骤条 -->
+    <string name="step_label_select">选素材</string>
+    <string name="step_label_mix">混剪</string>
+    <string name="step_label_publish">发布</string>
+
+    <!-- 第 1 步：选素材（显式有序清单，issue #24） -->
+    <string name="page1_kicker">第 1 步</string>
+    <string name="page1_headline">选择素材</string>
+    <string name="slot_hook_label">钩子（选填）</string>
+    <string name="slot_body_label">正文（必填）</string>
+    <string name="slot_ending_label">结尾（选填）</string>
+    <string name="slot_bgm_label">配乐（选填）</string>
+    <string name="slot_empty_optional">未选择（选填）</string>
+    <string name="slot_empty_required">未选择（必填）</string>
+    <string name="action_slot_pick">选择</string>
+    <string name="action_slot_replace">替换</string>
+    <string name="action_slot_remove">移除</string>
+    <string name="manifest_hint_empty">还没有选择素材：正文视频是必填项。</string>
+    <string name="manifest_hint_ready_fmt">清单已就绪：%1$d 段视频 %2$s，点「开始混剪」生成 1 条成片（9:16 · 480p · 无转场）。</string>
+    <string name="manifest_hint_bgm_suffix">+ 1 个配乐</string>
+    <string name="manifest_hint_no_bgm">· 无配乐</string>
+    <string name="slot_meta_video_fmt">时长 %1$s 秒 · %2$s</string>
+    <string name="slot_meta_audio_fmt">时长 %1$s 秒</string>
+    <string name="audio_has">有音轨</string>
+    <string name="audio_none">无音轨</string>
+
+    <!-- 第 2 步：混剪 -->
+    <string name="page2_kicker">第 2 步</string>
+    <string name="page2_headline_idle">开始混剪</string>
+    <string name="page2_headline_running">正在混剪…</string>
+    <string name="page2_headline_host">后台混剪中…</string>
+    <string name="page2_last_none">还没有混剪记录。点「开始混剪」立即渲染一条。</string>
+    <string name="page2_last_done">上次：已完成 · %1$s · %2$s</string>
+    <string name="page2_last_failed">上次：失败 · %1$s：%2$s</string>
+    <string name="page2_last_cancelled">上次：已取消。点「开始混剪」重新来一次。</string>
+    <string name="page2_running_material">素材：%1$s</string>
+    <string name="page2_running_default">按清单顺序渲染：钩子 → 正文 → 结尾</string>
+    <string name="page2_running_host_fmt">任务 %1$s · 进度见通知栏</string>
+    <string name="progress_text">混剪中 %1$d%%</string>
+    <string name="action_start_mix">开始混剪</string>
+    <string name="action_cancel_mix">取消混剪</string>
+    <string name="action_cancel_host">取消后台任务</string>
+
+    <!-- 第 3 步：发布 -->
+    <string name="page3_kicker">第 3 步</string>
+    <string name="page3_headline">发布成片</string>
+    <string name="page3_latest_none">还没有可发布的成片。先去第 1 步混剪一条。</string>
+    <string name="page3_latest_fmt">最近成片：%1$s · %2$s</string>
+    <string name="page3_target_fmt">发布对象：%1$s（最近一次成功成片）· 账号：%2$s</string>
+    <string name="page3_target_no_output">发布对象：暂无可用成片</string>
+    <string name="page3_publish_running_fmt">后台发布中：任务 %1$s</string>
+    <string name="action_publish_now">立即发布</string>
+    <string name="action_publish_schedule">定时发布</string>
+    <string name="page3_account_empty">还没有可用账号：请先完成抖音登录，再回来发布。</string>
+    <string name="page3_account_expired_fmt">账号「%1$s」登录已过期：请重新登录后再发布。</string>
+    <string name="page3_account_single_fmt">账号：%1$s（%2$s）· 已登录（自动选用）</string>
+    <string name="page3_account_multi_fmt">发现 %1$d 个可用账号，请选择要发布的账号：</string>
+    <string name="page3_account_row_fmt">%1$s · %2$s</string>
+    <string name="page3_account_row_selected_fmt">● %1$s（已选）</string>
+    <string name="page3_account_not_chosen">未选择</string>
+    <string name="page3_account_none">无可用账号</string>
+    <string name="action_account_login">去登录账号</string>
+    <string name="action_account_manage">管理账号</string>
+
+    <!-- 账号管理（issue #25 补充） -->
+    <string name="account_manager_title">账号管理</string>
+    <string name="account_manager_empty">还没有账号。\n点下方「添加账号」，完成抖音登录后，账号会出现在这里。</string>
+    <string name="account_manager_summary_fmt">共 %1$d 个账号 · %2$d 个可用</string>
+    <string name="account_status_valid">已登录</string>
+    <string name="account_status_expired">登录已过期</string>
+    <string name="account_status_error">登录异常</string>
+    <string name="account_status_unknown">待检测</string>
+    <string name="account_row_fmt">%1$s · %2$s</string>
+    <string name="account_row_meta_fmt">%1$s · %2$s</string>
+    <string name="account_row_note_fmt">备注：%1$s</string>
+    <string name="action_account_check">检查</string>
+    <string name="action_account_relogin">重新登录</string>
+    <string name="action_account_delete">删除</string>
+    <string name="account_add">添加账号</string>
+    <string name="account_close">关闭</string>
+    <string name="account_add_title">添加账号（登录）</string>
+    <string name="account_add_hint">给这个账号起个别名，确认后会打开抖音登录页：可用本机验证码、密码登录，也可扫码。登录成功后账号会自动加入列表。</string>
+    <string name="account_add_confirm">去登录</string>
+    <string name="account_add_cancel">取消</string>
+    <string name="account_add_default_fmt">账号%1$d</string>
+    <string name="account_add_exists_fmt">已存在同名账号「%1$s」，请换一个别名，或在列表里对它点「重新登录」。</string>
+    <string name="account_delete_title">删除账号</string>
+    <string name="account_delete_msg_fmt">确定删除本机账号「%1$s」吗？\n只移除本机账号记录，不会退出抖音登录状态。</string>
+    <string name="account_delete_confirm">删除</string>
+    <string name="account_delete_cancel">取消</string>
+    <string name="account_deleted_fmt">已删除账号「%1$s」。</string>
+    <string name="account_manager_check_launch_fmt">正在检查账号「%1$s」的登录状态…</string>
+    <string name="account_manager_login_launch_fmt">已打开「%1$s」的抖音登录页。</string>
+    <string name="row_account">发布账号</string>
+    <string name="row_account_none">未登录 · 点此管理</string>
+    <string name="row_account_fmt">%1$s（%2$s）· 共 %3$d 个</string>
+    <string name="action_ok">知道了</string>
+    <string name="schedule_panel_title">定时发布</string>
+    <string name="schedule_value_empty">未选择时间</string>
+    <string name="action_schedule_tonight">今晚 20:00</string>
+    <string name="action_schedule_tomorrow">明早 08:00</string>
+    <string name="action_schedule_pick">选择日期和时间…</string>
+    <string name="action_schedule_confirm">确认定时发布</string>
+    <string name="action_schedule_close">收起</string>
+    <string name="schedule_hint_empty">可选快捷时间，或打开系统日期 + 时间选择器（精确到分钟）。定时时间需晚于现在 2 小时、最多提前 14 天。</string>
+    <string name="schedule_hint_ok_fmt">将定时发布：%1$s · %2$s · %3$s</string>
+    <string name="pending_empty">暂无待发布</string>
+    <string name="pending_title_fmt">待发布（%1$d）</string>
+    <string name="pending_cancel">取消</string>
+    <string name="pending_due_now">已到点，等待提交</string>
+    <string name="pending_row_value_fmt">%1$d 条 · %2$s · %3$s</string>
+    <string name="row_pending">待发布</string>
+    <string name="row_pending_none">暂无</string>
+    <string name="action_play_latest">播放成片</string>
+
+    <string name="ago_seconds">%1$d 秒前</string>
+    <string name="ago_minutes">%1$d 分钟前</string>
+    <string name="ago_hours">%1$d 小时前</string>
+    <string name="ago_days">%1$d 天前</string>
+    <string name="ago_just_now">刚刚</string>
+
+    <!-- 待人工确认提示条 -->
+    <string name="banner_manual_title">%1$d 条发布待人工确认</string>
+    <string name="banner_manual_detail">%1$s · 结果未知，不会自动重发</string>
+    <string name="banner_view">查看</string>
+
+    <!-- 本机状态 -->
+    <string name="pane_local_status">本机状态</string>
+    <string name="row_host_task">后台任务</string>
+    <string name="row_host_idle">空闲</string>
+    <string name="row_host_running_fmt">运行中（%1$s）</string>
+    <string name="row_latest_output">最近成片</string>
+    <string name="row_latest_none">暂无</string>
+    <string name="row_latest_fmt">%1$s · %2$s</string>
+    <string name="row_assets">素材</string>
+    <string name="row_assets_fmt">%1$d 条</string>
+    <string name="cd_play_latest">播放最近成片</string>
+
+    <!-- 高级折叠区 -->
+    <string name="advanced_label">高级</string>
+    <string name="advanced_summary">迁移包 · 通知权限 · 恢复任务 · 调试日志</string>
+    <string name="group_host">后台任务（前台服务 · 强杀恢复）</string>
+    <string name="group_migration">迁移包（跨设备导出 / 导入）</string>
+    <string name="group_debug">调试日志</string>
+
+    <string name="notif_granted">通知权限：已开启，后台任务进度与取消按钮会显示在通知栏。</string>
+    <string name="notif_denied">通知权限：未授权。后台任务仍会运行，但通知不可见，也无法从通知栏取消。</string>
+    <string name="action_open_notif_settings">打开通知设置</string>
+    <string name="action_grant_notif">授权通知权限</string>
+
+    <string name="action_host_cancel">取消后台任务</string>
+    <string name="action_host_resume">从任务日志恢复</string>
+
+    <string name="action_export_pkg">导出迁移包（保存 ZIP）</string>
+    <string name="action_import_pkg">导入迁移包（选择 ZIP）</string>
+
+    <string name="action_run_checks">运行契约自检</string>
+    <string name="log_empty">暂无日志</string>
+    <string name="host_status_default">任务宿主：空闲</string>
+    <!-- 单手机抖音登录（issue #27） -->
+    <string name="login_single_phone_tip">只有一部手机？点「验证码登录」用本机手机号收短信，或「密码登录」；也可「存二维码」后打开抖音扫一扫→相册选图。页面支持双指缩放。</string>
+    <string name="login_tab_sms">验证码登录</string>
+    <string name="login_tab_password">密码登录</string>
+    <string name="login_tab_qr">扫码登录</string>
+    <string name="login_save_qr">存二维码</string>
+    <string name="login_qr_saved_toast">二维码已保存到相册：打开抖音 → 扫一扫 → 相册选择这张图</string>
+    <string name="login_qr_saved_hint">已保存到相册：打开抖音 → 扫一扫 → 相册选择这张图（关闭本页后自动清理）</string>
+    <string name="login_qr_not_ready">二维码还没加载出来，请稍等 1–2 秒再点保存。</string>
+    <string name="login_qr_save_failed">保存二维码失败，请重试或直接点页面上的「扫码登录」。</string>
+    <string name="login_tab_not_found_fmt">没找到「%1$s」入口，请在页面里直接点对应标签。</string>
+    <string name="login_tab_switched_fmt">已切换到「%1$s」，页面可双指缩放。</string>
+</resources>

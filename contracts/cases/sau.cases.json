@@ -1,0 +1,360 @@
+{
+  "contract": "mixfleet.contract-cases.sau",
+  "version": 1,
+  "kind": "sau",
+  "notes": "Platform-neutral mapping conventions of the publish engine CLI (sau). Android adapters do not call sau but must map the same logical publish requests; these cases lock the desktop防腐层 baseline.",
+  "argv_cases": [
+    {
+      "id": "login-douyin",
+      "action": "login",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "expect_suffix": ["douyin", "login", "--account", "主号-ab12"]
+    },
+    {
+      "id": "check-xiaohongshu",
+      "action": "check",
+      "platform": "xiaohongshu",
+      "account": "小号-cd34",
+      "expect_suffix": ["xiaohongshu", "check", "--account", "小号-cd34"]
+    },
+    {
+      "id": "upload-immediate-all-fields",
+      "action": "upload",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "video_ref": "<MEDIA>/seed_001.mp4",
+      "title": "发布标题",
+      "desc": "描述文案",
+      "tags": ["测试", "生活"],
+      "schedule": "",
+      "expect_suffix": [
+        "douyin",
+        "upload-video",
+        "--account",
+        "主号-ab12",
+        "--file",
+        "<MEDIA>/seed_001.mp4",
+        "--title",
+        "发布标题",
+        "--desc",
+        "描述文案",
+        "--tags",
+        "测试,生活"
+      ]
+    },
+    {
+      "id": "upload-scheduled-kuaishou",
+      "action": "upload",
+      "platform": "kuaishou",
+      "account": "备用-ef56",
+      "video_ref": "<MEDIA>/seed_001.mp4",
+      "title": "定时标题",
+      "desc": "",
+      "tags": [],
+      "schedule": "2026-12-23 09:30",
+      "expect_suffix": [
+        "kuaishou",
+        "upload-video",
+        "--account",
+        "备用-ef56",
+        "--file",
+        "<MEDIA>/seed_001.mp4",
+        "--title",
+        "定时标题",
+        "--desc",
+        "",
+        "--tags",
+        "",
+        "--schedule",
+        "2026-12-23 09:30"
+      ]
+    },
+    {
+      "id": "login-tencent",
+      "action": "login",
+      "platform": "tencent",
+      "account": "视频号-ef56",
+      "expect_suffix": ["tencent", "login", "--account", "视频号-ef56"]
+    },
+    {
+      "id": "check-tencent",
+      "action": "check",
+      "platform": "tencent",
+      "account": "视频号-ef56",
+      "expect_suffix": ["tencent", "check", "--account", "视频号-ef56"]
+    },
+    {
+      "id": "upload-scheduled-tencent",
+      "action": "upload",
+      "platform": "tencent",
+      "account": "视频号-ef56",
+      "video_ref": "<MEDIA>/seed_001.mp4",
+      "title": "视频号定时",
+      "desc": "",
+      "tags": ["vlog"],
+      "schedule": "2026-12-24 08:00",
+      "expect_suffix": [
+        "tencent",
+        "upload-video",
+        "--account",
+        "视频号-ef56",
+        "--file",
+        "<MEDIA>/seed_001.mp4",
+        "--title",
+        "视频号定时",
+        "--desc",
+        "",
+        "--tags",
+        "vlog",
+        "--schedule",
+        "2026-12-24 08:00"
+      ]
+    },
+    {
+      "id": "login-kuaishou",
+      "action": "login",
+      "platform": "kuaishou",
+      "account": "备用-ef56",
+      "expect_suffix": ["kuaishou", "login", "--account", "备用-ef56"]
+    },
+    {
+      "id": "check-kuaishou",
+      "action": "check",
+      "platform": "kuaishou",
+      "account": "备用-ef56",
+      "expect_suffix": ["kuaishou", "check", "--account", "备用-ef56"]
+    },
+    {
+      "id": "upload-immediate-kuaishou",
+      "action": "upload",
+      "platform": "kuaishou",
+      "account": "备用-ef56",
+      "video_ref": "<MEDIA>/seed_002.mp4",
+      "title": "快手即时",
+      "desc": "描述",
+      "tags": [],
+      "schedule": "",
+      "expect_suffix": [
+        "kuaishou",
+        "upload-video",
+        "--account",
+        "备用-ef56",
+        "--file",
+        "<MEDIA>/seed_002.mp4",
+        "--title",
+        "快手即时",
+        "--desc",
+        "描述",
+        "--tags",
+        ""
+      ]
+    },
+    {
+      "id": "login-baijiahao",
+      "action": "login",
+      "platform": "baijiahao",
+      "account": "备用-ef56",
+      "expect_suffix": ["baijiahao", "login", "--account", "备用-ef56"]
+    },
+    {
+      "id": "check-baijiahao",
+      "action": "check",
+      "platform": "baijiahao",
+      "account": "备用-ef56",
+      "expect_suffix": ["baijiahao", "check", "--account", "备用-ef56"]
+    },
+    {
+      "id": "upload-immediate-baijiahao",
+      "action": "upload",
+      "platform": "baijiahao",
+      "account": "备用-ef56",
+      "video_ref": "<MEDIA>/seed_003.mp4",
+      "title": "百家号即时",
+      "desc": "",
+      "tags": ["资讯"],
+      "schedule": "",
+      "expect_suffix": [
+        "baijiahao",
+        "upload-video",
+        "--account",
+        "备用-ef56",
+        "--file",
+        "<MEDIA>/seed_003.mp4",
+        "--title",
+        "百家号即时",
+        "--desc",
+        "",
+        "--tags",
+        "资讯"
+      ]
+    },
+    {
+      "id": "login-xiaohongshu",
+      "action": "login",
+      "platform": "xiaohongshu",
+      "account": "小号-cd34",
+      "expect_suffix": ["xiaohongshu", "login", "--account", "小号-cd34"]
+    },
+    {
+      "id": "upload-xiaohongshu-tags",
+      "action": "upload",
+      "platform": "xiaohongshu",
+      "account": "小号-cd34",
+      "video_ref": "<MEDIA>/seed_004.mp4",
+      "title": "小红书标题",
+      "desc": "正文",
+      "tags": ["穿搭", "日常", "ootd"],
+      "schedule": "",
+      "expect_suffix": [
+        "xiaohongshu",
+        "upload-video",
+        "--account",
+        "小号-cd34",
+        "--file",
+        "<MEDIA>/seed_004.mp4",
+        "--title",
+        "小红书标题",
+        "--desc",
+        "正文",
+        "--tags",
+        "穿搭,日常,ootd"
+      ]
+    },
+    {
+      "id": "upload-scheduled-baijiahao-rejected",
+      "action": "upload",
+      "platform": "baijiahao",
+      "account": "备用-ef56",
+      "video_ref": "<MEDIA>/seed_001.mp4",
+      "title": "定时标题",
+      "schedule": "2026-12-23 09:30",
+      "expect_error": { "message_contains": "不支持定时", "hint_required": true }
+    }
+  ],
+  "engine_cases": [
+    {
+      "id": "engine-publish-success",
+      "action": "publish",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "rule": { "match": ["douyin", "upload-video"], "returncode": 0, "stdout": "upload submitted" },
+      "expect_status": "success"
+    },
+    {
+      "id": "engine-publish-failed-cookie",
+      "action": "publish",
+      "platform": "xiaohongshu",
+      "account": "小号-cd34",
+      "rule": { "match": ["xiaohongshu", "upload-video"], "returncode": 1, "stderr": "cookie is expired" },
+      "expect_status": "failed"
+    },
+    {
+      "id": "engine-publish-timeout",
+      "action": "publish",
+      "platform": "tencent",
+      "account": "视频号-ef56",
+      "timeout": 1.0,
+      "rule": { "match": ["tencent", "upload-video"], "sleep": 3, "returncode": 0 },
+      "expect_status": "timeout"
+    },
+    {
+      "id": "engine-publish-scheduled-kuaishou",
+      "action": "publish",
+      "platform": "kuaishou",
+      "account": "备用-ef56",
+      "schedule": "2026-12-30 09:30",
+      "rule": { "match": ["kuaishou", "upload-video"], "returncode": 0, "stdout": "upload submitted" },
+      "expect_status": "success",
+      "expect_argv_contains": ["--schedule", "2026-12-30 09:30"]
+    },
+    {
+      "id": "engine-publish-baijiahao-success",
+      "action": "publish",
+      "platform": "baijiahao",
+      "account": "备用-ef56",
+      "rule": { "match": ["baijiahao", "upload-video"], "returncode": 0, "stdout": "upload submitted" },
+      "expect_status": "success"
+    },
+    {
+      "id": "engine-login-success",
+      "action": "login",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "rule": { "match": ["douyin", "login"], "write_qr": true, "returncode": 0 },
+      "expect_status": "succeeded"
+    },
+    {
+      "id": "engine-login-failed",
+      "action": "login",
+      "platform": "baijiahao",
+      "account": "备用-ef56",
+      "rule": { "match": ["baijiahao", "login"], "returncode": 1, "stderr": "timeout" },
+      "expect_status": "failed"
+    },
+    {
+      "id": "engine-check-valid",
+      "action": "check",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "rule": { "match": ["douyin", "check"], "returncode": 0, "stdout": "valid" },
+      "expect_status": "valid"
+    },
+    {
+      "id": "engine-check-expired",
+      "action": "check",
+      "platform": "xiaohongshu",
+      "account": "小号-cd34",
+      "rule": { "match": ["xiaohongshu", "check"], "returncode": 0, "stdout": "invalid" },
+      "expect_status": "expired"
+    },
+    {
+      "id": "engine-check-error",
+      "action": "check",
+      "platform": "kuaishou",
+      "account": "备用-ef56",
+      "rule": { "match": ["kuaishou", "check"], "returncode": 1 },
+      "expect_status": "error"
+    }
+  ],
+  "cookie_cases": [
+    { "id": "cookie-filename-convention", "platform": "douyin", "account": "主号-ab12", "expect": "douyin_主号-ab12.json" }
+  ],
+  "qr_cases": [
+    {
+      "id": "qr-png-matches",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "filename": "douyin_主号-ab12_login_qrcode_20261222.png",
+      "expect": true
+    },
+    {
+      "id": "qr-tencent-png-matches",
+      "platform": "tencent",
+      "account": "视频号-cd34",
+      "filename": "tencent_视频号-cd34_tencent_login_qrcode_20261222.png",
+      "expect": true
+    },
+    {
+      "id": "other-account-no-match",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "filename": "douyin_other-0000_login_qrcode_20261222.png",
+      "expect": false
+    },
+    {
+      "id": "non-png-no-match",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "filename": "douyin_主号-ab12_login_qrcode_20261222.txt",
+      "expect": false
+    },
+    {
+      "id": "cookie-json-not-qr",
+      "platform": "douyin",
+      "account": "主号-ab12",
+      "filename": "douyin_主号-ab12.json",
+      "expect": false
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mixfleet.local/schema/migration-manifest.v1.schema.json",
+  "title": "MixFleet Migration Package Manifest v1",
+  "description": "迁移包清单。excluded 固定列出不随包导出的数据类别（cookies / login_state / browser_profiles / qr_codes / credentials）；任何禁止路径的条目必须被导入方拒绝。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "version",
+    "package_id",
+    "created_at",
+    "source",
+    "schema_version",
+    "excluded",
+    "entries",
+    "totals"
+  ],
+  "properties": {
+    "contract": { "const": "mixfleet.migration-manifest" },
+    "version": { "const": 1 },
+    "package_id": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string", "minLength": 10 },
+    "source": { "enum": ["desktop", "android"] },
+    "schema_version": { "const": 1 },
+    "excluded": {
+      "type": "array",
+      "const": ["cookies", "login_state", "browser_profiles", "qr_codes", "credentials"]
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "kind", "size", "sha256"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*\\.\\.)[^\\\\]+$"
+          },
+          "kind": { "enum": ["state", "settings", "task_log", "media", "other"] },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries", "bytes"],
+      "properties": {
+        "entries": { "type": "integer", "minimum": 0 },
+        "bytes": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

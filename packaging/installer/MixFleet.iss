@@ -66,6 +66,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#StageDir}\MixFleet.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\app.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\brand.json"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#StageDir}\publish-runtime.lock"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\NOTICE.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\README.md"; DestDir: "{app}"; Flags: ignoreversion

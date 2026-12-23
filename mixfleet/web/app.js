@@ -54,10 +54,10 @@ function paras(text) {
 
 const TASK_LABELS = {
   queued: "排队中", running: "进行中", paused: "已暂停", completed: "已完成", partial: "部分成功",
-  failed: "失败", cancelled: "已停止", interrupted: "已中断", ready: "已完成",
+  failed: "失败", cancelled: "已停止", interrupted: "已中断", ready: "已完成", needs_decision: "待决策",
 };
 const ITEM_LABELS = { pending: "待处理", running: "处理中", success: "成功", failed: "失败", cancelled: "已停止" };
-const RCPT_LABELS = { pending: "待发布", running: "发布中", success: "成功", failed: "失败", blocked: "已拦截", cancelled: "已停止" };
+const RCPT_LABELS = { pending: "待发布", running: "发布中", success: "成功", failed: "失败", blocked: "已拦截", cancelled: "已停止", needs_decision: "待决策" };
 const ACC_LABELS = { valid: "登录有效", expired: "登录已过期", unknown: "未检测 / 未登录", error: "检测异常" };
 
 function chip(status, labels) {
@@ -76,6 +76,9 @@ const state = {
   mixDetail: {},
   pubTasks: [],
   pubDetail: {},
+  pubBookings: [],
+  decisionShown: new Set(),
+  decisionDialogOpen: false,
   accounts: [],
   fs: { path: "", parent: "", dirs: [], shortcuts: [] },
   selected: new Set(),
@@ -295,7 +298,7 @@ function renderWarnings() {
   if (!(t.ffmpeg && t.ffmpeg.ok)) parts.push("<span>⚠ 未找到 FFmpeg：混剪不可用。请使用绿色包，或在「设置」里指定 ffmpeg.exe 路径。</span>");
   else if (!(t.ffprobe && t.ffprobe.ok)) parts.push("<span>⚠ 未找到 FFprobe：混剪不可用。它通常与 FFmpeg 在同一目录，请在「设置」里检查。</span>");
   if (!(t.font && t.font.ok)) parts.push("<span>⚠ 未找到中文字体：标题烧录 / 字幕不可用。请在「设置」里指定字体文件（ttf / ttc）。</span>");
-  if (!(t.sau && t.sau.ok)) parts.push("<span>⚠ 未检测到发布底座 sau：扫码登录、状态检测与发布不可用。混剪不受影响。可在「设置」里指定 sau 启动命令。</span>");
+  if (!(t.sau && t.sau.ok)) parts.push("<span>⚠ 发布引擎未就绪：扫码登录、状态检测与发布不可用。混剪不受影响；请重新安装本工具（安装包内置发布底座）。</span>");
   bar.innerHTML = parts.join("");
   bar.classList.toggle("hidden", parts.length === 0);
 }
@@ -333,7 +336,7 @@ function renderQueue() {
 
 /* ---------------- 设置页 ---------------- */
 const SETTING_KEYS = [
-  "ffmpeg_path", "ffprobe_path", "font_path", "sau_command", "sau_dir", "sau_cookies_dir",
+  "ffmpeg_path", "ffprobe_path", "font_path",
   "login_timeout_seconds", "min_interval_minutes", "max_per_account_per_day",
 ];
 
@@ -360,12 +363,23 @@ function renderToolsStatus() {
   const row = (name, ok, detail) =>
     '<div class="tool"><b>' + (ok ? '<span class="chip success">就绪</span>' : '<span class="chip failed">未找到</span>') + " " + esc(name) + "</b><span>" + esc(detail || "—") + "</span></div>";
   const sau = t.sau || {};
+  const lock = sau.lock || {};
+  const lockDetail = lock.lock_found
+    ? (lock.ok ? "publish-runtime.lock 校验通过" : "publish-runtime.lock 校验未通过：" + (lock.failed || []).join("、"))
+    : "未找到 publish-runtime.lock（发布底座可能未随包交付）";
+  const browser = sau.browser || {};
+  const browserLabel = { "bundled-rev1208": "内置 Chromium (rev1208)", "chrome": "系统 Google Chrome", "msedge": "系统 Microsoft Edge" };
+  const browserDetail = browser.selected
+    ? (browserLabel[browser.selected] || browser.selected) + (browser.unverified ? "（未验证：探针不可用）" : "（预检通过" + (browser.cached ? "，缓存" : "，" + (browser.duration_ms || 0) + "ms") + "）") + (browser.hint ? "；" + browser.hint : "")
+    : (browser.hint || "尚未执行浏览器解析");
   box.innerHTML =
     row("FFmpeg（混剪渲染）", t.ffmpeg && t.ffmpeg.ok, t.ffmpeg && t.ffmpeg.path) +
     row("FFprobe（读取素材信息）", t.ffprobe && t.ffprobe.ok, t.ffprobe && t.ffprobe.path) +
     row("中文字体（标题 / 字幕）", t.font && t.font.ok, t.font && t.font.path) +
-    row("发布底座 sau（social-auto-upload）", !!(t.sau && t.sau.ok),
-      t.sau && t.sau.ok ? (Array.isArray(t.sau.command) ? t.sau.command.join(" ") : String(t.sau.command || "")) + (t.sau.source ? "（来源：" + t.sau.source + "）" : "") : "未找到可用的 sau 命令，请检查「设置」里的启动命令");
+    row("发布引擎 sau（social-auto-upload）", !!(t.sau && t.sau.ok),
+      t.sau && t.sau.ok ? (Array.isArray(t.sau.command) ? t.sau.command.join(" ") : String(t.sau.command || "")) + (t.sau.source ? "（来源：" + t.sau.source + "）" : "") : "发布引擎未就绪，请重新安装本工具（安装包内置发布底座）") +
+    row("发布浏览器（内置 rev1208 → Chrome → Edge）", !!browser.ok, browserDetail) +
+    row("发布运行时锁（publish-runtime.lock）", !!lock.ok, lockDetail);
   if (sau.ok) {
     const dirs = (sau.cookies_dirs || []).join("；");
     box.insertAdjacentHTML("beforeend", '<div class="tool"><b>Cookie 目录</b><span>' + esc(dirs || "—") + "</span></div>");
@@ -1272,11 +1286,112 @@ function bindComposer() {
   $("btnCreatePublish").addEventListener("click", submitPublish);
 }
 
+function rateLimitNoticeHtml(snap, opts) {
+  opts = opts || {};
+  const alias = snap.alias || "";
+  const hms = snap.earliest_hms || "";
+  const earliest = snap.earliest_at || "";
+  const remain = snap.remaining_minutes || 0;
+  let lead;
+  if (opts.missed) {
+    const orig = snap.previous_wait_until || snap.wait_until || "—";
+    lead = "账号「" + esc(alias) + "」的预约原定 " + esc(orig) + "（本地时间）自动发布，但应用当时未运行。";
+  } else {
+    lead = "账号「" + esc(alias) + "」还在频率保护，约 " + esc(remain) + " 分钟后（" + esc(hms) + "，本地时间）可再发。";
+  }
+  const detail = snap.message ? '<p class="muted small">' + esc(snap.message) + "</p>" : "";
+  const extra = opts.missed
+    ? '<p class="hint">现在要立即发送，还是丢弃这次预约？立即发送会按「显式覆盖频率保护」正常记账，并记录一条覆盖事件。</p>'
+    : '<p class="hint">「现在仍要发」会立即按显式覆盖提交，正常记账并记录覆盖事件；「到点自动发」会在 ' + esc(earliest) + "（本地时间）自动提交，预约可在下方列表中取消。</p>";
+  return '<div class="rate-alert">' + lead + "</div>" + detail + extra;
+}
+
+function rateLimitDialog(snap, opts) {
+  opts = opts || {};
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (value) => { if (done) return; done = true; state.decisionDialogOpen = false; resolve(value); };
+    state.decisionDialogOpen = true;
+    const missed = !!opts.missed;
+    const footer = missed
+      ? '<button class="btn danger" type="button" data-rl-choice="discard">丢弃</button>' +
+        '<button class="btn primary" type="button" data-rl-choice="send_now">立即发送</button>'
+      : '<button class="btn" type="button" data-close="1">稍后再说</button>' +
+        '<button class="btn danger" type="button" data-rl-choice="override">现在仍要发</button>' +
+        '<button class="btn primary" type="button" data-rl-choice="wait">到点自动发</button>';
+    const entry = showModal({
+      title: missed ? "预约已到点，应用当时未运行" : "频率保护提醒",
+      body: rateLimitNoticeHtml(snap, opts),
+      footer,
+      onMount(mask, ent) {
+        mask.querySelectorAll("[data-rl-choice]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const choice = btn.dataset.rlChoice;
+            finish(choice);
+            ent.close();
+          });
+        });
+      },
+      onClose() { finish(null); },
+    });
+    return entry;
+  });
+}
+
+async function postPublishDecision(taskId, payload) {
+  return post("/api/publish/tasks/" + encodeURIComponent(taskId) + "/decision", payload);
+}
+
+async function applyDecisionChoice(task, rc, decision) {
+  try {
+    await postPublishDecision(task.id, { receipt_id: rc.id, decision });
+    if (decision === "override") toast("ok", "已按「现在仍要发」提交。", "会记录一条显式覆盖频率保护事件。");
+    else if (decision === "send_now") toast("ok", "已选择立即发送。", "会记录一条显式覆盖频率保护事件。");
+    else if (decision === "wait") toast("ok", "已登记到点自动发。", "到点会自动提交，可在「到点自动发预约」中查看或取消。");
+    else if (decision === "discard") toast("ok", "已丢弃这次预约。");
+    await pollTick();
+  } catch (err) {
+    showError(err);
+  }
+}
+
+async function promptTaskDecision(task, rc) {
+  const rl = rc.rate_limit || {};
+  const missed = !!rl.wait_missed;
+  const choice = await rateLimitDialog(rl, { missed });
+  if (!choice) return null;
+  await applyDecisionChoice(task, rc, choice);
+  return choice;
+}
+
+function decisionKey(task, rc) {
+  const rl = rc.rate_limit || {};
+  return [task.id, rc.id, rl.wait_missed ? "missed" : "hit", rl.earliest_at || rl.wait_missed_at || (rl.wait_booking && rl.wait_booking.wait_until) || ""].join(":");
+}
+
+function maybePromptNextDecision() {
+  if (state.decisionDialogOpen || modalStack.length) return;
+  let found = null;
+  for (const t of state.pubTasks || []) {
+    for (const rc of t.items || []) {
+      if (rc.status !== "needs_decision") continue;
+      const key = decisionKey(t, rc);
+      if (state.decisionShown.has(key)) continue;
+      found = { t, rc, key };
+      break;
+    }
+    if (found) break;
+  }
+  if (!found) return;
+  state.decisionShown.add(found.key);
+  promptTaskDecision(found.t, found.rc);
+}
+
 async function submitPublish() {
   const c = state.composer;
   const videos = selectedPublishVideos();
   if (!videos.length) { toast("error", "没有选中的成片。"); return; }
-  const targets = [];
+  let targets = [];
   for (const id of c.accounts) {
     const acc = state.accounts.find((a) => a.id === id);
     if (acc) targets.push({ platform: acc.platform, account_id: acc.id });
@@ -1285,25 +1400,51 @@ async function submitPublish() {
     toast("error", "请至少勾选一个发布账号。", "还没有账号时，请先到「账号管理」添加并扫码登录。");
     return;
   }
-  const items = [];
-  for (const r of videos) {
-    const title = String(c.titles[r.id] === undefined ? (r.title || "") : c.titles[r.id]).trim();
-    if (!title) {
-      toast("error", "成片「" + r.filename + "」缺少发布标题。", "标题是平台必填项，请为每条成片填写标题。");
-      const inputs = document.querySelectorAll("[data-pub-title]");
-      inputs.forEach((inp) => { if (inp.dataset.pubTitle === r.id) inp.focus(); });
-      return;
-    }
-    items.push({
-      video_task_id: r.task_id, video_index: r.index, title: title,
-      desc: c.desc.trim(), tags: c.tags.trim(), schedule: scheduleToText(c.schedule), targets: targets,
-    });
-  }
   const btn = $("btnCreatePublish");
   if (btn) btn.disabled = true;
   try {
+    const schedule = scheduleToText(c.schedule);
+    let decidedTargets = targets.map((t) => Object.assign({}, t));
+    let waitCount = 0;
+    if (!schedule) {
+      // Ask the shared core preflight first: limited accounts are resolved one by
+      // one with a reminder dialog (form state is never cleared here); all other
+      // accounts proceed normally once the limited ones are resolved.
+      const pre = await post("/api/publish/preflight", { targets: decidedTargets });
+      const limited = (pre.items || []).filter((x) => x && x.hit);
+      let dismissed = false;
+      for (const snap of limited) {
+        const choice = await rateLimitDialog(snap, { missed: false });
+        if (choice !== "override" && choice !== "wait") { dismissed = true; break; }
+        const target = decidedTargets.find((x) => x.account_id === snap.account_id);
+        if (target) target.rate_limit_decision = choice;
+        if (choice === "wait") waitCount += 1;
+      }
+      if (dismissed) {
+        toast("info", "已取消发布，表单内容已保留。", "可修改后重新点击「提交发布任务」。");
+        return;
+      }
+    }
+    const items = [];
+    for (const r of videos) {
+      const title = String(c.titles[r.id] === undefined ? (r.title || "") : c.titles[r.id]).trim();
+      if (!title) {
+        toast("error", "成片「" + r.filename + "」缺少发布标题。", "标题是平台必填项，请为每条成片填写标题。");
+        const inputs = document.querySelectorAll("[data-pub-title]");
+        inputs.forEach((inp) => { if (inp.dataset.pubTitle === r.id) inp.focus(); });
+        return;
+      }
+      items.push({
+        video_task_id: r.task_id, video_index: r.index, title: title,
+        desc: c.desc.trim(), tags: c.tags.trim(), schedule: schedule, targets: decidedTargets,
+      });
+    }
     const data = await post("/api/publish/tasks", { items: items });
-    toast("ok", "已提交 " + (data.tasks || []).length + " 个发布任务。", "发布按队列顺序执行，可在下方查看每条回执。");
+    if (waitCount) {
+      toast("ok", "已提交 " + (data.tasks || []).length + " 个发布任务，并登记 " + waitCount + " 个到点自动发预约。", "可到「到点自动发预约」查看或取消。");
+    } else {
+      toast("ok", "已提交 " + (data.tasks || []).length + " 个发布任务。", "发布按队列顺序执行，可在下方查看每条回执。");
+    }
     c.open = false;
     c.accounts = new Set();
     c.titles = {};
@@ -1341,6 +1482,7 @@ function pubButtons(t) {
   if (st === "paused") { btns.push(btn("resume", "继续", "primary")); btns.push(btn("cancel", "停止", "danger")); }
   const anyRetry = (t.items || []).some((r) => r.status === "failed" || r.status === "blocked" || r.status === "cancelled");
   if ((st === "partial" || st === "failed" || st === "interrupted" || st === "cancelled") && anyRetry) btns.push(btn("retry", "重试失败"));
+  if (st === "needs_decision") btns.push(btn("decide", "处理提醒", "primary"));
   return btns.join("");
 }
 
@@ -1378,13 +1520,26 @@ function pubItemRow(t, rc) {
   const det = state.pubDetail[t.id];
   const full = det ? (det.items || []).find((x) => x.id === rc.id) : null;
   const hint = (full && full.hint) || rc.hint || "";
+  const rl = rc.rate_limit || (full && full.rate_limit) || {};
+  let msg = esc(rc.message || "");
+  if (rc.status === "pending" && (rc.wait_until || (full && full.wait_until))) {
+    const wu = rc.wait_until || full.wait_until;
+    if (msg.indexOf(wu) < 0) msg += '<br><span class="muted small">预约于 ' + esc(wu) + "（本地时间）自动提交</span>";
+  }
+  if (rl.wait_booking && rl.wait_booking.submitted_at) {
+    msg += '<br><span class="muted small">到点自动发已于 ' + fmtClock(rl.wait_booking.submitted_at) + " 提交</span>";
+  }
+  const idKey = esc(t.id + ":" + rc.id);
+  const rowActs = ['<button class="btn tiny" type="button" data-pub-log="' + idKey + '">' + (open ? "收起日志" : "日志") + "</button>"];
+  if (rc.status === "needs_decision") rowActs.push('<button class="btn tiny primary" type="button" data-pub-decide="' + idKey + '">处理提醒</button>');
+  if (rc.status === "pending" && (rc.wait_until || (full && full.wait_until))) rowActs.push('<button class="btn tiny" type="button" data-pub-cancel-booking="' + idKey + '">取消预约</button>');
   let html = '<tr class="' + (open ? "row-open" : "") + '"><td>' + esc(rc.platform_name || rc.platform) + "</td><td>" + esc(rc.alias || "") + "</td><td>" + chip(rc.status, RCPT_LABELS) + "</td>" +
-    "<td>" + esc(rc.message || "") +
+    "<td>" + msg +
     (rc.status !== "pending" && rc.returncode !== null && rc.returncode !== undefined ? ' <span class="muted small">（退出码 ' + esc(rc.returncode) + "）</span>" : "") +
     (hint ? '<br><span class="muted small">下一步：' + esc(hint) + "</span>" : "") + "</td>" +
     '<td class="nowrap">' + esc(rc.schedule || "立即") + "</td>" +
     '<td class="nowrap">' + (rc.finished_at ? fmtTime(rc.finished_at) : (rc.started_at ? "开始于 " + fmtClock(rc.started_at) : "—")) + "</td>" +
-    '<td><button class="btn tiny" type="button" data-pub-log="' + esc(t.id + ":" + rc.id) + '">' + (open ? "收起日志" : "日志") + "</button></td></tr>";
+    "<td>" + rowActs.join(" ") + "</td></tr>";
   if (open) {
     const attempts = (full && full.attempts) || [];
     const attHtml = attempts.length
@@ -1402,8 +1557,11 @@ function pubItemRow(t, rc) {
 }
 
 function pubSignature() {
-  const parts = state.pubTasks.map((t) => [t.id, t.status, t.pause_requested ? 1 : 0,
-    (t.items || []).map((r) => [r.id, r.status, r.message, r.returncode].join(",")).join(";")].join("|"));
+  const parts = state.pubTasks.map((t) => JSON.stringify([t.id, t.status, t.pause_requested ? 1 : 0, t.hint || "", t.error || "", t.wait_until || "", t.rate_limit_override ? 1 : 0,
+    (t.items || []).map((r) => [r.id, r.status, r.message || "", r.hint || "", r.returncode, r.wait_until || "",
+      (r.rate_limit && r.rate_limit.decision) || "", !!(r.rate_limit && r.rate_limit.wait_missed),
+      (r.rate_limit && r.rate_limit.earliest_at) || "",
+      (r.rate_limit && r.rate_limit.wait_booking && r.rate_limit.wait_booking.submitted_at) || ""])]));
   const det = Object.keys(state.pubDetail).sort().map((id) => {
     const d = state.pubDetail[id] || {};
     const logs = (d.items || []).reduce((n, rc) => n + (rc.log_tail || []).length, 0);
@@ -1434,14 +1592,85 @@ function pubTaskCard(t) {
   const meta = "任务 " + esc(t.id) + " · 成片 " + esc(t.video_name || "") + " · 创建 " + fmtTime(t.created_at) +
     " · " + (t.schedule ? "定时 " + esc(t.schedule) : "立即发布") +
     " · 成功 " + (c.success || 0) + " / 失败 " + (c.failed || 0) +
-    (c.blocked ? " / 已拦截 " + c.blocked : "") + " / 待发布 " + (c.pending || 0) +
-    (c.cancelled ? " / 已停止 " + c.cancelled : "");
+    (c.blocked ? " / 已拦截 " + c.blocked : "") +
+    (c.needs_decision ? " / 待决策 " + c.needs_decision : "") +
+    " / 待发布 " + (c.pending || 0) +
+    (c.cancelled ? " / 已停止 " + c.cancelled : "") +
+    (t.wait_until ? " · 预约 " + esc(t.wait_until) : "");
   const head = '<div class="task-head"><div><div class="task-title">' + chip(t.status) + "<span>" + esc(t.title || t.video_name || "发布任务") + "</span></div>" +
     '<div class="task-meta">' + meta + "</div></div>" + '<div class="task-actions">' + pubButtons(t) + "</div></div>";
   const err = (t.error ? '<p class="msg error">' + esc(t.error) + "</p>" : "") + (t.hint ? '<p class="msg hint">下一步：' + esc(t.hint) + "</p>" : "");
   const rows = items.map((rc) => pubItemRow(t, rc)).join("");
   const table = '<div class="tablewrap"><table class="grid"><thead><tr><th>平台</th><th>账号</th><th>状态</th><th>回执信息</th><th>定时</th><th>时间</th><th>操作</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
   return '<div class="task">' + head + err + table + "</div>";
+}
+
+function bookingStateChip(b) {
+  const map = {
+    waiting: ["queued", "等待到点"],
+    due: ["running", "即将自动提交"],
+    missed: ["needs_decision", "已错过 · 待选择"],
+    due_hit: ["needs_decision", "到点再命中 · 待提醒"],
+    needs_decision: ["needs_decision", "待决策"],
+  };
+  const pair = map[b.state] || ["", b.state || "—"];
+  return '<span class="chip ' + esc(pair[0]) + '">' + esc(pair[1]) + "</span>";
+}
+
+function bookingRow(b) {
+  const acts = [];
+  const id = esc(b.id);
+  if (b.state === "waiting" || b.state === "due") {
+    acts.push('<button class="btn tiny" type="button" data-booking-action="discard" data-booking-id="' + id + '">取消预约</button>');
+  } else if (b.state === "missed") {
+    acts.push('<button class="btn tiny" type="button" data-booking-action="send_now" data-booking-id="' + id + '">立即发送</button>');
+    acts.push('<button class="btn tiny danger" type="button" data-booking-action="discard" data-booking-id="' + id + '">丢弃</button>');
+  } else {
+    acts.push('<button class="btn tiny primary" type="button" data-booking-action="decide" data-booking-id="' + id + '">处理提醒</button>');
+  }
+  return "<tr><td>" + esc(b.platform_name || b.platform || "") + "</td><td>" + esc(b.alias || "") + "</td><td>" + esc(b.title || b.video_name || "") + "</td>" +
+    '<td class="nowrap">' + esc(b.wait_until || "—") + '</td><td>' + bookingStateChip(b) + '<br><span class="muted small">' + esc(b.message || b.hint || "") + "</span></td>" +
+    "<td>" + acts.join(" ") + "</td></tr>";
+}
+
+function renderBookings(force) {
+  const card = $("publishBookingsCard");
+  const box = $("publishBookings");
+  if (!card || !box) return;
+  const list = state.pubBookings || [];
+  card.hidden = !list.length;
+  if (!list.length) { box.innerHTML = ""; state.bookingsSig = ""; return; }
+  const sig = JSON.stringify(list.map((b) => [b.id, b.state, b.wait_until, b.message, b.hint]));
+  if (!force && sig === state.bookingsSig) return;
+  state.bookingsSig = sig;
+  box.innerHTML = '<div class="tablewrap"><table class="grid"><thead><tr><th>平台</th><th>账号</th><th>成片/标题</th><th>预约提交时间（本地）</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+    list.map(bookingRow).join("") + "</tbody></table></div>";
+}
+
+function notifyBookingResults() {
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("mixfleet_booking_notified") || "[]"); } catch (e) { seen = []; }
+  const seenSet = new Set(seen);
+  let changed = false;
+  for (const t of state.pubTasks || []) {
+    for (const rc of t.items || []) {
+      const wb = rc.rate_limit && rc.rate_limit.wait_booking;
+      if (!wb || !wb.submitted_at) continue;
+      if (rc.status !== "success" && rc.status !== "failed") continue;
+      const key = t.id + ":" + rc.id + ":" + wb.submitted_at + ":" + rc.status;
+      if (seenSet.has(key)) continue;
+      seenSet.add(key); changed = true;
+      const who = (rc.platform_name || rc.platform || "") + " · " + (rc.alias || "");
+      if (rc.status === "success") {
+        toast("ok", "到点自动发已完成：" + who, "预约 " + (wb.wait_until || "") + "（本地时间）已自动提交成功" + (t.title ? "：《" + t.title + "》" : "") + "。", 7000);
+      } else {
+        toast("error", "到点自动发提交失败：" + who, (rc.message || "") + (rc.hint ? "；" + rc.hint : ""), 9000);
+      }
+    }
+  }
+  if (changed) {
+    try { localStorage.setItem("mixfleet_booking_notified", JSON.stringify(Array.from(seenSet).slice(-200))); } catch (e) {}
+  }
 }
 
 function bindPublishList() {
@@ -1452,9 +1681,64 @@ function bindPublishList() {
       toggleExpand("pub:" + parts[0] + ":" + parts[1]);
       return;
     }
+    const decBtn = ev.target.closest("[data-pub-decide]");
+    if (decBtn) {
+      const parts = decBtn.dataset.pubDecide.split(":");
+      const task = state.pubTasks.find((t) => t.id === parts[0]);
+      const rc = task && (task.items || []).find((r) => r.id === parts[1]);
+      if (task && rc) promptTaskDecision(task, rc);
+      return;
+    }
+    const cancelBtn = ev.target.closest("[data-pub-cancel-booking]");
+    if (cancelBtn) {
+      const parts = cancelBtn.dataset.pubCancelBooking.split(":");
+      const res = await confirmDialog({
+        title: "取消到点自动发预约",
+        text: "取消后不会再自动提交这条发布；已成功的其它回执不受影响。",
+        okLabel: "取消预约",
+        danger: true,
+      });
+      if (!res.ok) return;
+      await applyDecisionChoice({ id: parts[0] }, { id: parts[1] }, "discard");
+      return;
+    }
     const actBtn = ev.target.closest("[data-pub-action]");
-    if (actBtn) await doPubAction(actBtn.dataset.pubId, actBtn.dataset.pubAction);
+    if (!actBtn) return;
+    if (actBtn.dataset.pubAction === "decide") {
+      const task = state.pubTasks.find((t) => t.id === actBtn.dataset.pubId);
+      const rc = task && (task.items || []).find((r) => r.status === "needs_decision");
+      if (task && rc) promptTaskDecision(task, rc);
+      return;
+    }
+    await doPubAction(actBtn.dataset.pubId, actBtn.dataset.pubAction);
   });
+  const bookingsBox = $("publishBookings");
+  if (bookingsBox) {
+    bookingsBox.addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("[data-booking-action]");
+      if (!btn) return;
+      const booking = (state.pubBookings || []).find((b) => b.id === btn.dataset.bookingId);
+      if (!booking) return;
+      const action = btn.dataset.bookingAction;
+      if (action === "decide") {
+        const task = state.pubTasks.find((t) => t.id === booking.task_id);
+        const rc = task && (task.items || []).find((r) => r.id === booking.receipt_id);
+        if (task && rc) promptTaskDecision(task, rc);
+        else toast("error", "发布任务不存在或已被删除。");
+        return;
+      }
+      if (action === "discard") {
+        const res = await confirmDialog({
+          title: booking.state === "missed" ? "丢弃错过的预约" : "取消到点自动发预约",
+          text: "丢弃/取消后不会再自动提交这条发布；需要时可以在发布表单重新提交。",
+          okLabel: booking.state === "missed" ? "丢弃预约" : "取消预约",
+          danger: true,
+        });
+        if (!res.ok) return;
+      }
+      await applyDecisionChoice({ id: booking.task_id }, { id: booking.receipt_id }, action);
+    });
+  }
 }
 
 /* =========================================================================
@@ -1713,14 +1997,15 @@ async function pollTick() {
   if (state.polling) return;
   state.polling = true;
   try {
-    const [ov, lib, mt, pt] = await Promise.all([
-      api("/api/overview"), api("/api/library"), api("/api/mix/tasks"), api("/api/publish/tasks"),
+    const [ov, lib, mt, pt, bk] = await Promise.all([
+      api("/api/overview"), api("/api/library"), api("/api/mix/tasks"), api("/api/publish/tasks"), api("/api/publish/bookings"),
     ]);
     state.overview = ov;
     state.accounts = ov.accounts || [];
     state.library = lib.items || [];
     state.mixTasks = mt.tasks || [];
     state.pubTasks = pt.tasks || [];
+    state.pubBookings = bk.bookings || [];
     state.qrStamp = Math.floor(Date.now() / 2500);
     state.lastPollError = "";
     await collectDetails();
@@ -1728,10 +2013,13 @@ async function pollTick() {
     renderMixTasks();
     renderPreview();
     renderLibrary();
+    renderBookings();
     renderPublishTasks();
     renderComposer();
     renderAccounts();
     if (state.tab === "settings") renderToolsStatus();
+    notifyBookingResults();
+    maybePromptNextDecision();
   } catch (err) {
     const msg = (err && err.message) || "轮询失败";
     if (state.lastPollError !== msg) {
@@ -1751,10 +2039,73 @@ function bindGlobalActions() {
     if (hint) hint.textContent = "已重新载入当前保存的设置。";
     toast("ok", "已重新载入设置。");
   });
+  $("btnCanaryTools").addEventListener("click", async () => {
+    const hint = $("compatHint");
+    try {
+      if (hint) {
+        hint.hidden = false;
+        hint.textContent = "正在逐平台检查登录页与二维码渲染（约 1–3 分钟，会弹出浏览器窗口）…";
+      }
+      const result = await api("/api/tools/canary", { method: "POST" });
+      const report = result.report || {};
+      const rows = report.results || [];
+      const failed = rows.filter((r) => !r.ok).map((r) => r.name + "（" + r.page + "）");
+      if (hint) {
+        if (result.degraded) {
+          hint.textContent = "canary 降级：探针基础设施不可用（缺少 patchright），结果不可信。";
+        } else if (result.ok) {
+          hint.textContent = "canary 通过：五个平台登录页与二维码渲染正常。报告已写入数据目录 canary/。";
+        } else {
+          hint.textContent = "canary 失败，受影响平台：" + failed.join("、");
+        }
+      }
+      toast(result.ok ? "ok" : "error", result.ok ? "五平台 canary 通过。" : "五平台 canary 失败" + (result.degraded ? "（降级）" : "，详见报告。"));
+    } catch (err) {
+      if (hint) {
+        hint.hidden = false;
+        hint.textContent = "canary 失败：" + (err && err.message ? err.message : "") + (err && err.hint ? "（" + err.hint + "）" : "");
+      }
+      toast("error", err && err.message ? err.message : "五平台 canary 失败。");
+    }
+  });
+
+  $("btnMatrixTools").addEventListener("click", async () => {
+    const hint = $("compatHint");
+    try {
+      if (hint) {
+        hint.hidden = false;
+        hint.textContent = "正在运行兼容性矩阵（候选浏览器 × 五平台，逐格真实启动，可能需要 10 分钟以上）…";
+      }
+      const result = await api("/api/tools/compat-matrix", { method: "POST" });
+      if (hint) {
+        hint.textContent =
+          (result.ok ? "兼容性矩阵通过。" : "兼容性矩阵未通过。") +
+          (result.degraded ? "（探针降级，候选未验证）" : "") +
+          " 报告已写入数据目录 compat-matrix/（report.json + report.md），含各格二维码耗时与失败原因、已知不可解决组合与替代路径。";
+      }
+      toast(result.ok ? "ok" : "error", result.ok ? "兼容性矩阵通过，报告已生成。" : "兼容性矩阵未通过，详见报告。");
+    } catch (err) {
+      if (hint) {
+        hint.hidden = false;
+        hint.textContent = "矩阵失败：" + (err && err.message ? err.message : "") + (err && err.hint ? "（" + err.hint + "）" : "");
+      }
+      toast("error", err && err.message ? err.message : "兼容性矩阵失败。");
+    }
+  });
+
   $("btnRecheckTools").addEventListener("click", async () => {
-    await pollTick();
-    renderToolsStatus();
-    toast("ok", "已重新检测工具状态。");
+    try {
+      const result = await api("/api/tools/recheck", { method: "POST" });
+      state.overview = null;
+      await pollTick();
+      renderToolsStatus();
+      const browser = (result.browser || {});
+      toast("ok", "已重新检测工具状态。发布浏览器：" + (browser.selected || "—") + (browser.unverified ? "（未验证）" : "（预检通过）"));
+    } catch (err) {
+      await pollTick();
+      renderToolsStatus();
+      toast("error", err && err.message ? err.message : "浏览器预检失败。");
+    }
   });
 }
 

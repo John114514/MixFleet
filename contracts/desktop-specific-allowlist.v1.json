@@ -1,0 +1,163 @@
+{
+  "contract": "mixfleet.desktop-specific-allowlist",
+  "version": 1,
+  "description": "Desktop-only platform logic is confined to the modules listed in allowed[] (adapters and legacy desktop glue). shared_core[] must stay platform-neutral and is scanned by tests/test_architecture_fitness.py. Adding a new module with process/OS/Windows markers requires an explicit allowlist entry with a reason.",
+  "shared_core": [
+    "mixfleet/contracts/__init__.py",
+    "mixfleet/contracts/states.py",
+    "mixfleet/contracts/migration.py",
+    "mixfleet/contracts/schema_lite.py",
+    "mixfleet/ports.py",
+    "mixfleet/adapters/fake.py",
+    "mixfleet/seams/__init__.py",
+    "mixfleet/seams/settings.py",
+    "mixfleet/seams/mix.py",
+    "mixfleet/seams/publish.py",
+    "mixfleet/seams/sau.py",
+    "mixfleet/seams/tasks.py",
+    "mixfleet/pipeline/planner.py",
+    "mixfleet/pipeline/builder.py",
+    "mixfleet/publish/platforms.py",
+    "mixfleet/publishing.py",
+    "mixfleet/accounts.py",
+    "mixfleet/core.py",
+    "mixfleet/util.py"
+  ],
+  "allowed": [
+    {
+      "module": "mixfleet/adapters/core_ffi.py",
+      "role": "shared core FFI adapter: locates and loads mixfleet_core.dll via ctypes (issue 14)",
+      "reasons": [
+        "imports ctypes to call the C ABI (mf_call / mf_version / mf_free_string)",
+        "picks the native library filename per platform (dll / dylib / so)"
+      ]
+    },
+    {
+      "module": "mixfleet/adapters/desktop.py",
+      "role": "desktop adapter implementations behind mixfleet.ports",
+      "reasons": [
+        "Windows font candidate paths (C:/Windows/Fonts/*)",
+        "FFmpeg/FFprobe executable names (.exe on win32)",
+        "CREATE_NO_WINDOW process flags",
+        "os.startfile / open / xdg-open folder opening",
+        "sau CLI publish engine adapter mapping"
+      ]
+    },
+    {
+      "module": "mixfleet/config.py",
+      "role": "legacy desktop settings + tool/font resolution glue",
+      "reasons": [
+        "delegates executable name and font candidates to mixfleet.adapters.desktop",
+        "user-facing hints mention ffmpeg.exe",
+        "reads desktop PROXY file locations"
+      ]
+    },
+    {
+      "module": "mixfleet/pipeline/runner.py",
+      "role": "legacy FFmpeg CLI subprocess runner (RenderPort desktop implementation)",
+      "reasons": [
+        "spawns ffmpeg/ffprobe child processes",
+        "Windows hidden-console kwargs via mixfleet.util.hidden_process_kwargs",
+        "user-facing hints mention ffmpeg.exe"
+      ]
+    },
+    {
+      "module": "mixfleet/pipeline/probe.py",
+      "role": "legacy FFprobe CLI subprocess wrapper (MediaProbePort desktop implementation)",
+      "reasons": [
+        "spawns ffprobe child process",
+        "Windows hidden-console kwargs via mixfleet.util.hidden_process_kwargs"
+      ]
+    },
+    {
+      "module": "mixfleet/publish/sau.py",
+      "role": "legacy sau CLI runtime wrapper (PublishEnginePort desktop implementation)",
+      "reasons": [
+        "resolves sau.exe / sau.cmd / sau.bat on Windows and wraps .cmd/.bat via cmd /c",
+        "sets PLAYWRIGHT_BROWSERS_PATH for the bundled chromium layout",
+        "reads cookie files from desktop directories",
+        "runs the compat-matrix / canary probe payload as an engine-interpreter subprocess with per-candidate env (issue 09)"
+      ]
+    },
+    {
+      "module": "mixfleet/publish/browser_resolver.py",
+      "role": "publish browser resolver + preflight orchestration (issue 08)",
+      "reasons": [
+        "sets/clears PLAYWRIGHT_BROWSERS_PATH for the bundled chromium layout",
+        "materializes the pwshim fallback at the chromium-1208 chrome.exe slot",
+        "bundled browser validity checks (chrome.dll marker)"
+      ]
+    },
+    {
+      "module": "mixfleet/publish/_browser_probe.py",
+      "role": "browser preflight probe payload, executed as a subprocess by the engine's Python (issue 08)",
+      "reasons": [
+        "reads argv via sys (probe candidate JSON)",
+        "launches patchright with executable_path / system channels",
+        "loads the douyin login page and QR selectors like the engine does"
+      ]
+    },
+    {
+      "module": "mixfleet/publish/_compat_probe.py",
+      "role": "compatibility-matrix / canary probe payload, executed as a subprocess by the engine's Python (issue 09)",
+      "reasons": [
+        "reads argv via sys (matrix cell payload JSON)",
+        "launches patchright with the per-platform real launch mode (channels / anti-automation args)",
+        "loads the five platform login pages and QR selectors, and performs cookie-reuse checks"
+      ]
+    },
+    {
+      "module": "mixfleet/server.py",
+      "role": "local desktop HTTP server for the bundled UI",
+      "reasons": [
+        "opens the default browser and maps Windows drive roots for the folder picker"
+      ]
+    },
+    {
+      "module": "mixfleet/__main__.py",
+      "role": "desktop process entry point",
+      "reasons": [
+        "reads process argv via sys and starts the desktop server"
+      ]
+    },
+    {
+      "module": "app.py",
+      "role": "desktop launcher (portable/installer build entry)",
+      "reasons": [
+        "launches the bundled browser (chrome.exe), sets Windows creationflags, manages desktop data dirs"
+      ]
+    }
+  ],
+  "test_support": [
+    {
+      "module": "tests/helpers.py",
+      "role": "test harness helpers (real FFmpeg fixture creation)",
+      "reasons": ["locates ffmpeg/ffprobe binaries and builds synthetic clips"]
+    },
+    {
+      "module": "tests/fake_sau.py",
+      "role": "recording fake sau CLI for offline publish tests",
+      "reasons": ["CLI entry point invoked as a child process in tests"]
+    }
+  ],
+  "platform_free_dirs": [
+    "contracts/cases",
+    "contracts/golden",
+    "contracts/schema"
+  ],
+  "forbidden_literals_in_platform_free_artifacts": [
+    "C:/Windows",
+    "C:\\\\Windows",
+    ".exe",
+    "os.name",
+    "os.startfile",
+    "sys.platform",
+    "subprocess",
+    "winreg",
+    "ctypes",
+    "android.",
+    "content://",
+    "SAF",
+    "MediaStore"
+  ]
+}
